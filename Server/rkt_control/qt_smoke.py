@@ -29,7 +29,10 @@ def main():
         def api(path,body=None,timeout=8):
             calls.append((path,body))
             if path=='/v1/status':return status
-            if path.startswith('/v1/metrics/history'):return {'samples':[dict(status,at=time.time()-60),dict(status,at=time.time())]}
+            if path.startswith('/v1/metrics/history'):
+                samples=[dict(status,at=time.time()-60),dict(status,at=time.time())]
+                if path.endswith('limit=2880'):samples[:0]=[dict(status,at=time.time()-8000),dict(status,at=time.time()-3500)]
+                return {'samples':samples}
             if path=='/v1/models?details=1' and body is None:return {'models':[{'id':'test','backend':'ollama','resident':True,'configured':True,'pinned':True,'vram_bytes':100*2**20}], 'configured':'test','context':65536}
             return {'id':jid,'state':'queued'}
         store=Tokens(root/'devices.json');store.issue_mfa('Тестовое устройство')
@@ -60,7 +63,11 @@ def main():
         w.set_page(0)
         w.resize(1366,768);pump()
         assert w.metric_columns==4
-        wait(lambda:len(w.overview_chart.samples)==2)
+        wait(lambda:len(w.overview_chart.samples)==3)
+        assert w.overview_chart.timestamp(w.overview_chart.times[0]) in w.period_note.text()
+        select(w.span,900);wait(lambda:len(w.overview_chart.samples)==2)
+        select(w.span,86400);wait(lambda:len(w.overview_chart.samples)==4)
+        assert w.overview_chart.timestamp(w.overview_chart.times[-1]) in w.period_note.text()
         assert w.queue_preview.model().rowCount()==2
         w.overview_chart.grab()
         from PySide6 import QtGui as G
