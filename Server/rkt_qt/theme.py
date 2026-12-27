@@ -11,8 +11,8 @@ def style_tokens(palette):
             **{'pt_'+k:v for k,v in TYPE_PT.items()},
             **{'space_'+k:v for k,v in SPACING.items()}}
 
-DARK={'chart_vram':'#bb9bea','window':'#111214','side':'#17181b','surface':'#1c1e22','raised':'#24262b','hover':'#2b2d32','border':'#303239','text':'#f1f1f3','muted':'#afb6c3','faint':'#a2abba','accent':'#91b5ff','onaccent':'#111b30','selected':'#29364e','success':'#75c69d','warn':'#e9b86c','danger':'#ed9097','code':'#15171a'}
-LIGHT={'chart_vram':'#7541ac','window':'#ffffff','side':'#f5f6f8','surface':'#fafbfc','raised':'#eff1f4','hover':'#e7ebf0','border':'#dce0e6','text':'#20242c','muted':'#515d6b','faint':'#5c6572','accent':'#315ed3','onaccent':'#ffffff','selected':'#e5edfc','success':'#216e49','warn':'#895711','danger':'#b63843','code':'#f0f2f5'}
+DARK={'chart_vram':'#bb9bea','window':'#181a1f','side':'#121418','surface':'#21242b','raised':'#292e38','hover':'#2b2d32','border':'#303239','text':'#f1f1f3','muted':'#afb6c3','faint':'#a2abba','accent':'#91b5ff','onaccent':'#111b30','selected':'#29364e','success':'#75c69d','warn':'#e9b86c','danger':'#ed9097','code':'#15171a'}
+LIGHT={'chart_vram':'#7541ac','window':'#f6f7fa','side':'#ffffff','surface':'#ffffff','raised':'#eff1f4','hover':'#e7ebf0','border':'#dce0e6','text':'#20242c','muted':'#515d6b','faint':'#5c6572','accent':'#315ed3','onaccent':'#ffffff','selected':'#e5edfc','success':'#216e49','warn':'#895711','danger':'#b63843','code':'#f0f2f5'}
 ACCENTS={'Blue':('#91b5ff','#315ed3'),'Indigo':('#b1adff','#5046bd'),'Emerald':('#79d6ac','#17784d'),'Violet':('#d0a6ff','#7541ac'),'Amber':('#f5c379','#925600'),'Rose':('#f7a4bc','#a62850'),'Teal':('#76d9d9','#126f76')}
 
 SCROLL_MS=105
@@ -46,8 +46,15 @@ def effective_theme(theme):
 
 def palette(theme='Dark',accent='Blue'):
     dark=effective_theme(theme)!='Light';d=dict(DARK if dark else LIGHT);d['accent']=ACCENTS.get(accent,ACCENTS['Blue'])[0 if dark else 1]
-    base=G.QColor(d['window']);a=G.QColor(d['accent']);weight=.23 if dark else .13
-    d['selected']=G.QColor(*[round(x*(1-weight)+y*weight) for x,y in zip((base.red(),base.green(),base.blue()),(a.red(),a.green(),a.blue()))]).name()
+    base=G.QColor(d['side']);a=G.QColor(d['accent']);weight=.21 if dark else .12
+    def mix(first,second,amount):
+        return G.QColor(*[round(x*(1-amount)+y*amount) for x,y in zip(first.getRgb()[:3],second.getRgb()[:3])]).name()
+    d['selected']=mix(base,a,weight)
+    d['accent_soft']=mix(base,a,weight/2)
+    d['focus']=mix(a,G.QColor(d['text']),.25)
+    edge=G.QColor('#ffffff' if dark else '#000000')
+    d['accent_hover']=mix(a,edge,.10)
+    d['accent_pressed']=mix(a,edge,.20)
     return d
 
 def apply(app, p, size=11):
@@ -59,6 +66,9 @@ def apply(app, p, size=11):
     app.setStyleSheet('''
     QWidget { color: %(text)s; }
     QMainWindow, QDialog { background: %(window)s; }
+    QLabel#appBadge { font-size: 15pt; font-weight: 700; border-radius: 9px; background: %(accent)s; color: %(onaccent)s; }
+    QListView#nav { background: %(side)s; border: 0; }
+    QListView#nav::item:selected { background: %(selected)s; color: %(accent)s; font-weight: 600; border-radius: 9px; }
     QFrame#sidebar { background: %(side)s; border-right: 1px solid %(border)s; }
     QFrame#header { background: %(window)s; border-bottom: 1px solid %(border)s; }
     QLabel#heading { font-size: %(pt_title)dpt; font-weight: 650; }
@@ -92,11 +102,14 @@ def apply(app, p, size=11):
     QPushButton:pressed, QToolButton:pressed { background: %(selected)s; }
     QPushButton:disabled, QToolButton:disabled { color: %(faint)s; border-color: %(border)s; background: transparent; }
     QPushButton[role="primary"] { background: %(accent)s; color: %(onaccent)s; border-color: %(accent)s; font-weight: 650; }
-    QPushButton[role="primary"]:hover { background: %(accent)s; border-color: %(text)s; }
+    QPushButton[role="primary"]:hover { background: %(accent_hover)s; border-color: %(text)s; }
+    QPushButton[role="primary"]:pressed { background: %(accent_pressed)s; border-color: %(text)s; }
+    QPushButton[role="primary"]:focus { border-color: %(onaccent)s; }
+    QListView#nav::item:hover:!selected { background: %(accent_soft)s; }
     QPushButton[role="primary"]:disabled { background: %(raised)s; color: %(faint)s; border-color: %(raised)s; }
     QPushButton[role="ghost"], QToolButton[role="ghost"] { border: none; padding: 7px 9px; }
     QLineEdit, QComboBox, QTextEdit, QPlainTextEdit, QSpinBox { background: %(surface)s; border: 1px solid %(border)s; border-radius: %(radius_control)dpx; padding: %(space_sm)dpx 10px; selection-background-color: %(selected)s; }
-    QLineEdit:focus, QComboBox:focus, QTextEdit:focus, QPlainTextEdit:focus { border-color: %(accent)s; }
+    QLineEdit:focus, QComboBox:focus, QTextEdit:focus, QPlainTextEdit:focus { border-color: %(focus)s; }
     QTextEdit[role="body"], QTextBrowser[role="body"], QPlainTextEdit[role="composerInput"] { border: none; background: transparent; padding: 0px; }
     QComboBox::drop-down { subcontrol-origin: padding; subcontrol-position: top right; border: none; width: 22px; }
     QComboBox QAbstractItemView { background: %(surface)s; border: 1px solid %(border)s; selection-background-color: %(selected)s; padding: %(space_xs)dpx; }
@@ -110,7 +123,7 @@ def apply(app, p, size=11):
     QHeaderView::section { border: none; border-bottom: 1px solid %(border)s; padding: %(space_sm)dpx; background: %(side)s; color: %(muted)s; }
     QTabWidget::pane { border: 0; }
     QTabBar::tab { background: transparent; color: %(muted)s; border: none; border-bottom: 2px solid transparent; padding: 10px 14px; }
-    QTabBar::tab:selected { color: %(text)s; border-bottom-color: %(accent)s; }
+    QTabBar::tab:selected { font-weight: 600; color: %(accent)s; border-bottom-color: %(accent)s; }
     QTabBar::tab:hover { color: %(text)s; }
     QScrollArea { border: none; background: transparent; }
     QScrollBar:vertical { width: 10px; background: transparent; margin: 3px 1px; }
@@ -124,16 +137,16 @@ def apply(app, p, size=11):
     QProgressBar::chunk { background: %(accent)s; border-radius: %(radius_indicator)dpx; }
     QCheckBox::indicator { width: 16px; height: 16px; }
     QCheckBox::indicator:unchecked { border: 1px solid %(muted)s; border-radius: %(radius_indicator)dpx; background: %(surface)s; }
-    QCheckBox::indicator:unchecked:focus { border: 1px solid %(accent)s; }
-    QSpinBox:focus, QDoubleSpinBox:focus { border: 1px solid %(accent)s; }
+    QCheckBox::indicator:unchecked:focus { border: 1px solid %(focus)s; }
+    QSpinBox:focus, QDoubleSpinBox:focus { border: 1px solid %(focus)s; }
     QCheckBox { spacing: 7px; background: transparent; }
     QGroupBox { border: 1px solid %(border)s; border-radius: %(radius_group)dpx; margin-top: 15px; padding: 9px; }
     QGroupBox::title { subcontrol-origin: margin; left: 12px; padding: 0 5px; color: %(muted)s; }
     QStatusBar { border-top: 1px solid %(border)s; color: %(muted)s; }
     QToolTip { color: %(text)s; background: %(raised)s; border: 1px solid %(border)s; padding: 5px; }
-    QPushButton:focus, QToolButton:focus, QTableView:focus { border-color: %(accent)s; }
-    QTreeView::item:focus, QListView::item:focus, QTableView::item:focus { border: 1px solid %(accent)s; }
-    QTabBar::tab:focus { border-bottom-color: %(accent)s; }
+    QPushButton:focus, QToolButton:focus, QTableView:focus { border-color: %(focus)s; }
+    QTreeView::item:focus, QListView::item:focus, QTableView::item:focus { border: 1px solid %(focus)s; }
+    QTabBar::tab:focus { border-bottom-color: %(focus)s; }
     ''' % style_tokens(p))
 
 # Drawn line icons, so appearance is independent of installed symbol fonts.

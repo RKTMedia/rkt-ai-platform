@@ -16,7 +16,7 @@ class ChatDelegate(W.QStyledItemDelegate):
 
     def sizeHint(self, option, index):
         row = index.data(ROLE) or {}
-        line = max(29, G.QFontMetrics(self.parent().font()).height() + 10)
+        line = max(36, G.QFontMetrics(self.parent().font()).height() + 14)
         return C.QSize(215, line + 4 if row.get('kind') == 'group' else line)
 
     def paint(self, painter, option, index):

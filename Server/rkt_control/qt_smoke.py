@@ -59,7 +59,10 @@ def main():
         w.poll();wait(lambda:w.online);assert metric_values(status)[4]==24.5
         w.set_page(0)
         w.resize(1366,768);pump()
-        assert w.metric_columns==3
+        assert w.metric_columns==4
+        wait(lambda:len(w.overview_chart.samples)==2)
+        assert w.queue_preview.model().rowCount()==2
+        w.overview_chart.grab()
         from PySide6 import QtGui as G
         for metric,_,_ in w.metric_widgets:
             assert metric.font().featureValue(G.QFont.Tag('tnum'))==1

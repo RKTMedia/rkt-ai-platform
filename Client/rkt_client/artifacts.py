@@ -56,3 +56,19 @@ def existing_artifact(space, chat, kind, value):
 def save_suggestion(name):
     # The save dialog still lets the user pick another location.
     return str(_directory(CLIENT_ROOT, "works", create=True) / Path(name).name)
+
+
+def export_results(directory,space,chat,events):
+    """Export a snapshot of local results, without overwriting existing files."""
+    import shutil
+    import tempfile
+    files=[]
+    for event in events:
+        path=Path(event['path'])
+        files.append((existing_artifact(space,chat,path.parent.name,path),_filename(event['name'])))
+    if not files:raise ValueError('Нет локальных результатов')
+    folder=Path(tempfile.mkdtemp(prefix='RKT-',dir=directory))
+    for index,(source,name) in enumerate(files,1):
+        with source.open('rb') as src,(folder/f'{index:03d}-{name}').open('xb') as dest:
+            shutil.copyfileobj(src,dest)
+    return folder

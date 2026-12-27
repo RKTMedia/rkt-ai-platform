@@ -28,3 +28,14 @@ class ThemeTests(unittest.TestCase):
         for theme,accent,fg,bg,value in measure(palette):
             with self.subTest(theme=theme,accent=accent,fg=fg,bg=bg):
                 self.assertGreaterEqual(value,4.5)
+
+    def test_interactive_states(self):
+        for theme in ('Dark','Light'):
+            for accent in ACCENTS:
+                p=palette(theme,accent)
+                self.assertEqual(len({p[k] for k in ('accent','accent_hover','accent_pressed')}),3)
+                for state in ('accent','accent_hover','accent_pressed'):
+                    self.assertGreaterEqual(contrast(p[state],p['onaccent']),4.5)
+                for state in ('window','side','surface','selected','raised','hover','accent_soft'):
+                    self.assertGreaterEqual(contrast(p[state],p['focus']),3)
+                    self.assertGreaterEqual(contrast(p[state],p['text']),4.5)
