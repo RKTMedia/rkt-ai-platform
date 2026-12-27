@@ -55,6 +55,15 @@ class ChatDelegate(W.QStyledItemDelegate):
             painter.drawText(C.QRectF(left,r.top(),14,r.height()),Qt.AlignmentFlag.AlignVCenter,'★')
             left += 18
 
+        if kind=='chat' and not row.get('pinned'):
+            painter.setPen(G.QPen(G.QColor(p['accent'] if selected else p['muted']),1.4))
+            painter.setBrush(Qt.BrushStyle.NoBrush)
+            y=r.center().y()
+            painter.drawRoundedRect(C.QRectF(left,y-7,15,12),2,2)
+            painter.drawLine(C.QPointF(left+2,y+5),C.QPointF(left+2,y+8))
+            painter.drawLine(C.QPointF(left+2,y+8),C.QPointF(left+6,y+5))
+            left+=24
+            if selected:text_color=p['accent']
         if row.get('count'):
             count = str(row['count'])
             badge_width = max(20, metrics.horizontalAdvance(count) + 10)
