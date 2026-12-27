@@ -248,3 +248,20 @@ class HistoryTests(unittest.TestCase):
                     self.assertTrue(align & side)
                     self.assertEqual(align,v.model().headerData(i,C.Qt.Orientation.Horizontal,role))
         finally:v.close()
+
+
+class LocalExportTests(unittest.TestCase):
+    def test_duplicates_and_other_chat(self):
+        from unittest.mock import patch
+        from rkt_client import artifacts
+        with tempfile.TemporaryDirectory() as temp, patch.object(artifacts,'CLIENT_ROOT',Path(temp)):
+            source=artifacts.artifact_path('space','one','tools','page.png')
+            source.write_bytes(b'page')
+            event={'path':str(source),'name':'page.png'}
+            dest=artifacts.export_results(temp,'space','one',[event,event])
+            self.assertEqual(sorted(p.name for p in dest.iterdir()),['001-page.png','002-page.png'])
+            self.assertEqual((dest/'002-page.png').read_bytes(),b'page')
+            with self.assertRaises(PermissionError):
+                artifacts.export_results(temp,'space','two',[event])
+            with self.assertRaises(ValueError):
+                artifacts.export_results(temp,'space','one',[dict(event,name='../outside.png')])

@@ -7,7 +7,7 @@ from PySide6 import QtCore as C, QtGui as G, QtWidgets as W
 from rkt_qt.theme import DARK, LIGHT, ACCENTS, SPACING, RADIUS, palette as shared_palette, icon as shared_icon
 from rkt_qt.theme import apply as apply_shared, effective_theme
 
-READING_WIDTH = 800
+READING_WIDTH = 870
 
 
 def icon(name,color,size=18):
@@ -40,10 +40,6 @@ def icon(name,color,size=18):
 def palette(theme='Dark', accent='Blue'):
     theme=effective_theme(theme)
     colors=shared_palette(theme,accent)
-    if theme!='Light':
-        colors.update(window='#17191e', side='#111318', surface='#20242b', raised='#282d37',
-                      hover='#272c35', border='#323742', text='#eef0f4', muted='#abb3c2',
-                      code='#13151a')
     return colors
 
 
@@ -72,13 +68,13 @@ def apply(app, p, size=11):
     QLabel[role="metricDetail"] { font-size: 9pt; color: %(muted)s; }
     QLabel[role="composerNotice"] { color: %(warn)s; }
     QPushButton[role="newChat"] {
-        text-align: left; background: transparent; border: 1px solid transparent;
-        padding: 5px 8px; font-weight: 600;
+        text-align: left; background: %(surface)s; border: 1px solid %(border)s;
+        padding: 9px 11px; font-weight: 600;
     }
     QPushButton[role="newChat"]:hover { background: %(hover)s; }
     QLineEdit[role="sidebarSearch"] { background: transparent; border: 1px solid transparent; padding: 5px 7px; color: %(text)s; }
     QLineEdit[role="sidebarSearch"]:hover { background: %(surface)s; }
-    QLineEdit[role="sidebarSearch"]:focus { background: %(surface)s; border-color: %(border)s; }
+    QLineEdit[role="sidebarSearch"]:focus { background: %(surface)s; border-color: %(focus)s; }
     QFrame#workspaceNav QPushButton[role="nav"] { padding: 5px 8px; }
     QPushButton[role="connection"] { background: %(surface)s; border-radius: 15px; padding: 5px 11px; }
     QPushButton[role="connection"][online="true"] { color: %(success)s; }
@@ -96,12 +92,12 @@ def apply(app, p, size=11):
     }
     QPushButton[role="compact"]:hover { background: %(hover)s; }
     QPushButton[role="compact"]:pressed { background: %(selected)s; }
-    QPushButton:focus, QToolButton:focus { border-color: %(accent)s; }
+    QPushButton:focus, QToolButton:focus { border-color: %(focus)s; }
     QToolButton#quickChatButton {
         padding: 1px; min-width: 0; min-height: 0;
         border: 1px solid transparent; border-radius: 6px;
     }
-    QToolButton#quickChatButton:focus { border-color: %(accent)s; }
+    QToolButton#quickChatButton:focus { border-color: %(focus)s; }
     QTreeView#workspaceHistory::item, QListView#workspaceTimeline::item {
         background: transparent; padding: 0; border: 0;
     }
@@ -111,7 +107,12 @@ def apply(app, p, size=11):
     QTreeView#workspaceHistory::branch:selected { background: %(side)s; }
     QTreeView#workspaceHistory { show-decoration-selected: 0; }
     QListView#workspaceTimeline { background: %(window)s; }
-    QFrame[role="composer"] { border-radius: 16px; }
+    QFrame[role="composer"] { background: %(surface)s; border: 1px solid %(border)s; border-radius: 18px; }
+    QFrame[role="composer"][editing="true"] { border-color: %(focus)s; }
+    QTabWidget#workspaceTabs::tab-bar { left: 18px; }
+    QTabWidget#workspaceTabs QTabBar::tab { padding: 12px 14px; }
+    QFrame#workspaceNav QPushButton[role="nav"] { padding: 9px 10px; }
+    QTreeView#workspaceHistory { background: %(side)s; border: 0; }
     QProgressBar[role="loadMeter"] { min-height: 4px; max-height: 4px; border-radius: 2px; }
     QProgressBar[role="loadMeter"]::chunk { border-radius: 2px; }
     QPlainTextEdit[role="composerInput"] { selection-background-color: %(selected)s; }
@@ -133,7 +134,7 @@ def apply(app, p, size=11):
     QMenu::icon { padding-left: 5px; }
     QCheckBox, QRadioButton { min-height: 25px; spacing: 9px; }
     QCheckBox::indicator { width: 15px; height: 15px; border: 1px solid %(muted)s; border-radius: 4px; background: %(surface)s; }
-    QCheckBox:hover::indicator, QCheckBox:focus::indicator { border-color: %(accent)s; }
+    QCheckBox:hover::indicator, QCheckBox:focus::indicator { border-color: %(focus)s; }
     QCheckBox::indicator:checked { border-color: %(accent)s; background: qradialgradient(cx: 0.5, cy: 0.5, radius: 0.5, stop: 0.55 %(accent)s, stop: 0.6 %(surface)s); }
     QCheckBox::indicator:disabled { border-color: %(border)s; }
     QCheckBox:disabled, QRadioButton:disabled { color: %(faint)s; }
