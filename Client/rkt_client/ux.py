@@ -171,6 +171,7 @@ class UXMixin(InteractionMixin):
         sel=self.selected_artifact()
         if not sel:return
         e=self.artifacts[sel];cid=self.cid
+        self._preview_request=request=object()
         try:
             if e.get('path') and Path(e['path']).is_file():return preview_file(self.window,e['path'])
             c=self.store.chat(cid);api=self.backend_for(self.profiles[c['compute']]).api
@@ -179,6 +180,8 @@ class UXMixin(InteractionMixin):
                 try:api.download(c['remote_id'],e['id'],p);return p
                 except BaseException:shutil.rmtree(folder,ignore_errors=True);raise
             def done(p):
+                if self.cid!=cid or self._preview_request is not request:
+                    shutil.rmtree(p.parent,ignore_errors=True);return
                 try:preview_file(self.window,p,cleanup=True)
                 except Exception as ex:shutil.rmtree(p.parent,ignore_errors=True);self.status.set(str(ex))
             self.async_call(work,done)
