@@ -9,6 +9,9 @@ from rkt_qt.theme import apply as apply_shared, effective_theme
 
 READING_WIDTH = 870
 
+def reading_width(width,height):
+    return min(1270,round(width*.54)) if width>=1820 and height>=920 else READING_WIDTH
+
 
 def icon(name,color,size=18):
     if name!='compose':
@@ -47,6 +50,7 @@ def apply(app, p, size=11):
     apply_shared(app, p, size)
     app.setProperty("rktPalette",dict(p));app.setProperty("rktOnAccent",p["onaccent"])
     app.setStyleSheet(app.styleSheet() + ('''
+    QLabel#appBadge { font-weight: 700; color: white; background: #356be5; border-radius: 9px; }
     QFrame[role="workspaceHeader"] {
         background: %(window)s;
         border-bottom: 1px solid %(border)s;
@@ -60,7 +64,7 @@ def apply(app, p, size=11):
     }
     QLabel[role="brand"] { font-size: 14pt; font-weight: 700; }
     QLabel[role="brandMark"] { color: %(accent)s; background: %(selected)s; border-radius: 8px; font-size: 12pt; font-weight: 750; }
-    QLabel[role="chatTitle"] { font-size: 16pt; font-weight: 650; }
+    QLabel[role="chatTitle"] { font-size: 13pt; font-weight: 650; }
     QLabel[role="welcomeTitle"] { font-size: 26pt; font-weight: 650; }
     QLabel[role="section"] { font-size: 11pt; font-weight: 650; }
     QLabel[role="metricValue"] { font-size: 11pt; font-weight: 650; }
@@ -76,8 +80,8 @@ def apply(app, p, size=11):
     QLineEdit[role="sidebarSearch"]:hover { background: %(surface)s; }
     QLineEdit[role="sidebarSearch"]:focus { background: %(surface)s; border-color: %(focus)s; }
     QFrame#workspaceNav QPushButton[role="nav"] { padding: 5px 8px; }
-    QPushButton[role="connection"] { background: %(surface)s; border-radius: 15px; padding: 5px 11px; }
-    QPushButton[role="connection"][online="true"] { color: %(success)s; }
+    QPushButton[role="connection"] { background: transparent; border: 1px solid transparent; padding: 5px 10px; }
+    QPushButton[role="connection"][online="true"] { color: %(text)s; }
     QPushButton[role="connection"]:hover { background: %(hover)s; }
     QPushButton[role="menuIcon"] { border-color: transparent; padding: 5px 9px; }
     QPushButton[role="menuIcon"]::menu-indicator { image: none; width: 0px; }
@@ -116,7 +120,18 @@ def apply(app, p, size=11):
     QProgressBar[role="loadMeter"] { min-height: 4px; max-height: 4px; border-radius: 2px; }
     QProgressBar[role="loadMeter"]::chunk { border-radius: 2px; }
     QPlainTextEdit[role="composerInput"] { selection-background-color: %(selected)s; }
-    QTabWidget#workspaceTabs::pane { border: 0; }
+    QTabWidget#workspaceTabs::pane { border: 0; border-top: 1px solid %(border)s; }
+    QFrame#messageBox { background: %(surface)s; border-radius: 20px; border: 1px solid %(border)s; }
+    QFrame#messageBox[editing="true"] { border-color: %(focus)s; }
+    QPlainTextEdit#messageEditor, QPlainTextEdit#messageEditor:focus {
+        color: %(text)s; background: transparent; padding: 0; border: none;
+    }
+    QFrame#workspaceNav QPushButton[role="newChat"] { min-height: 23px; }
+    QFrame#toolbarDivider { background: %(border)s; border: none; }
+    QPushButton#sendMessage { padding: 10px 17px; border-radius: 10px; }
+    QPushButton#sendMessage:focus { border-color: %(text)s; }
+    QFrame#messageBox QPushButton[role="compact"] { padding: 7px; color: %(muted)s; }
+    QFrame#messageBox QPushButton[role="compact"]:hover { color: %(text)s; background: %(hover)s; }
     QStatusBar::item { border: 0; }
     QFrame[role="dialogHeader"] { background: %(side)s; border-bottom: 1px solid %(border)s; }
     QFrame[role="dialogFooter"] { background: %(side)s; border-top: 1px solid %(border)s; }
