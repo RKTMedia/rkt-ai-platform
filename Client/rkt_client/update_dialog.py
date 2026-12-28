@@ -1,4 +1,5 @@
 """GitLab update discovery, verified download, and explicit in-place restart."""
+from .api import user_error
 import base64, json,subprocess,sys,time,tempfile,shutil
 from pathlib import Path
 from PySide6 import QtCore as C,QtWidgets as W
@@ -15,7 +16,7 @@ class Updates:
         if result.exists():
             try:
                 r=json.loads(result.read_text(encoding='utf-8'));self.inbox.add('Обновление','Клиент обновлён' if r.get('applied') else 'Обновление не применено: '+str(r.get('error') or r.get('conflicts','')),None);result.unlink()
-            except Exception as e:self.status.set(str(e))
+            except Exception as e:self.status.set(user_error(e))
     def check_background(self):
         if CORPORATE:return
         if self._closed or self._update_busy or not self.settings.get('gitlab_release_background'):return
@@ -54,7 +55,7 @@ class Updates:
                 if not isValid(w):return
                 r[0]=v;find.setEnabled(True);install.setEnabled(v['newer'] and bool(v['archive'] and v['checksum']));msg.setText('Доступна версия '+v['version'] if v['newer'] else 'Установлена актуальная версия')
             def fail(e):
-                if isValid(w):find.setEnabled(True);msg.setText(str(e))
+                if isValid(w):find.setEnabled(True);msg.setText(user_error(e))
             self.async_call(lambda:update.gitlab_release(o,p,key[0]),done,fail,guard=False)
         def staged(work):
             find.setEnabled(False);install.setEnabled(False);local.setEnabled(False);msg.setText('Подготовка пакета и объединение локальных правок…')
@@ -64,9 +65,9 @@ class Updates:
                     shutil.rmtree(stage,ignore_errors=True);msg.setText('Появилось активное задание. Повторите после его завершения.');find.setEnabled(True);install.setEnabled(bool(r[0]));local.setEnabled(True);return
                 try:
                     subprocess.Popen([sys.executable,'-m','rkt_client.update_worker',str(stage)],cwd=Path(__file__).resolve().parents[1],creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0));w.close();self.close()
-                except Exception as e:shutil.rmtree(stage,ignore_errors=True);msg.setText(str(e));find.setEnabled(True);install.setEnabled(bool(r[0]));local.setEnabled(True)
+                except Exception as e:shutil.rmtree(stage,ignore_errors=True);msg.setText(user_error(e));find.setEnabled(True);install.setEnabled(bool(r[0]));local.setEnabled(True)
             def fail(e):
-                if isValid(w):msg.setText(str(e));find.setEnabled(True);install.setEnabled(bool(r[0]));local.setEnabled(True)
+                if isValid(w):msg.setText(user_error(e));find.setEnabled(True);install.setEnabled(bool(r[0]));local.setEnabled(True)
             self.async_call(work,done,fail,guard=False)
         def apply():
             if self.active:return msg.setText('Завершите активные задания перед перезапуском')

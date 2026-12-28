@@ -113,6 +113,17 @@ class WorkspaceDialog(W.QDialog):
         row=W.QHBoxLayout();row.setSpacing(8);row.addStretch(1);self.footer.insertLayout(max(0,self.footer.count()-1),row);self.footer_frame.show();return row
 
     def showEvent(self,event):
+        for form in self.findChildren(W.QFormLayout):
+            for row in range(form.rowCount()):
+                caption=form.itemAt(row,W.QFormLayout.ItemRole.LabelRole)
+                field=form.itemAt(row,W.QFormLayout.ItemRole.FieldRole)
+                if not caption or not field:continue
+                label=caption.widget()
+                editor=field.widget()
+                if not isinstance(label,W.QLabel) or not editor:continue
+                if editor.focusPolicy()==C.Qt.FocusPolicy.NoFocus:continue
+                if label.buddy() is None:label.setBuddy(editor)
+                if not editor.accessibleName():editor.setAccessibleName(label.text().rstrip(':'))
         # Shared tables created outside native_dialogs (registry, diff) get the
         # same row geometry, keyboard focus and read-only empty state treatment.
         for table in self.findChildren(W.QTableView):
@@ -156,7 +167,7 @@ def action_row(layout):
 
 def table_search(layout,view,model,placeholder='Поиск по таблице…'):
     """Hide nonmatching rows without proxying stable RecordTable identifiers."""
-    row=W.QHBoxLayout();q=W.QLineEdit();q.setPlaceholderText(placeholder);q.setClearButtonEnabled(True);row.addWidget(q,1);count=label('','muted');row.addWidget(count);layout.addLayout(row)
+    row=W.QHBoxLayout();q=W.QLineEdit();q.setAccessibleName(placeholder.rstrip("…"));q.setPlaceholderText(placeholder);q.setClearButtonEnabled(True);row.addWidget(q,1);count=label('','muted');row.addWidget(count);layout.addLayout(row)
     def apply(*_):
         terms=q.text().casefold().split();visible=0
         for i,(_,cells) in enumerate(model.rows):

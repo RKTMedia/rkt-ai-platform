@@ -57,3 +57,21 @@ def download_path(api,route,path,progress=None):
         tmp.replace(p)
     finally:
         if tmp.exists(): tmp.unlink()
+
+def user_error(error):
+    """Short, text-only summaries; raw service diagnostics do not belong in labels."""
+    from .portable import clean
+    if isinstance(error,(TimeoutError,ConnectionError,urllib.error.URLError)):
+        return 'Нет ответа от сервера. Проверьте подключение и повторите попытку.'
+    if isinstance(error,PermissionError):
+        return 'Недостаточно прав. Проверьте доступ к файлу или папке.'
+    if isinstance(error,FileNotFoundError):
+        return 'Файл не найден. Проверьте путь и повторите попытку.'
+    if isinstance(error,ApiError):
+        if error.status in (401,403):return 'Проверьте авторизацию и права на эту операцию.'
+        if error.status==429:return 'Слишком много запросов. Повторите попытку позже.'
+        if error.status>=500:return 'Сервер не смог обработать запрос. Повторите попытку позже.'
+    text=clean(error,200).strip()
+    if not text or len(text)>160 or any(x in text for x in ('Traceback','\n','<','>','[REDACTED','://')):
+        return 'Операция не выполнена. Проверьте параметры и повторите попытку.'
+    return text

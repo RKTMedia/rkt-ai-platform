@@ -1,4 +1,5 @@
 """Local-first desktop: workspaces and chat state belong to this client."""
+from .api import user_error
 import base64, hashlib, json, os, queue, re, shutil, threading, time, uuid
 from collections import Counter
 from pathlib import Path
@@ -27,7 +28,7 @@ class Controller(UXMixin):
         return ''
     def save_settings(self):
         try:settings.save(self.settings)
-        except Exception as e:self.status.set(str(e))
+        except Exception as e:self.status.set(user_error(e))
     def set_supervisor_enabled(self,enabled):
         enabled=bool(enabled)
         if self.cid:
@@ -73,7 +74,7 @@ class Controller(UXMixin):
             self.pid=profile_id;self.settings['compute_id']=profile_id;self.save_settings()
             self.compute_label.set(next((name for name,ident in self.profile_ids.items() if ident==profile_id),profile['label']))
             try:self.backend=self.backend_for(profile)
-            except Exception as error:self.backend=None;self.conn.set(str(error))
+            except Exception as error:self.backend=None;self.conn.set(user_error(error))
             else:self.conn.set(profile['label']+' · выбран');self.last_poll=0
             return
         chat=self.store.chat(self.cid);space=self.store.space(chat['space'])
@@ -89,7 +90,7 @@ class Controller(UXMixin):
         self.store.save_chat(chat)
         self.pid=profile_id;self.settings['compute_id']=profile_id;self.save_settings()
         try:self.backend=self.backend_for(profile)
-        except Exception as error:self.backend=None;self.conn.set(str(error))
+        except Exception as error:self.backend=None;self.conn.set(user_error(error))
         else:self.conn.set(profile['label']+' · выбран для чата');self.last_poll=0
         self.last_status={};self.refresh();self.update_controls_once()
         return old_compute!=profile_id
@@ -104,7 +105,7 @@ class Controller(UXMixin):
         chat['media_model']={'id':model['id'],'kind':model['kind']}
         self.store.save_chat(chat);self.pid=profile_id;self.settings['compute_id']=profile_id;self.save_settings()
         try:self.backend=self.backend_for(profile)
-        except Exception as error:self.backend=None;self.conn.set(str(error))
+        except Exception as error:self.backend=None;self.conn.set(user_error(error))
         else:self.conn.set(profile['label']+' · модель выбрана для чата');self.last_poll=0
         self.last_status={};self.refresh();self.update_controls_once()
         self.status.set('Генеративная модель сохранена для следующих ходов')
@@ -124,7 +125,7 @@ class Controller(UXMixin):
         if not ident:return
         p=self.profiles[ident];self.settings['compute_id']=ident;self.save_settings()
         try:self.backend=self.backend_for(p);self.conn.set(p['label']+' · проверка связи');self.last_poll=0
-        except Exception as e:self.conn.set(str(e))
+        except Exception as e:self.conn.set(user_error(e))
     def request_totp(self,p):
         return self.ask_text('Вход по TOTP',p['label']+' · код из приложения-аутентификатора',secret=True)
     def login_profile(self,p,code=None,on_success=None,on_error=None):
@@ -364,7 +365,7 @@ class Controller(UXMixin):
             if self.queue_mode.get():
                 try:
                     self.ux.enqueue(self.cid,text,self.files[:]);self._session_queue.add(self.cid);self.input.clear();self.clear_files();self.cache_composer();self.status.set('Следующее задание поставлено в очередь')
-                except Exception as e:self.status.set(str(e))
+                except Exception as e:self.status.set(user_error(e))
                 return
             if self.files:return self.status.set('Вложения можно отправить следующим отдельным сообщением после завершения текущего задания')
             cid=self.cid
@@ -387,7 +388,7 @@ class Controller(UXMixin):
                     self.async_call(lambda:api.call(BASE+'chats/'+c['remote_id']+'/steer',{'text':text}),lambda _:clear_sent(),fail)
                 else:
                     self.store.queue_direction(cid,text);clear_sent()
-            except Exception as e:self.status.set(str(e))
+            except Exception as e:self.status.set(user_error(e))
             return
 
         watch=bool(c.get('remote_id') or c.get('pending_submission')) and c['status'] in ('queued','running','submitting','disconnected')
@@ -452,7 +453,7 @@ class Controller(UXMixin):
         c=self.store.chat(self.cid)
         if c.get('execution')=='server':return self.status.set('Серверный чат закреплён за сервером; создайте новый чат')
         try:check_scope(self.store.space(c['space']),self.profiles[self.pid],c);c['compute']=self.pid;c.pop('model',None);self.store.save_chat(c);self.refresh();self.info.set(c['title']+' · '+self.profiles[self.pid]['label']+' · client')
-        except Exception as e:self.status.set(str(e))
+        except Exception as e:self.status.set(user_error(e))
 
     def apply(self):
         if not isinstance(self.backend,Managed):return self.status.set('Этот вычислитель использует собственный шлюз; ручная резидентность через его штатное управление')
@@ -460,7 +461,7 @@ class Controller(UXMixin):
     def login_selected(self):
         if not self.pid:return self.connect_dialog()
         try:self.login_profile(self.profiles[self.pid])
-        except Exception as e:self.status.set(str(e))
+        except Exception as e:self.status.set(user_error(e))
     def telemetry(self,d):
         self.last_status=d;self.conn.set('Подключено · '+self.profiles[self.pid]['label']);g=(d.get('gpu') or [{}])[0];m=d.get('ram',{});llm=d.get('llm',{});p=d.get('profile',{});resident=llm.get('resident',[]);names=[x.get('name',x.get('id',x.get('model','?'))) for x in resident]
         if isinstance(self.backend,Managed):self.modelinfo.set(('LLM: '+(', '.join(names) if names else llm.get('model','нет данных')))+'\nComfy: '+str(d.get('comfy',{}).get('running','?'))+'/'+str(d.get('comfy',{}).get('pending','?')));self.metrics.set(f"VRAM {g.get('used_mib','—')}/{g.get('total_mib','—')} MiB | RAM {m.get('used_mib','—')}/{m.get('total_mib','—')} MiB | CPU {d.get('cpu',{}).get('percent','—')}% | {d.get('generation',{}).get('last',{}).get('tokens_per_second',d.get('generation',{}).get('last',{}).get('effective_tokens_per_second','—'))} tok/s (посл.) | {p.get('profile','—')}")

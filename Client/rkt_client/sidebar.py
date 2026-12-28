@@ -16,7 +16,7 @@ class ChatDelegate(W.QStyledItemDelegate):
 
     def sizeHint(self, option, index):
         row = index.data(ROLE) or {}
-        line = max(36, G.QFontMetrics(self.parent().font()).height() + 14)
+        line = max(40, G.QFontMetrics(self.parent().font()).height() + 14)
         return C.QSize(215, line + 4 if row.get('kind') == 'group' else line)
 
     def paint(self, painter, option, index):
@@ -41,15 +41,15 @@ class ChatDelegate(W.QStyledItemDelegate):
             font.setWeight(G.QFont.Weight.DemiBold)
         painter.setFont(font)
         metrics = G.QFontMetrics(font)
-        left, right = r.left() + 8, r.right() - 9
+        left, right = r.left() + 10, r.right() - 9
         if row.get('quick'):
             right -= 32
 
         if kind == 'group' and not row.get('recent'):
-            color = p['accent'] if not row.get('assistant') else p['muted']
-            icon = qt_theme.icon('folder', color, 15)
-            icon.paint(painter, C.QRect(int(left), int(r.center().y()) - 7, 15, 15))
-            left += 23
+            color = p['text'] if not row.get('assistant') else p['muted']
+            icon = qt_theme.icon('folder', color, 18)
+            icon.paint(painter, C.QRect(int(left), int(r.center().y()) - 9, 18, 18))
+            left += 29
         elif kind == 'chat' and row.get('pinned'):
             painter.setPen(G.QColor(p['accent']))
             painter.drawText(C.QRectF(left,r.top(),14,r.height()),Qt.AlignmentFlag.AlignVCenter,'★')
@@ -62,7 +62,7 @@ class ChatDelegate(W.QStyledItemDelegate):
             painter.drawRoundedRect(C.QRectF(left,y-7,15,12),2,2)
             painter.drawLine(C.QPointF(left+2,y+5),C.QPointF(left+2,y+8))
             painter.drawLine(C.QPointF(left+2,y+8),C.QPointF(left+6,y+5))
-            left+=24
+            left+=28
             if selected:text_color=p['accent']
         if row.get('count'):
             count = str(row['count'])

@@ -301,3 +301,14 @@ class TransferTests(unittest.TestCase):
             hits=_thumbnail.cache_info().hits
             job.run()
             self.assertEqual(_thumbnail.cache_info().hits,hits+1)
+
+
+class ErrorTextTests(unittest.TestCase):
+    def test_ui_does_not_render_markup_or_credentials(self):
+        from rkt_client.api import user_error, ApiError
+        for e in ('<img src="local">','Traceback: internal','token=fixture','Bearer fixture',ApiError(503,'internal')):
+            self.assertNotIn('fixture',user_error(e))
+            self.assertNotIn('<',user_error(e))
+            self.assertNotIn('internal',user_error(e))
+        self.assertIn('подключение',user_error(TimeoutError()))
+        self.assertEqual(user_error('Укажите название'),'Укажите название')

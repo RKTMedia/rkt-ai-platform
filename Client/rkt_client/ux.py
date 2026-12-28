@@ -1,4 +1,5 @@
 """Single desktop presentation layer for the existing Store / Agent / API."""
+from .api import user_error
 import json, os, re, time, subprocess, shutil, tempfile, threading
 from pathlib import Path
 from . import settings
@@ -117,7 +118,7 @@ class UXMixin(InteractionMixin):
                 if self.runs.active(cid):raise ValueError('Задание выполняется')
                 if self.confirm('Удалить локальную историю','Локальный чат и копии вложений будут удалены. Серверный чат, проект и исходные файлы не удаляются.'):self.ux.delete(cid);self.cid=None;self.reset_view();self.input.clear();self.clear_files();self.info.set('Выберите чат');self.state.set('');self.chat_meta.set('')
             self.refresh()
-        except Exception as e:self.status.set(str(e))
+        except Exception as e:self.status.set(user_error(e))
     def update_files(self):
         self.attach_label.set(('Вложения ('+str(len(self.files))+'): '+', '.join(Path(x).name for x in self.files)) if self.files else '')
         rail=getattr(self,'attachment_rail',None)
@@ -158,7 +159,7 @@ class UXMixin(InteractionMixin):
                 from .store import validate_attachment
                 chat=self.store.chat(self.cid);p=validate_attachment(v,chat['mode']=='assistant' and not chat.get('media_model'))
                 if str(p) not in self.files:self.files.append(str(p))
-            except Exception as e:self.status.set(str(e))
+            except Exception as e:self.status.set(user_error(e))
         self.update_files();self.cache_composer()
     def remove_file(self,index):
         if 0<=index<len(self.files):self.files.pop(index);self.update_files();self.cache_composer()
@@ -211,7 +212,7 @@ class UXMixin(InteractionMixin):
         try:
             selected=ChecklistDispatch(self.store,self.ux).next_item(cid,manual)
         except (OSError,ValueError) as error:
-            self.status.set(str(error))
+            self.status.set(user_error(error))
             return
         if not selected:return
         item,resume_checkpoint=selected
@@ -235,7 +236,7 @@ class UXMixin(InteractionMixin):
             self.ux.finish_queue(cid,claimed['id'],'attention' if resume_checkpoint else 'pending',str(error))
             if claimed.get('checklist'):
                 self.ux.update(cid,checklist_armed=False)
-            self.status.set(str(error))
+            self.status.set(user_error(error))
             self._session_queue.discard(cid)
     def ux_tick(self):
         if self._closed:return
@@ -250,7 +251,7 @@ class UXMixin(InteractionMixin):
                     if hasattr(self,'inbox'):self.inbox.add('Задание',notice,cid)
                     window=getattr(self,'window',None)
                     if cid!=self.cid or window is not None and not window.isVisible():self.notify_desktop(notice,cid)
-        except Exception as e:self.status.set(str(e))
+        except Exception as e:self.status.set(user_error(e))
         self.schedule(1500,self.ux_tick)
     def notify_desktop(self,text,cid=None):
         self.status.set(text)
