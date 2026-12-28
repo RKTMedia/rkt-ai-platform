@@ -265,3 +265,39 @@ class LocalExportTests(unittest.TestCase):
                 artifacts.export_results(temp,'space','two',[event])
             with self.assertRaises(ValueError):
                 artifacts.export_results(temp,'space','one',[dict(event,name='../outside.png')])
+
+class TransferTests(unittest.TestCase):
+    def test_incomplete_or_invalid_download_preserves_destination(self):
+        from io import BytesIO
+        from rkt_client.api import download_path
+        with tempfile.TemporaryDirectory() as d:
+            target=Path(d)/'result.png'
+            target.write_bytes(b'old')
+            for size in ('4','2','-1','unknown',''):
+                response=BytesIO(b'new')
+                response.headers={'Content-Length':size}
+                api=Mock()
+                api.request.return_value=response
+                with self.assertRaises(IOError):
+                    download_path(api,'route',target)
+                self.assertEqual(target.read_bytes(),b'old')
+                self.assertEqual(list(Path(d).iterdir()),[target])
+
+    def test_bad_image_can_recover_and_reuse_thumbnail(self):
+        from PySide6.QtGui import QImage
+        from rkt_client.live_feed import AttachmentPreview, _thumbnail
+        with tempfile.TemporaryDirectory() as d:
+            path=Path(d)/'result.png'
+            path.write_bytes(b'bad')
+            signal=Mock()
+            job=AttachmentPreview(path,42,signal)
+            job.run()
+            self.assertTrue(signal.emit.call_args.args[1].isNull())
+            img=QImage(50,60,QImage.Format.Format_RGB32)
+            img.fill(0)
+            self.assertTrue(img.save(str(path)))
+            job.run()
+            self.assertFalse(signal.emit.call_args.args[1].isNull())
+            hits=_thumbnail.cache_info().hits
+            job.run()
+            self.assertEqual(_thumbnail.cache_info().hits,hits+1)

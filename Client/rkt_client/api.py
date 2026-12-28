@@ -41,14 +41,19 @@ def download_path(api,route,path,progress=None):
     p=Path(path); fd,name=tempfile.mkstemp(dir=p.parent,prefix='.rkt-download-'); os.close(fd); tmp=Path(name)
     try:
         with api.request(route,timeout=120) as r, tmp.open('wb') as f:
-            length=int(r.headers['Content-Length']); received=0
+            raw=r.headers.get('Content-Length','')
+            if not raw.isascii() or not raw.isdecimal() or len(raw)>19:
+                raise IOError('Сервер не сообщил корректный размер файла. Повторите скачивание.')
+            length=int(raw); received=0
             if progress:progress(received,length)
             while True:
                 b=r.read(1024*1024)
                 if not b: break
+                if received+len(b)>length:
+                    raise IOError('Размер файла изменился. Повторите скачивание.')
                 f.write(b); received+=len(b)
                 if progress:progress(received,length)
-            if received!=length: raise IOError('Incomplete download')
+            if received!=length: raise IOError('Файл получен не полностью. Повторите скачивание.')
         tmp.replace(p)
     finally:
         if tmp.exists(): tmp.unlink()
