@@ -1,4 +1,5 @@
 """Project memory, task evidence and Git changes for the workspace."""
+from .api import user_error
 from pathlib import Path
 import re
 import sqlite3
@@ -95,7 +96,7 @@ class ProjectPanels:
         tabs.addTab(indexed,'Индекс исходников')
         def search():
             try:project=infra.inside(space['root'],root.text() or '.')
-            except (OSError,ValueError,PermissionError) as error:return status.setText(str(error))
+            except (OSError,ValueError,PermissionError) as error:return status.setText(user_error(error))
             if not query.text().strip():return
             needle=query.text().strip()
             from .infra_catalog import Catalog, bounded_search
@@ -109,7 +110,7 @@ class ProjectPanels:
         def commit():
             values[selected_key]=notes.toPlainText()
             try:self.store.save_project(sid,root.text(),name.text(),values)
-            except (OSError,ValueError,PermissionError) as error:return status.setText(str(error))
+            except (OSError,ValueError,PermissionError) as error:return status.setText(user_error(error))
             w.close();self.refresh()
         save.clicked.connect(commit);w.action_row().addWidget(save)
         if entry:
@@ -117,7 +118,7 @@ class ProjectPanels:
             def delete_project():
                 if W.QMessageBox.question(w,'Удалить проект','Удалить настройки проекта? Папка и файлы не будут удалены.')!=W.QMessageBox.StandardButton.Yes:return
                 try:self.store.delete_project(sid,entry['root'])
-                except (KeyError,ValueError,OSError) as error:return status.setText(str(error))
+                except (KeyError,ValueError,OSError) as error:return status.setText(user_error(error))
                 w.close();self.refresh()
             remove.clicked.connect(delete_project);w.action_row().addWidget(remove)
         w.show()
@@ -177,7 +178,7 @@ class ProjectPanels:
                                                         '−%s'%removed if removed is not None else '—'))
                                                  for name,(added,removed,_) in self.change_rows.items()])
             self.change_status.setText(result.get('message') or f'{len(self.change_rows)} файлов · {result.get("branch","Git")}')
-        self.async_call(load,show,lambda e:self.change_status.setText(str(e)[:240]) if self.cid==cid else None)
+        self.async_call(load,show,lambda e:self.change_status.setText(user_error(e)) if self.cid==cid else None)
 
     @staticmethod
     def local_changes(root):
