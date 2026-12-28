@@ -8,6 +8,28 @@ ROOT=Path(__file__).resolve().parents[1]
 MODES=('auto','professional','quality','fast','off')
 OPERATIONS=('image_create','image_edit','video_create','video_trim','video_voiceover','speech','clone_voice','transcribe','agent','script','profile','model')
 
+def send_artifact(handler,source):
+    # Report the size of the open file, not a second lookup by name.
+    remaining=os.fstat(source.fileno()).st_size
+    handler.send_response(200)
+    handler.send_header('Content-Type','application/octet-stream')
+    handler.send_header('Content-Length',str(remaining))
+    handler.send_header('Cache-Control','no-store')
+    handler.end_headers()
+    try:
+        while remaining:
+            block=source.read(min(remaining,256*1024))
+            if not block:
+                handler.close_connection=True
+                return
+            handler.wfile.write(block)
+            remaining-=len(block)
+    except OSError:
+        # Headers have already gone out. Never append a JSON error to a file.
+        handler.close_connection=True
+        logging.warning('Artifact transfer interrupted')
+
+
 def atomic(p,v):
     p.parent.mkdir(parents=True,exist_ok=True); t=p.with_name(p.name+'.'+uuid.uuid4().hex+'.tmp')
     try: t.write_text(json.dumps(v,ensure_ascii=False,indent=2),encoding='utf-8'); os.replace(t,p)
@@ -837,9 +859,8 @@ class Handler(BaseHTTPRequestHandler):
             if path=='/desktop/v1/chats': return self.reply(200,{'chats':[c for c in desktop.list() if c.get('owner')==self.owner]})
             a=re.fullmatch(r'/desktop/v1/chats/([0-9a-f]{32})/artifacts/([0-9a-f]{32})',path)
             if a:
-                import shutil
-                p=desktop.artifact(a[1],a[2]); self.send_response(200); self.send_header('Content-Type','application/octet-stream'); self.send_header('Content-Length',str(p.stat().st_size)); self.send_header('Cache-Control','no-store'); self.end_headers()
-                with p.open('rb') as f: shutil.copyfileobj(f,self.wfile)
+                with desktop.artifact(a[1],a[2]).open('rb') as source:
+                    send_artifact(self,source)
                 return
             stream=re.fullmatch(r'/desktop/v1/chats/([0-9a-f]{32})/events',path)
             if stream:
