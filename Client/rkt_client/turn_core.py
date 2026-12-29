@@ -1364,13 +1364,49 @@ def _history_excerpt(groups, token_budget, base_index=0):
     return '\n'.join(take(users, token_budget//3) + take_evidence(evidence, token_budget*2//3))
 
 
+def _track_read(task, messages, args, result):
+    """Only store pointers. Full, unchanged results remain in the transcript."""
+    start=max(0,int(args.get('offset',0)))
+    path=os.path.normcase(os.path.normpath(str(args.get('path',''))))
+    state=task.setdefault('read_ranges',{})
+    row=state.get(path)
+    end=start+len(result)
+    repeated=False
+    if row and row['start']<=start<row['end'] and row['index']<len(messages):
+        old=messages[row['index']]
+        overlap=min(end,row['end'])-start
+        delta=start-row['start']
+        if (old.get('tool_name')=='read_file' and overlap>=min(512,len(result)) and
+                result[:overlap]==old.get('content','')[delta:delta+overlap]):
+            repeated=overlap>=len(result)*.9
+            task.setdefault('read_projection',{})[str(len(messages))]=[row['index'],overlap,end]
+    if repeated:task['redundant_reads']=task.get('redundant_reads',0)+1
+    elif len(result)>512:task['redundant_reads']=0
+    if not repeated or end>row['end']:
+        if len(state)>=32 and path not in state:state.pop(next(iter(state)))
+        state[path]=dict(index=len(messages),start=start,end=end)
+
+
+def _project_reads(history,task,offset):
+    for i,entry in enumerate(history):
+        info=task.get('read_projection',{}).get(str(i+offset))
+        if not info or entry.get('tool_name')!='read_file':continue
+        old,overlap,end=info
+        body=entry.get('content','')
+        history[i]=dict(entry,content=(
+            f'Already read {overlap} unchanged characters at history index {old}. '
+            f'Offset is in characters. Next offset if needed: {end}. '
+            f'Full result: read_history index {i+offset}. New text:\n'+body[overlap:]))
+
+
 def context_messages(session, limit, system, tools=(), scale=1.0, tokenizer=None):
     d = session.data
-    task = d.get('task_state') or {}
+    task = d.get('task_state') if isinstance(d.get('task_state'),dict) else {}
     task_start = max(task.get('message_start', 0) if d.get('checklist_run') else 0,
                      task.get('supervisor_context_start', 0))
     history_start = max(task_start, d.get('compact_at', 0))
     history = d['messages'][history_start:]
+    _project_reads(history,task,history_start)
     # Projection only: large tool results retain full persisted evidence and are pageable.
     max_chars=max(240,int(limit*.18))
     history=[dict(m,content=_clip(m.get('content',''),max_chars)+'\n[Full entry: read_history index '+str(i+history_start)+']') if (m.get('role')=='tool' or tools and m.get('role')=='user') and len(m.get('content',''))>max_chars else m for i,m in enumerate(history)]
@@ -1420,7 +1456,7 @@ def context_messages(session, limit, system, tools=(), scale=1.0, tokenizer=None
     base = system + '\n' + '\n'.join(extras)
     scale = max(1.0, min(4.0, float(scale)))
     # Keep headroom for completion, template overhead and provider-specific tokenization.
-    budget = int(limit * .72 / scale) - estimate({'role': 'system', 'content': base})
+    budget = int(limit * .80 / scale) - estimate({'role': 'system', 'content': base})
     if tools:
         budget -= len(json.dumps(tools, ensure_ascii=False).encode('utf-8')) // 3 + 32
     if budget < 128:
@@ -1444,21 +1480,47 @@ def context_messages(session, limit, system, tools=(), scale=1.0, tokenizer=None
             base+='\n'+projected
             budget-=cost
             headroom-=cost
+    # Keep a stable boundary between compactions; never drop the latest batch.
+    window=task.get('context_window',{})
+    floor=window.get('start',0) if window.get('key')==[history_start,limit] else 0
+    floor=min(floor,max(0,len(groups)-1))
     start = len(groups); used = 0
-    for i in range(len(groups)-1, -1, -1):
+    for i in range(len(groups)-1,floor-1,-1):
         if used + sizes[i] > budget:
             break
         start = i; used += sizes[i]
+    # A configured tokenizer can disprove a conservative byte estimate before any eviction.
+    if start>floor and tokenizer and (tokenizer.get('_count_remote') or tokenizer.get('tokenizer_path')):
+        candidate=[{'role':'system','content':base}]+[m for g in groups[floor:] for m in g]
+        measured,method=count_prompt(candidate,tools,tokenizer)
+        if method!='heuristic' and 0<measured*scale<=limit*(.74 if floor else .80):
+            start=floor
+            used=max(0,budget-1800)
     if groups and start == len(groups):
         raise RuntimeError('Latest complete message/tool batch exceeds context; reduce input or increase context (full history saved)')
     compact = ''
     if start:
         reserve = min(3200, max(80, int(budget * .20)))
         # Reserve room for the extract without ever dropping the newest tool batch.
-        while start < len(groups)-1 and used > budget-reserve:
+        if start>floor or used>budget-min(900,budget//8):
+            target=max(0,int(budget*.68))
+        else:target=used
+        while start < len(groups)-1 and used > target:
             used -= sizes[start]; start += 1
         free = max(0, budget-used-64)
-        compact = _history_excerpt(groups[:start], min(reserve, free), history_start)
+        # Pin the last actual command and file ranges even when many reads follow.
+        pins=[]
+        boundary=history_start+sum(map(len,groups[:start]))
+        for i in range(boundary-1,max(history_start,task.get('message_start',0))-1,-1):
+            item=d['messages'][i]
+            if item.get('tool_name') in ('run_powershell','remote_exec'):
+                pins.append('Last command result at history index '+str(i)+': '+_safe_excerpt(item.get('content',''),720))
+                break
+        for path,row in list(task.get('read_ranges',{}).items())[-6:]:
+            if row['index']<boundary:
+                pins.append('Read '+_safe_excerpt(path,140)+' chars '+str(row['start'])+':'+str(row['end'])+' index '+str(row['index']))
+        pinned=_clip('\n'.join(pins),min(1400,free))
+        compact = pinned+'\n'+_history_excerpt(groups[:start], max(0,min(reserve,free)-estimate({'content':pinned})), history_start)
         marker = ('\nEarlier history compacted from '+str(sum(map(len, groups[:start])))+
                   ' messages. Full transcript saved. Evidence extract is incomplete; use read_history indices to recover missing required results before completion.')
         query=goal+' '+str(task.get('directives',[])[-2:])
@@ -1479,6 +1541,7 @@ def context_messages(session, limit, system, tools=(), scale=1.0, tokenizer=None
     while groups and round(count*scale)>int(limit*.86) and len(selected)>len(groups[-1]):
         start+=1;selected=[m for g in groups[start:] for m in g];msgs=[{'role':'system','content':base}]+selected;count,method=count_prompt(msgs,tools,tokenizer)
     if round(count*scale)>int(limit*.90):raise RuntimeError('Prompt exceeds context budget after compaction; full history saved')
+    task['context_window']=dict(key=[history_start,limit],start=start)
     d['context_compaction']['omitted_messages']=sum(map(len,groups[:start]));d['context_status'] = {'estimated_prompt_tokens': round(scale*count), 'count_method':method,'template_tokens':count if method!='heuristic' else None,'limit': limit, 'calibration': round(scale, 3), 'omitted_messages': sum(map(len,groups[:start]))}
     return msgs
 
@@ -1714,6 +1777,11 @@ def run_turn(self, question=None, attachments=None):
             scale = calibration.get(key, 1.0)
             old = d.get('context_compaction', {}).get('omitted_messages', 0)
             prompt=self.prompt()
+            if task.get('redundant_reads',0)>=2 and not task.get('directives'):
+                task['redundant_reads']=0
+                schemas=[s for s in schemas if s['function']['name'] not in ('read_file','list_dir')]
+                prompt+='\nRepeated overlapping file reads produced little or no new data. Use the existing observations, a targeted search or the next requested action. Do not repeat navigation. If blocked, report the specific missing evidence.'
+
             if schemas:
                 memories=memory_search(self,d.get('goal',''),3)
                 # Procedural payloads are injected only through the stricter, scoped,
@@ -2018,6 +2086,11 @@ def run_turn(self, question=None, attachments=None):
                         task.pop('supervisor_correction_ref')
                     reviewed_direction=None
                 task['recent'] = (task['recent'] + [{'tool': name, 'ok': not failed, 'at': time.time()}])[-30:]
+                if executed and not failed and name=='read_file' and result:
+                    _track_read(task,d['messages'],args,result)
+                elif executed and name not in READ_TOOLS|CONTROL_TOOLS and name not in CORE_SPECS:
+                    task.pop('read_ranges',None)
+                    task.pop('redundant_reads',None)
                 self.notify('← '+result[:1500]); d['messages'].append({'role': 'tool', 'tool_name': name, 'tool_call_id': call['id'], 'content': result}); d['pending'] = None; self.s.save()
                 if effect:getattr(self,'core_event',lambda *a,**k:None)('supervisor_effect',effect=effect)
                 if executed and not failed and (name=='inspect_media_artifact' or
