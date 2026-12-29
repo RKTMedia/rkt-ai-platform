@@ -63,3 +63,49 @@ def remember_session(profile,response):
         os.replace(stage,session_file(profile))
     finally:
         stage.unlink(missing_ok=True)
+
+# Optional local UI lock, independent of server profiles.
+def lock_counter(secret,code,previous=-1,now=None):
+    import base64,hmac,struct,time
+    if len(code)!=6 or not code.isascii() or not code.isdecimal():return None
+    tick=int(time.time() if now is None else now)//30
+    for counter in (tick,tick-1,tick+1):
+        if counter<=previous:continue
+        digest=hmac.digest(base64.b32decode(secret),struct.pack('>Q',counter),'sha1')
+        off=digest[-1]&15
+        value=int.from_bytes(digest[off:off+4],'big')&0x7fffffff
+        if hmac.compare_digest(code,f'{value%1000000:06}'):return counter
+
+def client_lock(parent=None,configure=False):
+    from PySide6 import QtWidgets as W
+    import base64,secrets,json
+    path=ROOT/'client-lock.dpapi'
+    enabled=path.exists()
+    if not enabled and not configure:return True
+    title='Блокировка клиента · TOTP'
+    try:
+        if enabled:
+            state=json.loads(crypt(path.read_bytes(),False))
+            if configure and W.QMessageBox.question(parent,title,'Отключить код при запуске этого клиента?')!=W.QMessageBox.StandardButton.Yes:return False
+        else:
+            state={'secret':base64.b32encode(secrets.token_bytes(20)).decode()}
+        prompt='Введите код из приложения-аутентификатора.'
+        if not enabled:prompt='Добавьте ключ в аутентификатор и введите код для включения блокировки.\n'+state['secret']
+        for _ in range(3):
+            code,ok=W.QInputDialog.getText(parent,title,prompt,W.QLineEdit.EchoMode.Password)
+            if not ok:return False
+            counter=lock_counter(state['secret'],code.strip(),state.get('counter',-1))
+            if counter is None:
+                W.QMessageBox.warning(parent,title,'Неверный или использованный код. Дождитесь нового кода.')
+                continue
+            if configure and enabled:path.unlink()
+            else:
+                state['counter']=counter
+                temp=path.with_suffix('.tmp')
+                temp.write_bytes(crypt(json.dumps(state).encode(),True))
+                os.replace(temp,path)
+            if configure:W.QMessageBox.information(parent,title,'Блокировка отключена.' if enabled else 'Код потребуется при следующем запуске.')
+            return True
+    except Exception:
+        W.QMessageBox.critical(parent,title,'Не удалось прочитать или сохранить локальную блокировку.')
+    return False
