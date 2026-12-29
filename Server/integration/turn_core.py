@@ -755,6 +755,11 @@ def supervisor_review(self, task, trigger, stopped, draft='', operation=None, ba
     evidence=[{k:e.get(k) for k in ('id','tool','outcome','exit_codes','files','excerpt')}
               for e in task.get('evidence',[])[-10:]]
     d=self.s.data
+    if trigger=='answer' and not evidence:
+        # History is evidence for recall, never authority for a new operation.
+        prior=d.get('messages',[])[:task.get('message_start',0)]
+        evidence=[dict(tool='conversation_history',outcome='quoted context only',excerpt=_safe_excerpt(m['content'],480))
+                  for m in prior[-12:] if m.get('role')=='user' and isinstance(m.get('content'),str)][-4:]
     recent=[(e.get('tool'),e.get('outcome'),e.get('excerpt')) for e in evidence[-4:]]
     cursor = task.get('supervisor_cursor', 0)
     journal = task.get('supervisor_events', [])
@@ -2110,7 +2115,8 @@ def run_turn(self, question=None, attachments=None):
                     return _result(self, 'paused',
                                    'Проверка ответа выявила неустранённое замечание: '+review['reason'],
                                    'unverified_model_report')
-                d['messages'].append(m);self.s.save()
+                if final:
+                    d['messages'].append(m);self.s.save()
                 # One corrective opportunity after a failed tool; not an endless review loop.
                 gap=completion_gap(task)
                 if task.get('semantic_review',{}).get('verdict') in ('not_supported','uncertain'):gap=gap or 'Semantic criterion was not established by the bounded evidence review.'
@@ -2119,6 +2125,8 @@ def run_turn(self, question=None, attachments=None):
                     task['correction'] = gap+' If the original goal can still be completed using an authorized alternative, do it now. Otherwise report the actual blocker explicitly. Do not retry denied or uncertain operations.'
                     self.s.save(); continue
                 if not final:
+                    if gap and task.get('deferred_items') and d['messages'] and d['messages'][-1].get('role')=='assistant' and d['messages'][-1].get('content') and not d['messages'][-1].get('tool_calls'):
+                        return _result(self,'paused',d['messages'][-1]['content']+'\n\nСупервизор не подтвердил результат.','supervisor_deferred')
                     if schemas and empty_response_retries < 1:
                         empty_response_retries += 1
                         task['correction']=('The previous inference returned no user-visible answer or tool call. Use the existing assignment and supplied evidence; '
