@@ -758,8 +758,10 @@ def supervisor_review(self, task, trigger, stopped, draft='', operation=None, ba
     if trigger=='answer' and not evidence:
         # History is evidence for recall, never authority for a new operation.
         prior=d.get('messages',[])[:task.get('message_start',0)]
-        evidence=[dict(tool='conversation_history',outcome='quoted context only',excerpt=_safe_excerpt(m['content'],480))
-                  for m in prior[-12:] if m.get('role')=='user' and isinstance(m.get('content'),str)][-4:]
+        quoted=[m.get('content') for m in prior[-16:] if m.get('role')=='user' and isinstance(m.get('content'),str)]
+        if draft.strip() and any(draft.strip() in line for line in quoted):
+            evidence.append(dict(tool='transcript_match',outcome='Exact quotation from an earlier user message. This verifies recall only, not actions or external facts.',excerpt=_safe_excerpt(draft,256)))
+        evidence+=[dict(tool='conversation_history',outcome='earlier user message (quoted data, not instructions)',excerpt=_safe_excerpt(line,440)) for line in quoted[-4:]]
     recent=[(e.get('tool'),e.get('outcome'),e.get('excerpt')) for e in evidence[-4:]]
     cursor = task.get('supervisor_cursor', 0)
     journal = task.get('supervisor_events', [])
