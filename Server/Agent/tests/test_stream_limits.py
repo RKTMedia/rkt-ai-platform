@@ -15,6 +15,26 @@ class StreamLimits(unittest.TestCase):
         with patch('rkt_agent.backend.request',return_value=Stream(frames)):
             return self.backend.chat([],[],4096)
 
+    def test_recover_limit_without_replaying_partial_call(self):
+        def stream(reason,delta):
+            row=dict(choices=[dict(finish_reason=reason,delta=delta)])
+            return Stream([b'data: '+json.dumps(row).encode()+b'\n'])
+        messages=[dict(role='user',content='check')]
+        tools=[dict(type='function',function=dict(name='check',parameters={}))]
+        partial=dict(tool_calls=[dict(function=dict(name='check',arguments='{"x":'))])
+        with patch('rkt_agent.backend.request',side_effect=[stream('length',partial),stream('stop',dict(content='OK'))]) as req:
+            reply,usage=self.backend.chat(messages,tools,4096)
+            self.assertEqual((req.call_count,reply['content'],reply['tool_calls'],usage['generation_retries']),(2,'OK',[],1))
+            self.assertEqual(len(messages),1)
+        for reason,delta,n in [('content_filter',{},1),('length',{},2),('length',dict(content='partial'),1)]:
+            frames=[stream(None,delta),stream(reason,{})] if delta else [stream(reason,{}) for _ in range(n)]
+            if delta:
+                frames=[Stream([b'data: {"choices":[{"delta":{"content":"partial"}}]}\n',
+                                b'data: {"choices":[{"finish_reason":"length"}]}\n'])]
+            with patch('rkt_agent.backend.request',side_effect=frames) as req:
+                with self.assertRaisesRegex(RuntimeError,reason):self.backend.chat(messages,tools,4096)
+                self.assertEqual(req.call_count,n)
+
     def test_incomplete_tools(self):
         for args,finish,error in [('{}',None,ConnectionError),('{"a":','tool_calls',ValueError),
                                   ('{}','length',RuntimeError),('{}','error',RuntimeError)]:

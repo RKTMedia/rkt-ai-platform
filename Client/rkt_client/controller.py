@@ -5,7 +5,7 @@ from collections import Counter
 from pathlib import Path
 from . import settings, infra, pro_tools
 from .compute import provider, check_scope, Managed, chat_contexts
-from .portable import LocalAgent, clean
+from .portable import LocalAgent, clean, image_generation_intent
 from .store import Store
 from .runs import Runs
 from .server_chat import RemoteChat
@@ -350,6 +350,43 @@ class Controller(UXMixin):
             self.monitoring[cid]=now
             try:self.launch(cid,None,[],watch=True)
             except Exception:pass
+    def prepare_image_model(self,cid,profile,task,resume=False):
+        """Resolve an unambiguous image pipeline on the chosen compute before inference."""
+        try:backend=self.backend_for(profile)
+        except Exception as error:return self.send_feedback('Не удалось проверить модели '+profile['label']+': '+str(error))
+        if not isinstance(backend,Managed):
+            return self.send_feedback(profile['label']+' выбран, но этот вычислитель не публикует модели изображений.')
+        if cid in self._sending:return self.status.set('Проверяю модели генерации на '+profile['label'])
+        self._sending.add(cid)
+        def failed(error):
+            self._sending.discard(cid)
+            if self.cid==cid:self.status.set('Не удалось получить каталог генерации '+profile['label']+': '+str(error))
+        def loaded(data):
+            self._sending.discard(cid)
+            if self.cid!=cid:return
+            chat=self.store.chat(cid)
+            if chat.get('compute')!=profile['id']:
+                self.status.set('Вычислитель чата изменился; запрос не отправлен')
+                return
+            if chat.get('media_model'):
+                self.send(resume)
+                return
+            if not resume and self.input.toPlainText().strip()!=task:
+                self.status.set('Черновик изменился; запрос не отправлен. Отправьте актуальный текст.')
+                return
+            source=(data.get('models',[]) if isinstance(data,dict) else [])+(data.get('media_pipelines',[]) if isinstance(data,dict) else [])
+            rows={str(row.get('id') or row.get('name')):row for row in source
+                  if isinstance(row,dict) and row.get('backend')=='comfy' and row.get('kind')=='image'
+                  and isinstance(row.get('id') or row.get('name'),str)}
+            if len(rows)==1:
+                try:self.set_chat_media_model(profile['id'],next(iter(rows.values())))
+                except Exception as error:return self.status.set('Не удалось выбрать модель изображений: '+str(error))
+                self.send(resume)
+            elif rows:
+                self.status.set(f'{profile["label"]} выбран. Найдено моделей изображений: {len(rows)}. Выберите одну через «Модели · {profile["label"]}»; запрос не отправлен.')
+            else:
+                self.status.set(f'{profile["label"]} выбран, но сервер не опубликовал модель изображений. Настройте image pipeline на сервере; запрос не отправлен.')
+        self.async_call(lambda:backend.api.call('/desktop/v1/models?details=1'),loaded,failed,guard=False)
     def send(self,resume=False):
         if not self.cid:return self.status.set('Выберите чат')
         c=self.store.chat(self.cid)
@@ -414,6 +451,9 @@ class Controller(UXMixin):
                                           on_error=lambda error:self.send_feedback('Вход не выполнен: '+str(error)))
             except Exception as e:
                 return self.send_feedback(str(e))
+        if task and not c.get('media_model') and image_generation_intent(task):
+            if not profile:return self.send_feedback('Сначала выберите вычислитель для генерации изображений')
+            return self.prepare_image_model(cid,profile,task,resume)
         try:
             media_model=c.get('media_model');image_model=isinstance(media_model,dict) and media_model.get('kind')=='image'
             if task and (c['mode']=='quality' or image_model) and not c.get('personal'):
