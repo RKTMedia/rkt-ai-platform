@@ -80,9 +80,42 @@ def optional_count(container,*keys):
         if type(value) is int and value>=0:return value
     return None
 
+class GenerationLimit(RuntimeError):
+    """No command in an unfinished frame may reach the dispatcher."""
+
+
 class Backend:
     def __init__(self,config): self.c=config
     def chat(self,messages,tools,context,on_text=lambda s:None):
+        started=time.monotonic()
+        delivered=False
+        def forward(delta):
+            nonlocal delivered
+            delivered=True
+            on_text(delta)
+        try:
+            return self._chat(messages,tools,context,forward)
+        except GenerationLimit:
+            # Retry inference only, never replay a tool or duplicate visible output.
+            if not tools or not messages or delivered:raise
+            if getattr(self,'stopped',lambda:False)():raise KeyboardInterrupt('Inference cancelled')
+            deadline=min(started+self.c['timeout'],getattr(self,'deadline',float('inf')))
+            if time.monotonic()>=deadline:raise
+            note=('Generation limit reached. The incomplete response was discarded; no tools ran from it. '
+                  'Use prior results. Return a concise conclusion or ONE small complete tool call. '
+                  'Avoid long output, repeated checks and large embedded scripts.')
+            retry=list(messages)
+            if retry[0].get('role')=='system' and isinstance(retry[0].get('content'),str):
+                retry[0]=dict(retry[0],content=retry[0]['content']+'\n'+note)
+            else:retry.insert(0,dict(role='system',content=note))
+            backend=Backend(self.c)
+            backend.stopped=getattr(self,'stopped',lambda:False)
+            backend.deadline=deadline
+            answer,usage=backend._chat(retry,tools,context,on_text)
+            usage.update(generation_retries=1,wall_seconds=round(time.monotonic()-started,2))
+            return answer,usage
+
+    def _chat(self,messages,tools,context,on_text):
         c=self.c; kind=c['kind']; start=time.monotonic(); text=''; reasoning=''; calls=[]; usage={}; done=False; first_token=None
         body={'model':c['model'],'messages':messages_for(messages,kind),'stream':True}
         if tools: body['tools']=tools
@@ -133,7 +166,7 @@ class Backend:
                     for x in m.get('tool_calls',[]):
                         f=x['function']; calls.append(normalize_call(f['name'],f.get('arguments',{})))
                     if data.get('done'):
-                        if data.get('done_reason')=='length': raise RuntimeError('Model reached generation limit; incomplete turn not executed')
+                        if data.get('done_reason')=='length': raise GenerationLimit('Model generation limit (length); incomplete turn not executed')
                         done=True; usage={'prompt_tokens':data.get('prompt_eval_count'), 'completion_tokens':data.get('eval_count'), 'generation_seconds':(data.get('eval_duration') or 0)/1e9,'load_seconds':(data['load_duration']/1e9 if isinstance(data.get('load_duration'),(int,float)) else None),'prompt_seconds':(data['prompt_eval_duration']/1e9 if isinstance(data.get('prompt_eval_duration'),(int,float)) else None)}
                         reasoning_tokens=optional_count(data,'reasoning_tokens','thinking_tokens')
                         cached_prompt_tokens=optional_count(data,'cached_prompt_tokens','prompt_cache_hit_tokens')
@@ -163,7 +196,8 @@ class Backend:
                         p=parts.setdefault(x.get('index',0),{'id':None,'name':'','args':''}); f=x.get('function',{})
                         if x.get('id'): p['id']=x['id']
                         p['name']+=f.get('name') or ''; p['args']+=f.get('arguments') or ''
-                    if ch.get('finish_reason') in ('length','content_filter'): raise RuntimeError('Model response truncated or filtered; no tool calls executed')
+                    if ch.get('finish_reason')=='content_filter':raise RuntimeError('Model content_filter; no tool calls executed')
+                    if ch.get('finish_reason')=='length':raise GenerationLimit('Model generation limit (length); incomplete response discarded; no tool calls executed')
                     if ch.get('finish_reason'):
                         if ch['finish_reason'] not in ('stop','tool_calls','function_call'):
                             raise RuntimeError('Unexpected inference finish reason')

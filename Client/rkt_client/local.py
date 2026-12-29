@@ -54,8 +54,16 @@ class LocalTools:
             return project_mutation(self,name,**args)
         if name=='read_file':
             p=self.path(args['path']); off=max(0,args.get('offset',0))
-            if p.stat().st_size>8*1024*1024: raise ValueError('File exceeds 8 MiB')
-            return p.read_text(encoding='utf-8-sig',errors='replace')[off:off+12000]
+            meta=p.stat()
+            if meta.st_size>8*1024*1024: raise ValueError('File exceeds 8 MiB')
+            # One small file per local tool instance, never shared across workspaces.
+            key=(p,meta.st_dev,meta.st_ino,meta.st_size,meta.st_mtime_ns,meta.st_ctime_ns)
+            cached=getattr(self,'_last_read',None)
+            if cached and cached[0]==key:
+                return cached[1][off:off+12000]
+            text=p.read_text(encoding='utf-8-sig',errors='replace')
+            self._last_read=(key,text) if meta.st_size<=512*1024 else None
+            return text[off:off+12000]
         if name=='list_dir': return '\n'.join(('[dir] ' if p.is_dir() else '')+p.name for p in sorted(self.path(args.get('path','.')).iterdir())[:300] if not sensitive(p))
         if name=='search_files':
             q=args['query'].casefold(); hits=[]; count=0
@@ -123,4 +131,4 @@ class LocalTools:
         encoded=base64.b64encode(wrapper.encode('utf-16-le')).decode('ascii')
         return run_process(['powershell.exe','-NoProfile','-NonInteractive','-EncodedCommand',encoded],
                            cwd=self.root,env=env,timeout=max(1,min(600,args.get('timeout_sec',120))),
-                           stopped=self.stopped,input=cmd.encode('utf-8'),limit=11000)
+                           stopped=self.stopped,input=(cmd+'\nif (-not $?) { if ($LASTEXITCODE) { exit $LASTEXITCODE }; exit 1 }').encode('utf-8'),limit=11000)

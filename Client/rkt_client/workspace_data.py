@@ -84,7 +84,7 @@ def number(value):
 
 def context_readout(chat,usage):
     info=chat.get('context_status') or {}
-    limit=number(chat.get('context')) or number(usage.get('effective_context'))
+    limit=number(info.get('limit')) or number(usage.get('effective_context')) or number(chat.get('context'))
     actual=number(info.get('actual_prompt_tokens'))
     estimate=number(info.get('estimated_prompt_tokens'))
     occupied=actual if actual is not None else estimate
