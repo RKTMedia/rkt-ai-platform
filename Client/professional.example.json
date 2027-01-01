@@ -1,0 +1,65 @@
+{
+  "projects": [
+    {
+      "owner": "example-space-id",
+      "root": "./workspaces/example",
+      "mcp": {
+        "project-docs": {
+          "transport": "stdio",
+          "argv": ["python", "-m", "rkt_client.mcp_server", "--root", "./workspaces/example"],
+          "tools": ["project_read", "project_list", "project_rules"],
+          "timeout": 60,
+          "env_refs": ["PYTHONPATH"]
+        },
+        "remote-tools": {
+          "transport": "streamable-http",
+          "url": "https://your-service.example.invalid/mcp",
+          "token_env": "MCP_ACCESS_TOKEN",
+          "tools": ["health"]
+        }
+      },
+      "skills": {
+        "deploy": {"path": "./skills/deployment.md"}
+      },
+      "hooks": {
+        "lint": {
+          "argv": ["python", "-m", "ruff", "check", "."],
+          "cwd": ".",
+          "stages": ["after"],
+          "on_tools": ["write_file", "replace_text"],
+          "timeout": 60
+        }
+      },
+      "lsp": {
+        "python": {
+          "argv": ["pyright-langserver", "--stdio"],
+          "extensions": [".py"],
+          "language": "python"
+        }
+      },
+      "browsers": {
+        "work": {
+          "cdp": "http://127.0.0.1:9222",
+          "origins": ["https://example.invalid"],
+          "vision": false
+        }
+      },
+      "computer": {"enabled": false, "vision": false},
+      "terminals": {
+        "powershell": {
+          "argv": ["powershell.exe", "-NoProfile", "-Command", "-"],
+          "cwd": ".",
+          "max_seconds": 3600
+        }
+      },
+      "scheduled": {
+        "health": {
+          "argv": ["powershell.exe", "-NoProfile", "-File", "./scripts/health.ps1"],
+          "cwd": ".",
+          "min_interval": 300,
+          "timeout": 120
+        }
+      }
+    }
+  ]
+}

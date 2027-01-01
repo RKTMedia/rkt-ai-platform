@@ -1,0 +1,1480 @@
+{
+  "Client": {
+    "Install-Headless.ps1": {
+      "release": "7babccbc9749e6524d7f1bd659bb25d70e696fa4db66d87c27171f1444564dd6",
+      "bases": []
+    },
+    "Install.ps1": {
+      "release": "e9cd7740c28a58ef5d139f901521da8f5b94e321e809f8cc8bd5cb983c53bbf8",
+      "bases": []
+    },
+    "README.md": {
+      "release": "c07bf6ad6410fe6aa1f56e1824491adc2f8a959bd726216d04b64815abc8c3d7",
+      "bases": []
+    },
+    "Set-ProfessionalScheduler.ps1": {
+      "release": "306d46b5173e47d45f380f79631c9e44221dce3263d6153c6b410803f2f338aa",
+      "bases": []
+    },
+    "Start-Client.cmd": {
+      "release": "decf557229a81e8c5276381f801a52143673fa555f645c154480bc32e99d7c5d",
+      "bases": []
+    },
+    "VERSION": {
+      "release": "8cb48e0ac3ad28982bb7cb452ee2045043efdcb584efafb72b4af1eef0c861e7",
+      "bases": []
+    },
+    "professional.example.json": {
+      "release": "22b9adb93b30c740ad3e8acb7012fa1444706f88a1ff4e01b7cb43c3f01c40dc",
+      "bases": []
+    },
+    "requirements-pdf.txt": {
+      "release": "69ba05fc9e287707654e67ffcf053f51e10c41914406189b0637e0cf45513783",
+      "bases": []
+    },
+    "requirements-preview.txt": {
+      "release": "2668e3443e9833e84db5b9585693237ebe16eefda7e54017360d54c52266f28b",
+      "bases": []
+    },
+    "requirements-professional.txt": {
+      "release": "bc7f4cff8b25da306cf8d2c0623fe5f275eb7344b55db025fc92396a31df957a",
+      "bases": []
+    },
+    "requirements-qt.txt": {
+      "release": "eb45adcc99ef05d205dc7dabc1b18e0b22f57a1cce44c75c6d885dddd509bdbe",
+      "bases": []
+    },
+    "requirements-ux.txt": {
+      "release": "eb1925b75a52e0125ba72791a8dc3bcf31c1326efe77aa38575cf3f407cd7d36",
+      "bases": []
+    },
+    "rkt_agent/locking.py": {
+      "release": "1e54e6049e3b55ae74c6a3bc24640f8e5dbc2ff99f0e31bca998601c4c32dda2",
+      "bases": []
+    },
+    "rkt_client/__init__.py": {
+      "release": "2b676a24370750540847f0f5dc2e0fa31052ceb5d81287a09bb85c0ff60d0e3d",
+      "bases": []
+    },
+    "rkt_client/api.py": {
+      "release": "fb8fa1ca34e771bb733d4d7e940c0ab581eb479218f40f4be2987d398eba10cf",
+      "bases": []
+    },
+    "rkt_client/artifacts.py": {
+      "release": "33c2dbf768f06ec7eabed71c1e096ae5b85a9369cc665b73051bd6caae8ddd52",
+      "bases": []
+    },
+    "rkt_client/assistant.py": {
+      "release": "6575847d99079f6542cb405a41f2c45706fe2103819b68f19fd0bd8f3ea170bd",
+      "bases": []
+    },
+    "rkt_client/checklist_queue.py": {
+      "release": "e01c61fd33f22e5ad1f8e22d1d289645aae4c6e5476605f02abc88b7b8dd05e8",
+      "bases": []
+    },
+    "rkt_client/checklist_worker.py": {
+      "release": "7a4c37386bbf3eab275f3cba04fda2bd73172d5c40d07e84a1acf2dc8027f5b5",
+      "bases": []
+    },
+    "rkt_client/compute.py": {
+      "release": "86fdf975148914fd1e058be8d9bfe3523d271621cce23461e91018a0da61685e",
+      "bases": []
+    },
+    "rkt_client/controller.py": {
+      "release": "047393ea957cedd0b84cc1f89b94b570e470793240b10ac5f3486dc3b720c6fe",
+      "bases": []
+    },
+    "rkt_client/diagnostic_policy.py": {
+      "release": "94333ec6a1024e9f06588847a10dcedf1bdb5fdbc934a50475c220791dc12f69",
+      "bases": []
+    },
+    "rkt_client/dialog_ui.py": {
+      "release": "37fb0876955998a8cc8515ddeda239bf9ea3a344d59baf9affc0b5cd23a5e178",
+      "bases": []
+    },
+    "rkt_client/diff_rows.py": {
+      "release": "ed1d1c0045b01bcc32910b0bdb5e9eeecf6e7a40ace6c60f477d7359a0976b5a",
+      "bases": []
+    },
+    "rkt_client/documents.py": {
+      "release": "9a8a161f875dba4c4757a16164dac8f16eba4cde22407c82b4dd068be9278134",
+      "bases": []
+    },
+    "rkt_client/edition.py": {
+      "release": "614693fc98ad5f1a04492368221e634f49cee9ad4629f058667bcfef425973ca",
+      "bases": []
+    },
+    "rkt_client/expert_bridge.py": {
+      "release": "76a8cb25e5914f1af37d606f03b40743cdfa97c4d38128a5e11617d25993be2e",
+      "bases": []
+    },
+    "rkt_client/git_ui.py": {
+      "release": "0096cf7f07d9f5607a74d02b31d0d75c4b3182692c306b648afcf53e4d65c83e",
+      "bases": []
+    },
+    "rkt_client/gui.py": {
+      "release": "735541470405ac93cc296457b2e66c8b3208429c69da0e756201aeee11e8d3dc",
+      "bases": []
+    },
+    "rkt_client/headless.py": {
+      "release": "444303522fcea9b3dfdbfcd7434818e27bb95225d16dd566d7efb0c88467072c",
+      "bases": []
+    },
+    "rkt_client/history_view.py": {
+      "release": "dc7ca80f4ea1106ca30ba6ec66f9eadb709453492b764a842ce450cb71e91a06",
+      "bases": []
+    },
+    "rkt_client/infra.py": {
+      "release": "e0fa0f050b87d30c3572dd05bd70fc4344a08bd57428e53bd2f1cb688fa2d17a",
+      "bases": []
+    },
+    "rkt_client/infra_catalog.py": {
+      "release": "416da9d1aa15d8b4dfb98a2ce40c3b5917590134e40b30916ebaf3401ea1b023",
+      "bases": []
+    },
+    "rkt_client/instance.py": {
+      "release": "9d57ba3ed247c62aac7fa05f3ebb2578bfe0e9026fc58bfeceaaef32cbc5d546",
+      "bases": []
+    },
+    "rkt_client/interaction.py": {
+      "release": "14622a8463ba5ed34e25bd5da90f79fe2aada50edf4569a0c8908f14ec61b714",
+      "bases": []
+    },
+    "rkt_client/live_feed.py": {
+      "release": "7d111ff05a4fd874c384d8126009c62904e28e7ce9dd23741d62fe124b02986f",
+      "bases": []
+    },
+    "rkt_client/local.py": {
+      "release": "fcf990ea03c3b3d8b93a64e79d3cb1c89c6e34351e88ed0f10657791692e8ab2",
+      "bases": []
+    },
+    "rkt_client/local_api.py": {
+      "release": "b62943351b40398590df6b3ffe41bc40ecf80eb9e77c92ee0c49cb255c29d175",
+      "bases": []
+    },
+    "rkt_client/mcp_server.py": {
+      "release": "ac1c83395d66b62b47feb02d2e94ef1dff413e92951893901c6e262014c456fb",
+      "bases": []
+    },
+    "rkt_client/media_artifact.py": {
+      "release": "9480104f225c4bb07807ebc0e8cf9969556263fc27a6ed5c9fa53246b6ce262e",
+      "bases": []
+    },
+    "rkt_client/media_player.py": {
+      "release": "682bcbbf56ed74dbb106db11457b9bb9e4189b28e16c6f955ab39a2f9ff52b48",
+      "bases": []
+    },
+    "rkt_client/media_preview.py": {
+      "release": "dbe88fa2f6854ea7a8560ef8bfe678db6775402a430f35b9961a122a6ab730f6",
+      "bases": []
+    },
+    "rkt_client/media_workspace.py": {
+      "release": "75b391357723145484fa72e4a3cc657f8c598408ce39036cded4525932a1e88a",
+      "bases": []
+    },
+    "rkt_client/model_display.py": {
+      "release": "b779de908599ac425b1369217da6f288525bd7f483c3e1237119313a24bca792",
+      "bases": []
+    },
+    "rkt_client/monitor_chart.py": {
+      "release": "2ccf8b420fb3ed22934074aaf3e61c258319c2bcec59bcc3005c21f5135989d6",
+      "bases": []
+    },
+    "rkt_client/native_dialogs.py": {
+      "release": "9ba83ce0558826ffde9dda7a71b33ce6e38409246f5788111a236c742168ae28",
+      "bases": []
+    },
+    "rkt_client/notifications.py": {
+      "release": "a261890c1da8d142a3ef540e004a925da07ad37d849c102b91c05cece44fbabf",
+      "bases": []
+    },
+    "rkt_client/operator_dialogs.py": {
+      "release": "b7183423e85dbb8f9015cac8b343d2ed534c9921b19179d5dd92adeebbda4b54",
+      "bases": []
+    },
+    "rkt_client/permission_engine.py": {
+      "release": "f3baf04da729633315d5b199c06fe3164462235afe39ad8700a8eb5564b216b9",
+      "bases": []
+    },
+    "rkt_client/personal_defaults.py": {
+      "release": "8eec2efc0a5d6ee3d16802e508e03af0e5efc0f99805805585f58076cb33820b",
+      "bases": []
+    },
+    "rkt_client/portable.py": {
+      "release": "fcd2659c5aba07cb9525b561ec55c0cfbda49396dc5c86ca7bea0cc1ad6f954a",
+      "bases": []
+    },
+    "rkt_client/presets.py": {
+      "release": "936dec103cf5c5aa684a00267f1f8db2f99962029016f86c00be4b046d6e9ee3",
+      "bases": []
+    },
+    "rkt_client/pro_admin.py": {
+      "release": "b341ea354f73a5249417e33049b11e90dd1c75cd24231496f8444c0fddff75bc",
+      "bases": []
+    },
+    "rkt_client/pro_tools.py": {
+      "release": "3f77b149a887fe7c1d625a05a645160ff966416d29f2c48174d925879980a51f",
+      "bases": []
+    },
+    "rkt_client/project_ops.py": {
+      "release": "ff7cedf5a2098efeafa7b2adf0bd72823b81321fd03f00d4659b0008d6cbab9a",
+      "bases": []
+    },
+    "rkt_client/project_ui.py": {
+      "release": "91950d6bc93e36d857c06d983beaffafed2dac5025accbaa360b2dbd8f784a90",
+      "bases": []
+    },
+    "rkt_client/qt_preview.py": {
+      "release": "b0a4e6229ed37387f5213219e45465fbe341614333e4991dca8599d5c64d179c",
+      "bases": []
+    },
+    "rkt_client/qt_smoke.py": {
+      "release": "81b0f894a5d3751a4fa1b51174f8784000f4b154139d2a55843352ab303c85ee",
+      "bases": []
+    },
+    "rkt_client/qt_theme.py": {
+      "release": "6baff3e737f610859e11fdea885233933b43a8dbbf3e75432f693803b1b631c2",
+      "bases": []
+    },
+    "rkt_client/qt_workspace.py": {
+      "release": "c7913406e0c4d0a563b6c960b3068586a67d5b1b93b560333748edb76f3252b6",
+      "bases": []
+    },
+    "rkt_client/remote.py": {
+      "release": "41fd4024b917f8fd78be91a04602d124b8a05a40c22f79bd0806e19f1856d323",
+      "bases": []
+    },
+    "rkt_client/render.py": {
+      "release": "f288c63c05c2a1ba637842442f24c1d63de446b71eac52aae9745a36d17e6c29",
+      "bases": []
+    },
+    "rkt_client/rkt-ai.ico": {
+      "release": "6852d365fd39c7b209ac97be1fabedf9865b2be05858b66098652eebaf7253b7",
+      "bases": []
+    },
+    "rkt_client/runs.py": {
+      "release": "2edc46de188ab2ce73abcd1217d59a86a88e9d51f22c141b76c857ddf241350c",
+      "bases": []
+    },
+    "rkt_client/server_chat.py": {
+      "release": "a19b5b43f42d835fe1a342cd1c3c40a77b7e702dcbe7599b406dfd6603196510",
+      "bases": []
+    },
+    "rkt_client/settings.py": {
+      "release": "c42bf87e06eb574faf3443c17b7880b77ff517cbe04240c4467bc5507c9d3600",
+      "bases": []
+    },
+    "rkt_client/sidebar.py": {
+      "release": "8af54cb5345ef3e8733e1b2f1243965dc85ae85fbc26aba4abe72a362fa6acd2",
+      "bases": []
+    },
+    "rkt_client/store.py": {
+      "release": "c0b2ad2a1a6b7446333588e4b77c58e0ef61d25fe3cef6b51b504e06b2297cf6",
+      "bases": []
+    },
+    "rkt_client/tray_panel.py": {
+      "release": "e41abba7fd873faaf79fe9ccdaeb5b2664bdeeeaaaca57b45600ebbeb409a0c3",
+      "bases": []
+    },
+    "rkt_client/turn_core.py": {
+      "release": "111c2050386ba9b9c56d1496cf6bbe757b4c03bdaedac0c2dea42495e93f6500",
+      "bases": []
+    },
+    "rkt_client/update.py": {
+      "release": "31494cf9665229b27ecc027781c57746f87b009480bc533377cfc7d2359bf826",
+      "bases": []
+    },
+    "rkt_client/update_dialog.py": {
+      "release": "7078c172af201017407d39d9e2c826b9c5822b3e1f8359946595569fcf01c96f",
+      "bases": []
+    },
+    "rkt_client/update_worker.py": {
+      "release": "30d73738c0b8561306bd64d2a0e29c8c4623c6481a8b3bc806a6b51d28fbb92a",
+      "bases": []
+    },
+    "rkt_client/upgrade_engine.py": {
+      "release": "ebadce9467db467a64744e52fcd8370ba4d1901205b09f25280b498efb365416",
+      "bases": []
+    },
+    "rkt_client/ux.py": {
+      "release": "793c28d99fefced05d3388b06c91fab95b2db9693b9e12e3b6e4917768542395",
+      "bases": []
+    },
+    "rkt_client/ux_store.py": {
+      "release": "538d5f42f9e31c1971c339906a504c1e3c607f0358f10a42070738b317cf3079",
+      "bases": []
+    },
+    "rkt_client/web.py": {
+      "release": "88d2465e361d3c76fdcf18f5e2770addcdfe54378c767fd144b2e94abc016a41",
+      "bases": []
+    },
+    "rkt_client/web_context.py": {
+      "release": "c0b4db6dc9ff0d19b5481775e60301b30f03954d7574d6288ead01a92c9df9a4",
+      "bases": []
+    },
+    "rkt_client/winrm.ps1": {
+      "release": "390e46d5746a35dc01cfc2eef23586bcc774a4fb2d556cc309e8b4f14127cae3",
+      "bases": []
+    },
+    "rkt_client/workspace_data.py": {
+      "release": "dd7f8534c1005e32ca58975e9bea16d037cfb102930d63f27e2505de87cf7006",
+      "bases": []
+    },
+    "rkt_client/worktree_dialog.py": {
+      "release": "9e7c17669bae7fbc54c455bdf4332d817105f46f9cb983f0152e2d4b0e99e9ab",
+      "bases": []
+    },
+    "rkt_client/worktrees.py": {
+      "release": "31c7615411b847600a376666e8d24920a80ba87af0587e9fa00e8d3d17a65e04",
+      "bases": []
+    },
+    "rkt_qt/__init__.py": {
+      "release": "a48d71c12631d22c5c297b4e66db93bd058f9667395eb281725041e79c144092",
+      "bases": []
+    },
+    "rkt_qt/history_chart.py": {
+      "release": "e470806fa1534264dbc46b39a1003d560354c43f2d0867d6b2b9b14ec46e431f",
+      "bases": []
+    },
+    "rkt_qt/models.py": {
+      "release": "6e943a6c86b7ac90d4b679069b5d00f46e7e5af5c31339bbf704cad42f45c483",
+      "bases": []
+    },
+    "rkt_qt/permission_dialog.py": {
+      "release": "b0d6e2a47cda3195ac314706938e3a2712fd23c2dd445bda610f79de6763a92f",
+      "bases": []
+    },
+    "rkt_qt/reconcile.py": {
+      "release": "4a730edb8661eaf685e8b23fc4f6592f2a4c1c82f59491d7fb2abab29b5fc18e",
+      "bases": []
+    },
+    "rkt_qt/registry.py": {
+      "release": "ee9b419bf4f9a44388cd533d88ea492593d4b954e9b9e107cbce3bdeb7631f61",
+      "bases": []
+    },
+    "rkt_qt/registry_dialog.py": {
+      "release": "25c0d2309413edae8b1e4960dc642a3707862ac46e4922b882d24d3ec37b4860",
+      "bases": []
+    },
+    "rkt_qt/tasks.py": {
+      "release": "26101bab50a6fb5a9f3ed72eeca2560985d00090e714792184cb413489bfe01c",
+      "bases": []
+    },
+    "rkt_qt/theme.py": {
+      "release": "44bee679a49020b7e992d7f8442ecfda1356ee15eb9519eadbf3c980da938955",
+      "bases": []
+    },
+    "rkt_qt/widgets.py": {
+      "release": "6221235dc713bc55406bcd2712066e9f2dbd87d8e11bfde88fa732c1fe7682f9",
+      "bases": []
+    },
+    "tests/test_agent_flow.py": {
+      "release": "07730134fff6fc595133cb2d6e20e9c278e8a3018a560c9bdc8d23fe64989793",
+      "bases": []
+    },
+    "tests/test_authority_catalog.py": {
+      "release": "6e63cf330e5bcd3d12005ab3746b39cb763c4d69a0b1ddf4c8ebcae515411f4c",
+      "bases": []
+    },
+    "tests/test_checklist_queue.py": {
+      "release": "952d408790b77f0314dc1636d01ab7d006ee823ce3c40e79c0936b74c7183fe1",
+      "bases": []
+    },
+    "tests/test_client.py": {
+      "release": "b8a99d6d47bd7a1386404ffb16d564a8fe9736e61507c468269814f27d4fdcd3",
+      "bases": []
+    },
+    "tests/test_context_workflow.py": {
+      "release": "3d92545d09295b262efcd1824fb07263fc76f975e9f68a91dd0c40275a9a53c4",
+      "bases": []
+    },
+    "tests/test_event_ranges.py": {
+      "release": "cb81c6873b16ad0af6fefa2c6fff2809c872357c79cd250e8b7e05b3d0cddc06",
+      "bases": []
+    },
+    "tests/test_expert_bridge.py": {
+      "release": "9c7184d31eb837c51cdea83c8600a3662de38ebca22f08fd8ae810879ce9145c",
+      "bases": []
+    },
+    "tests/test_headless.py": {
+      "release": "f6f54dfdea10329526565a8177fa920f6c29ea8060afc47e792d79c29b4abcf9",
+      "bases": []
+    },
+    "tests/test_history_access.py": {
+      "release": "47619807456e41b21a147f1248b265e0093f58e04fb51604459ba475d8913c54",
+      "bases": []
+    },
+    "tests/test_history_pages.py": {
+      "release": "08ba2cd2e8eb7cea19a170598385f2015928dd6b431c49909e37c25d225bc89d",
+      "bases": []
+    },
+    "tests/test_infra_catalog.py": {
+      "release": "26b448625ef40915176e87d2238fcfd702e90dab2340683dee5abae4b5c816f3",
+      "bases": []
+    },
+    "tests/test_infrastructure.py": {
+      "release": "20cdf270be7f597ef9f47461212a97045f670cea4f1ca2d6d88217670e92ae3b",
+      "bases": []
+    },
+    "tests/test_local_api.py": {
+      "release": "899c8cc41270eb08c30d26f1501964a1a5dd2fce688156c04b702c805afdfd3f",
+      "bases": []
+    },
+    "tests/test_media_workspace.py": {
+      "release": "0b329709cf1ebf4f290a33034deb5ecf3f2266ee7cbdba47743429f23cd725bc",
+      "bases": []
+    },
+    "tests/test_operational_route.py": {
+      "release": "afe9aff44861b0fcf065deb9e9338181def84d62801f32f9ec3ff64446a3a7c4",
+      "bases": []
+    },
+    "tests/test_organization_policy.py": {
+      "release": "56923d257322ecab35c3b1664b332aa0ec1fdbcbb961a2090ecccd151788bfdc",
+      "bases": []
+    },
+    "tests/test_p0_workspace.py": {
+      "release": "b24b88a9011b7d63a28ca71411ee8418b540d2d886f575a2894ad20bd70f76a0",
+      "bases": []
+    },
+    "tests/test_parallel.py": {
+      "release": "ac198934635c1e9f888b851936128afb4f1dbeba07d8e824a0b49127afa121e5",
+      "bases": []
+    },
+    "tests/test_permission_engine.py": {
+      "release": "254ada2421c10abd9e0a522c213afd4651d0ccab8c932284e7311ebc72cf4b41",
+      "bases": []
+    },
+    "tests/test_professional.py": {
+      "release": "7c03c165fdd355da1ba1e28d51907ce9effc599ecdc387691f919ee5b9907f39",
+      "bases": []
+    },
+    "tests/test_project_ops.py": {
+      "release": "7fa43080beed17e0ce4fefc5ce75145cce6a738ef7c7183fbb20f92cda4a6704",
+      "bases": []
+    },
+    "tests/test_release_manifest.py": {
+      "release": "174e2e92b66b0a7c576a121b23876625685fcb9a358b4b70f60f0fedd5695157",
+      "bases": []
+    },
+    "tests/test_server_completion.py": {
+      "release": "47eaaf50cbf4dfe494cad60f36daa3028bd40fe7004caffd2a009dd56cf2584d",
+      "bases": []
+    },
+    "tests/test_slot_budget.py": {
+      "release": "ac7ca2a6a36b204870e433f72e9e84f4392ce5550cbdc3e901666bafab5a315c",
+      "bases": []
+    },
+    "tests/test_steering.py": {
+      "release": "3b88da289691adfc89c397b5b6af97f76b340d94dc330a723b85e5aa588424f1",
+      "bases": []
+    },
+    "tests/test_supervisor_context.py": {
+      "release": "bea5454df9705fbc78c771adf3b8e49b17c18413481f6d9bb3e6d7b02d99ef9e",
+      "bases": []
+    },
+    "tests/test_task_graph.py": {
+      "release": "0b96f497d87c71f755deb118cd5d0b692338e897eb85e6b8ddf81ecf097d2638",
+      "bases": []
+    },
+    "tests/test_transaction.py": {
+      "release": "bdb6efd92c328a0e8693cde52f6e744a4e9160170d48c302ea9389d8e613a241",
+      "bases": []
+    },
+    "tests/test_tray_exit.py": {
+      "release": "0a1a987b2aaa5ee0359536826a9591ff8994c1307e9bd000d81fc48ae2728353",
+      "bases": []
+    },
+    "tests/test_ux.py": {
+      "release": "660bb2bcd7e751642165520e368605fb5b1e3ce82337bcbcf80983b24fd1d899",
+      "bases": []
+    },
+    "tests/test_ux_gui.py": {
+      "release": "4d6de5127a6bdc3e4e7533065895e3a8ca29ca8392d69796bfdd882720c39d0e",
+      "bases": []
+    },
+    "tests/test_v3.py": {
+      "release": "85a663fc8080d99840e054f0460f76f07e47928e37212abc042845ec01e0270b",
+      "bases": []
+    },
+    "tests/test_v32.py": {
+      "release": "45e67304c814e62fe722f5315446c4f1620e4a783c346dddb7e8881e94bed78c",
+      "bases": []
+    },
+    "tests/test_v33.py": {
+      "release": "61a6bf8a26bca7f2417e2d797fa7bfd56715fee510ec4ac7ee345cec82ba3c93",
+      "bases": []
+    },
+    "tests/test_v34.py": {
+      "release": "f357bfdb1e7a01890cf1e64ded17901eb1b43cca4c5aaa182fd8603987d7a128",
+      "bases": []
+    },
+    "tests/test_v35.py": {
+      "release": "5858796bf20361e4d0558ab6add75cadd628dd24f614d0e8e9cc13586b983159",
+      "bases": []
+    },
+    "tests/test_workspace.py": {
+      "release": "8e2c360570d76f9187e7825be9e91c4b3f8b06d0e240ce1166d026fb086dd9e8",
+      "bases": []
+    }
+  },
+  "Server": {
+    ".gitignore": {
+      "release": "b38b68f0c40dcb61581868de0cdff6c95e8120c3170e293afdc5a4d3e2b41d20",
+      "bases": []
+    },
+    "Agent/.gitignore": {
+      "release": "b0fe2f8f8a5416bd6d39d4cfa348cd2a02c6e24186acfb7b56e23cfce196e102",
+      "bases": []
+    },
+    "Agent/Install.ps1": {
+      "release": "c92fd95fb9f4529fe3e748b5233fe2a00bb9e99859dfa4315220f5e0baa93e90",
+      "bases": []
+    },
+    "Agent/Invoke-RktAgent.ps1": {
+      "release": "2102fbdddbc106048a26bcc490a3e17553a98fb7360c1af602e846a5f14d9a76",
+      "bases": []
+    },
+    "Agent/README.md": {
+      "release": "7c7bb416971c62c2761c849f7ac2a803a9193873ca1553a3fec50b29e12cd208",
+      "bases": []
+    },
+    "Agent/Resolve-Python.ps1": {
+      "release": "f8614e065fb3780c6519f2d81402ab1e7ba6d9b1b2bf95e87c57a73cb9976459",
+      "bases": []
+    },
+    "Agent/Start-RktAgent.cmd": {
+      "release": "514e1ba1e17a9004384b7972d659646e6bc72d269f10fd6a1c27318ef76555e1",
+      "bases": []
+    },
+    "Agent/Start-RktAgent.ps1": {
+      "release": "8d44301e710678ec119c5a4e59e4fd602975aa365e8268e84356b579bdb25127",
+      "bases": []
+    },
+    "Agent/VERSION": {
+      "release": "38766d91d64886a07bd19a93f045dde773acd31f5566411314e3df1908e83488",
+      "bases": []
+    },
+    "Agent/Verify.ps1": {
+      "release": "c9651f3b8b93da6e571ef9a8fed0c38a6044204ade3d320f2778fdb6c1060078",
+      "bases": []
+    },
+    "Agent/config/default.json": {
+      "release": "ba95ff49334c5a4fe67ee273bf50b97d48fea13787ab4a089028947b8c63d609",
+      "bases": []
+    },
+    "Agent/config/local.example.json": {
+      "release": "13289aa7a7851700ae71a0edb90f39c5e6b6c7101a47f4f96f5b6d02bed4d985",
+      "bases": []
+    },
+    "Agent/i2v.py": {
+      "release": "478a71e856e60c1e2ebdde67e2e75c7d7d3633c9fe5acc813bd9a9cce4950cf2",
+      "bases": []
+    },
+    "Agent/owui_tool.py": {
+      "release": "2a0bf709e88458a78b1201ce9d620993c57aaf19fdbc1b0ad0ac5b334185a846",
+      "bases": []
+    },
+    "Agent/prompts/system.md": {
+      "release": "6872eb59a53989c72102021ea53aa5e0d4fc1264838344717a765ef4e5d4fbef",
+      "bases": []
+    },
+    "Agent/requirements-professional.txt": {
+      "release": "bc7f4cff8b25da306cf8d2c0623fe5f275eb7344b55db025fc92396a31df957a",
+      "bases": []
+    },
+    "Agent/requirements-ui.txt": {
+      "release": "06327eeb97aeb87d5bd0d468f2d2a1e152c34478e8348f400366be42ed32ddd2",
+      "bases": []
+    },
+    "Agent/rkt_agent/__init__.py": {
+      "release": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bases": []
+    },
+    "Agent/rkt_agent/__main__.py": {
+      "release": "79ee6f134c5c5193377cf9b189cbdcc3e2095e49ba9cec310114441c15a917c4",
+      "bases": []
+    },
+    "Agent/rkt_agent/av.py": {
+      "release": "79ae7206bb5dce0b362fa83de930546417bc0f84939f526747946701fa5cffab",
+      "bases": []
+    },
+    "Agent/rkt_agent/backend.py": {
+      "release": "87294972a7df2e60a2adb45685fcfbb5a38f8ee8b6274d4f56bac3332bd52009",
+      "bases": []
+    },
+    "Agent/rkt_agent/cli.py": {
+      "release": "80eb6c2c7d4929dbb49baf2e8f5708f0fe60676b629c91b5d4b8ab3a91bdc830",
+      "bases": []
+    },
+    "Agent/rkt_agent/config.py": {
+      "release": "1b7f912b31d1b8914a6e1f8b672363991415ddafdc52af3ffc725f740822554b",
+      "bases": []
+    },
+    "Agent/rkt_agent/diagnostic_policy.py": {
+      "release": "94333ec6a1024e9f06588847a10dcedf1bdb5fdbc934a50475c220791dc12f69",
+      "bases": []
+    },
+    "Agent/rkt_agent/documents.py": {
+      "release": "9a8a161f875dba4c4757a16164dac8f16eba4cde22407c82b4dd068be9278134",
+      "bases": []
+    },
+    "Agent/rkt_agent/engine.py": {
+      "release": "ab6f392a3b8ad460ba05ed6b52b27f196897e511abbac7051519190a0a90b890",
+      "bases": []
+    },
+    "Agent/rkt_agent/gpu_exec.py": {
+      "release": "af59fee465ba2de06bf40984d91419eafa57dd7fe3f7700e35cba8a1f62c405d",
+      "bases": []
+    },
+    "Agent/rkt_agent/infra.py": {
+      "release": "e0fa0f050b87d30c3572dd05bd70fc4344a08bd57428e53bd2f1cb688fa2d17a",
+      "bases": []
+    },
+    "Agent/rkt_agent/infra_admin.py": {
+      "release": "9de35c8aa45415d69fb8bd836c1227f475f2de23de065e8ea5b523b8c3b0668a",
+      "bases": []
+    },
+    "Agent/rkt_agent/locking.py": {
+      "release": "1e54e6049e3b55ae74c6a3bc24640f8e5dbc2ff99f0e31bca998601c4c32dda2",
+      "bases": []
+    },
+    "Agent/rkt_agent/mcp_server.py": {
+      "release": "ac1c83395d66b62b47feb02d2e94ef1dff413e92951893901c6e262014c456fb",
+      "bases": []
+    },
+    "Agent/rkt_agent/media.py": {
+      "release": "a6990063e9ea33d52b2f57f2bb534ab2e693712804c9cef4e7070cab8bda2f9f",
+      "bases": []
+    },
+    "Agent/rkt_agent/media_artifact.py": {
+      "release": "9480104f225c4bb07807ebc0e8cf9969556263fc27a6ed5c9fa53246b6ce262e",
+      "bases": []
+    },
+    "Agent/rkt_agent/media_dimensions.py": {
+      "release": "60cf2b55d51526a1aa8b9cbbe8081d6cf1e0f471632bdd25508f8def55d58555",
+      "bases": []
+    },
+    "Agent/rkt_agent/permission_engine.py": {
+      "release": "f3baf04da729633315d5b199c06fe3164462235afe39ad8700a8eb5564b216b9",
+      "bases": []
+    },
+    "Agent/rkt_agent/pro_admin.py": {
+      "release": "b341ea354f73a5249417e33049b11e90dd1c75cd24231496f8444c0fddff75bc",
+      "bases": []
+    },
+    "Agent/rkt_agent/pro_tools.py": {
+      "release": "3f77b149a887fe7c1d625a05a645160ff966416d29f2c48174d925879980a51f",
+      "bases": []
+    },
+    "Agent/rkt_agent/publish.py": {
+      "release": "93f0b46d664e192ea30ab4a3ee2bdbe67d35995bf8a8853f28dba095502fef1a",
+      "bases": []
+    },
+    "Agent/rkt_agent/qwen_image.py": {
+      "release": "d93feb1b840900514e5f61f1bdacb9276c333a15ceb6fa37424bade5835fa375",
+      "bases": []
+    },
+    "Agent/rkt_agent/register_workflow.py": {
+      "release": "207a8154684f24e8b889c7820451c0cbe4868fcc6e93a4022390d517471dc1ee",
+      "bases": []
+    },
+    "Agent/rkt_agent/remote.py": {
+      "release": "41fd4024b917f8fd78be91a04602d124b8a05a40c22f79bd0806e19f1856d323",
+      "bases": []
+    },
+    "Agent/rkt_agent/residency.py": {
+      "release": "cb277bade5f79700dea78b1b8dbecffb389fe7ffb183e9e7b71335bb5373ec14",
+      "bases": []
+    },
+    "Agent/rkt_agent/session.py": {
+      "release": "59dd4432088cae418030cb9df3be21938b3154158125498770378ba556b41395",
+      "bases": []
+    },
+    "Agent/rkt_agent/tools.py": {
+      "release": "89171e6ec1cda3a1477df883f798199d16a94680eae4ca1950a569c33be77331",
+      "bases": []
+    },
+    "Agent/rkt_agent/turn_core.py": {
+      "release": "111c2050386ba9b9c56d1496cf6bbe757b4c03bdaedac0c2dea42495e93f6500",
+      "bases": []
+    },
+    "Agent/rkt_agent/video_jobs.py": {
+      "release": "07b2aa3582642d8b3f6cf613396146ba606ad020fca268058c6670e7a13830ac",
+      "bases": []
+    },
+    "Agent/rkt_agent/video_output.py": {
+      "release": "55ba66d5b76c8be2c9d79c84ea52b7077cf1e84a981117663df1c8c3158ee7b7",
+      "bases": []
+    },
+    "Agent/rkt_agent/voice_pool.py": {
+      "release": "a650c51bf7abd3e7aef2a26ff64b6485216a5d838cd96e2fddbd0fc6c8c4d41b",
+      "bases": []
+    },
+    "Agent/rkt_agent/voice_worker.py": {
+      "release": "f1c3287be97d705334820322decd5b9982ef8d367beb58b09f96b186b211600c",
+      "bases": []
+    },
+    "Agent/rkt_agent/wan.py": {
+      "release": "e02c65d5fff863aa8ef2554e4a0c8df27510a1b9b7f094cad7f82227b58fa9c1",
+      "bases": []
+    },
+    "Agent/rkt_agent/web.py": {
+      "release": "88d2465e361d3c76fdcf18f5e2770addcdfe54378c767fd144b2e94abc016a41",
+      "bases": []
+    },
+    "Agent/rkt_agent/web_context.py": {
+      "release": "c0b4db6dc9ff0d19b5481775e60301b30f03954d7574d6288ead01a92c9df9a4",
+      "bases": []
+    },
+    "Agent/rkt_agent/webui.py": {
+      "release": "366c87d579c4dc3019acdce8ecf5daa7e85340597a79ab0dd73b7d652e3b6518",
+      "bases": []
+    },
+    "Agent/rkt_agent/winrm.ps1": {
+      "release": "390e46d5746a35dc01cfc2eef23586bcc774a4fb2d556cc309e8b4f14127cae3",
+      "bases": []
+    },
+    "Agent/rkt_agent/workers.py": {
+      "release": "7ec3550fb5c846fc813488a5617bfd3106830ff84c90df1986f733cadf1d4fed",
+      "bases": []
+    },
+    "Agent/rkt_media_tool.py": {
+      "release": "65fb47e0e716ff0959ea43bb2fce026903fa93d8296ac27f6466d0548e6f66fa",
+      "bases": []
+    },
+    "Agent/rkt_web_tool.py": {
+      "release": "b53515cc5b3c697275d51e496495a34fb2985f5b32dfccf9d2114ec89d6f73b8",
+      "bases": []
+    },
+    "Agent/rktagent.py": {
+      "release": "f18bdf88810c617a00e6062c3a3e908dfc12204fcad557d8441c8f6a28f9e975",
+      "bases": []
+    },
+    "Agent/t2v.py": {
+      "release": "c55eca52fc462c0639bbfbd7867f421914410680add6f5f679a0efe49d4a352c",
+      "bases": []
+    },
+    "Agent/tests/test_agent.py": {
+      "release": "c6a00e40e5be5f7dd6c3af46a570a9469e911e7f8de35816c80aecb712ca1401",
+      "bases": []
+    },
+    "Agent/tests/test_backend_telemetry.py": {
+      "release": "c50e2bfb21e3b6b08d4d8d9e6a56d8973a4ba01fc4bc676b4b4a92a183a0392b",
+      "bases": []
+    },
+    "Agent/tests/test_chat_media_selection.py": {
+      "release": "ae7dfb214db8741455554ccc2b056f63533d55fa08777f0b0adcc71ef480a825",
+      "bases": []
+    },
+    "Agent/tests/test_clean.py": {
+      "release": "a55b136708a9fbd0ab8d983d02f52d18777a7ec67e21542a093d44cc98bdbee2",
+      "bases": []
+    },
+    "Agent/tests/test_infrastructure.py": {
+      "release": "f63af4c47da594a856c24da26648b7527428c0a1f8ff22cfb95aa410b15dc979",
+      "bases": []
+    },
+    "Agent/tests/test_p0.py": {
+      "release": "5dc7d273ff1d180f468df0828ade6bed632d56b861da5c83812de9f5493bb670",
+      "bases": []
+    },
+    "Agent/tests/test_professional.py": {
+      "release": "5e92720b25ba0587f0326895ab02e6c907d0eaaba26ae4b2e09a10b48edc3f7d",
+      "bases": []
+    },
+    "Agent/tests/test_reliability.py": {
+      "release": "b7a261af4f564a1830f270dbe51fad61c3b2402ec6559e4ed620dac4c05bb5ca",
+      "bases": []
+    },
+    "Agent/tests/test_stream_limits.py": {
+      "release": "8125edac2fdbe002c0aae0725874b09f4141616e7df62179d0b3cd9f505d7f65",
+      "bases": []
+    },
+    "Agent/tests/test_voice_pool.py": {
+      "release": "94d2e1defbdbd9786756aa65a0f4d912203bbd4065611d5a9f96be3a1210be2d",
+      "bases": []
+    },
+    "Agent/webui/README.md": {
+      "release": "ed468dfc7101cb714d8a566deff8c82b1d6051432265d4904756e28e762cd473",
+      "bases": []
+    },
+    "Agent/webui/rkt_agent_pipe.py": {
+      "release": "5d306913e3587c6b4f403111adc1f5f16e90e7a014131d175f1845dd98ae4d9d",
+      "bases": []
+    },
+    "Install.ps1": {
+      "release": "67c475bde8ff68e44f10cdaff05892b707a5caeeb320dd0d1dfdbbe042f4ac48",
+      "bases": []
+    },
+    "Manage-Service.ps1": {
+      "release": "3fbda28e3ef948a42d20dab22cdda8da2ddef29ea9d3614325ef95fbdf852ceb",
+      "bases": []
+    },
+    "README.md": {
+      "release": "18267c1c4ab863337a2771d7167dd2d7fa05059f1ac3a5f69ed9a3cb24524164",
+      "bases": []
+    },
+    "Run-Server.ps1": {
+      "release": "0ed26e640eefbdaa9c97b0cf58a4471c2cfbcf1aad623e7221396d625fb99f13",
+      "bases": []
+    },
+    "Set-Autostart.ps1": {
+      "release": "7c6f15d21ce45c1ba5b07fe1c22d02ce807c0a8c5b0cdc0852addcc6178f5ff4",
+      "bases": []
+    },
+    "Set-Backend.ps1": {
+      "release": "ab57f89d1931422aef4dc16bcc570187962502fc840ae771d345329d3b2ed8cb",
+      "bases": []
+    },
+    "Set-BootService.ps1": {
+      "release": "964bb0485f2196a6355ebe292d6f9f1bfcc8c30a29fd348d8a31d6d794be0542",
+      "bases": []
+    },
+    "Start-Control.cmd": {
+      "release": "0dbc58cec45fcaba171374d6851aaa3c7005b345f5d19daa662c8d6570440cbf",
+      "bases": []
+    },
+    "Start-Control.ps1": {
+      "release": "85803e11cb6958d10857e7b79153c77a877932ebbff12bec330bfcdbce597e4d",
+      "bases": []
+    },
+    "Test-Readiness.ps1": {
+      "release": "c79b115a1ec51d25885dd3c6dc618d31db943f97d146bb50aca18f14fdeef0a6",
+      "bases": []
+    },
+    "VERSION": {
+      "release": "2a5840fe5c5418c42cc22093903c1fb447aa1680a0a4951b96d6202ef759d583",
+      "bases": []
+    },
+    "Verify.ps1": {
+      "release": "ea7a25fdfd5b3f7be3e0d1967c1a8f73f17600a5e7b6a1d70c702e17158f6ed9",
+      "bases": []
+    },
+    "compute_console.py": {
+      "release": "680f0d7396b4c999b12eb43a745ad45775085432e3c7f0a4c0822885c0f9b0d9",
+      "bases": []
+    },
+    "config.example.json": {
+      "release": "cfd36a0fe2ed621665a51da301af0ea726db53b4f37c892171aa0740302acd56",
+      "bases": []
+    },
+    "docs/API.md": {
+      "release": "0236abd437b864e01cc5787747e432de00c32563dc3e91d4072aea131a5276eb",
+      "bases": []
+    },
+    "integration/documents.py": {
+      "release": "9a8a161f875dba4c4757a16164dac8f16eba4cde22407c82b4dd068be9278134",
+      "bases": []
+    },
+    "integration/gpu_exec.py": {
+      "release": "af59fee465ba2de06bf40984d91419eafa57dd7fe3f7700e35cba8a1f62c405d",
+      "bases": []
+    },
+    "integration/infra.py": {
+      "release": "e0fa0f050b87d30c3572dd05bd70fc4344a08bd57428e53bd2f1cb688fa2d17a",
+      "bases": []
+    },
+    "integration/infra_admin.py": {
+      "release": "9de35c8aa45415d69fb8bd836c1227f475f2de23de065e8ea5b523b8c3b0668a",
+      "bases": []
+    },
+    "integration/infra_upgrade.py": {
+      "release": "cabb1a3c00cd5d58dcf2ea130188afeadd9b8ce59402f1410a6684fc39a61af2",
+      "bases": []
+    },
+    "integration/install_integration.py": {
+      "release": "2c4b15d1b94eef214fa57e7a1946f36a6c784d2e997572b6916763a2fae1eed8",
+      "bases": []
+    },
+    "integration/locking.py": {
+      "release": "1e54e6049e3b55ae74c6a3bc24640f8e5dbc2ff99f0e31bca998601c4c32dda2",
+      "bases": []
+    },
+    "integration/mcp_server.py": {
+      "release": "ac1c83395d66b62b47feb02d2e94ef1dff413e92951893901c6e262014c456fb",
+      "bases": []
+    },
+    "integration/media_artifact.py": {
+      "release": "9480104f225c4bb07807ebc0e8cf9969556263fc27a6ed5c9fa53246b6ce262e",
+      "bases": []
+    },
+    "integration/permission_engine.py": {
+      "release": "f3baf04da729633315d5b199c06fe3164462235afe39ad8700a8eb5564b216b9",
+      "bases": []
+    },
+    "integration/pro_admin.py": {
+      "release": "b341ea354f73a5249417e33049b11e90dd1c75cd24231496f8444c0fddff75bc",
+      "bases": []
+    },
+    "integration/pro_tools.py": {
+      "release": "3f77b149a887fe7c1d625a05a645160ff966416d29f2c48174d925879980a51f",
+      "bases": []
+    },
+    "integration/pro_upgrade.py": {
+      "release": "495e2f58f65d13a55d8fd39ebd1cd97fb86b8b470b481bb05660121113d6c717",
+      "bases": []
+    },
+    "integration/remote.py": {
+      "release": "41fd4024b917f8fd78be91a04602d124b8a05a40c22f79bd0806e19f1856d323",
+      "bases": []
+    },
+    "integration/residency.py": {
+      "release": "cb277bade5f79700dea78b1b8dbecffb389fe7ffb183e9e7b71335bb5373ec14",
+      "bases": []
+    },
+    "integration/turn_core.py": {
+      "release": "111c2050386ba9b9c56d1496cf6bbe757b4c03bdaedac0c2dea42495e93f6500",
+      "bases": []
+    },
+    "integration/voice_pool.py": {
+      "release": "a650c51bf7abd3e7aef2a26ff64b6485216a5d838cd96e2fddbd0fc6c8c4d41b",
+      "bases": []
+    },
+    "integration/voice_worker.py": {
+      "release": "f1c3287be97d705334820322decd5b9982ef8d367beb58b09f96b186b211600c",
+      "bases": []
+    },
+    "integration/winrm.ps1": {
+      "release": "390e46d5746a35dc01cfc2eef23586bcc774a4fb2d556cc309e8b4f14127cae3",
+      "bases": []
+    },
+    "professional.example.json": {
+      "release": "c15c62c431ce641caf085032e10ad132a8b43065bb99c5ec6a117ba1981fa64c",
+      "bases": []
+    },
+    "requirements-pdf.txt": {
+      "release": "69ba05fc9e287707654e67ffcf053f51e10c41914406189b0637e0cf45513783",
+      "bases": []
+    },
+    "requirements-qt.txt": {
+      "release": "3dc2a1a3eaaa1f68acbb2629061ed9f103d4c51c37d5b1d50dab817c36d09de2",
+      "bases": []
+    },
+    "requirements.txt": {
+      "release": "d3deefe870c17a23f3682ae5a61b275796775a033018c513190a070a9e00decf",
+      "bases": []
+    },
+    "rkt_control/__init__.py": {
+      "release": "124af476845542eb728f27e31adc1f3c6a2e3dfbfc2107ffa1832c011001eef1",
+      "bases": []
+    },
+    "rkt_control/bridge.py": {
+      "release": "345f4c16355a42a5599a92ab910f86231137a2cfad9ac964cf75731f7096d64f",
+      "bases": []
+    },
+    "rkt_control/client.py": {
+      "release": "86bc8583bf34b3b47db9b903644ebe8831b1e69f0b276bc9366ef2c2d28b1301",
+      "bases": []
+    },
+    "rkt_control/compute.py": {
+      "release": "00b31bb6f1aef963cf576646f39d2e94b869e5109c640e17cb6561a54d837fca",
+      "bases": []
+    },
+    "rkt_control/desktop.py": {
+      "release": "110f57042600b95f8d6b88d3b37217ebe6f9effc3791c1cf5df39c73fe5e042c",
+      "bases": []
+    },
+    "rkt_control/gguf_metadata.py": {
+      "release": "9ae75f8bb3252c37d7c7e3f1bfc81e0c9ae576ebda5fc0d6d1047a3b114a6895",
+      "bases": []
+    },
+    "rkt_control/git_ui.py": {
+      "release": "0096cf7f07d9f5607a74d02b31d0d75c4b3182692c306b648afcf53e4d65c83e",
+      "bases": []
+    },
+    "rkt_control/gui.py": {
+      "release": "6b90b576b0b36c3f6fcb7b75131f219ad96250b7f647249d443066ef3aeead99",
+      "bases": []
+    },
+    "rkt_control/job_store.py": {
+      "release": "7583e42c16f261202b165b730a607004643fceace8af9aea0a91d795b62dd25f",
+      "bases": []
+    },
+    "rkt_control/kv_telemetry.py": {
+      "release": "176c9bbcad8e960142fd31d8d98d01f5235c599a48f2a5b3320589d3098d1616",
+      "bases": []
+    },
+    "rkt_control/lock_probe.py": {
+      "release": "2194bce39a5a2d179d9b623e148dee60f339a789eaceaa5ee06b36b11f883e1c",
+      "bases": []
+    },
+    "rkt_control/media_catalog.py": {
+      "release": "db1faf1133c70806934b1e8f066abae270979ab5ddac2f45387cc759c47d2bbf",
+      "bases": []
+    },
+    "rkt_control/media_upload.py": {
+      "release": "54df55e1522fcda592d2ab39a945ea49f95a295b3b38c87d4827f7573ad34d49",
+      "bases": []
+    },
+    "rkt_control/metrics.py": {
+      "release": "3eb62c5c3d4349ef64a948b1bc775991a12163c18e6b08ad925acf53346c61af",
+      "bases": []
+    },
+    "rkt_control/openai_gateway.py": {
+      "release": "65e1441370234caad5c344adf0e712ca98cbe5748b26e3df1b33daf95800bf21",
+      "bases": []
+    },
+    "rkt_control/operations.py": {
+      "release": "883dfb3ee43bc4c59b6810e6f20ec774fd66a43acc2c6e149669bfe9b0c1d217",
+      "bases": []
+    },
+    "rkt_control/preflight.py": {
+      "release": "122d13e2aef94845a28af603f935080781437ea17929627e68ef0d8690e184bd",
+      "bases": []
+    },
+    "rkt_control/qt_gui.py": {
+      "release": "8ab933793e0bdd132e83020af30e17e66df982883fbe1bed6063a96142f7eaf6",
+      "bases": []
+    },
+    "rkt_control/qt_monitor.py": {
+      "release": "e45bc2dbee55fd92979672332a437ff602ad40881ba3b8ed42c4530fc7efa218",
+      "bases": []
+    },
+    "rkt_control/qt_smoke.py": {
+      "release": "cea0afbe76b64e55d47d6b258178b426705139d0146613b789feb4ff010be991",
+      "bases": []
+    },
+    "rkt_control/service.py": {
+      "release": "9452ab2ad240f8684e0001d8f72cf4a8dfa8fddac7bf71fac16cfb97d53b72ff",
+      "bases": []
+    },
+    "rkt_control/settings_ui.py": {
+      "release": "3b58c9ef90ed26236b6510e91b9ef8693846d30d12942817a6ef1206b42d1ed9",
+      "bases": []
+    },
+    "rkt_control/supervisor.py": {
+      "release": "77f4fcdd10c26b2f75851be4f9651d363ed4bcc960e449f3713040a91d021f66",
+      "bases": []
+    },
+    "rkt_control/supervisor_math.py": {
+      "release": "957c5361c7717757f3b79577a8e16dfe96263c1cea04c186a2509ceca8bb5f6c",
+      "bases": []
+    },
+    "rkt_qt/__init__.py": {
+      "release": "a48d71c12631d22c5c297b4e66db93bd058f9667395eb281725041e79c144092",
+      "bases": []
+    },
+    "rkt_qt/history_chart.py": {
+      "release": "e470806fa1534264dbc46b39a1003d560354c43f2d0867d6b2b9b14ec46e431f",
+      "bases": []
+    },
+    "rkt_qt/models.py": {
+      "release": "6e943a6c86b7ac90d4b679069b5d00f46e7e5af5c31339bbf704cad42f45c483",
+      "bases": []
+    },
+    "rkt_qt/permission_dialog.py": {
+      "release": "b0d6e2a47cda3195ac314706938e3a2712fd23c2dd445bda610f79de6763a92f",
+      "bases": []
+    },
+    "rkt_qt/reconcile.py": {
+      "release": "4a730edb8661eaf685e8b23fc4f6592f2a4c1c82f59491d7fb2abab29b5fc18e",
+      "bases": []
+    },
+    "rkt_qt/registry.py": {
+      "release": "ee9b419bf4f9a44388cd533d88ea492593d4b954e9b9e107cbce3bdeb7631f61",
+      "bases": []
+    },
+    "rkt_qt/registry_dialog.py": {
+      "release": "25c0d2309413edae8b1e4960dc642a3707862ac46e4922b882d24d3ec37b4860",
+      "bases": []
+    },
+    "rkt_qt/tasks.py": {
+      "release": "26101bab50a6fb5a9f3ed72eeca2560985d00090e714792184cb413489bfe01c",
+      "bases": []
+    },
+    "rkt_qt/theme.py": {
+      "release": "44bee679a49020b7e992d7f8442ecfda1356ee15eb9519eadbf3c980da938955",
+      "bases": []
+    },
+    "rkt_qt/widgets.py": {
+      "release": "6221235dc713bc55406bcd2712066e9f2dbd87d8e11bfde88fa732c1fe7682f9",
+      "bases": []
+    },
+    "scripts/Invoke-RktControl.ps1": {
+      "release": "30fb2840e848bea0e183752f2fac303278d9451c40385b94e14addb3b51f3340",
+      "bases": []
+    },
+    "scripts/Start-ComfyHidden.vbs": {
+      "release": "59562014645d6d872d88234b932d97971796b380426284576ff92c38ebee7764",
+      "bases": []
+    },
+    "scripts/example-agent.json": {
+      "release": "1753cfde73a7037595ccbee74b9a044a9173e2b86d03a102856523d86ab05b62",
+      "bases": []
+    },
+    "scripts/example-config-scripts.json": {
+      "release": "378a480d36fffbe959b62fd67eba6828b1c8ce8a86aaff19bf3a954854675a5d",
+      "bases": []
+    },
+    "scripts/example-image.json": {
+      "release": "3d261a1a1ecbc8f510d4b715a59f1d63f430d37e859e175ee758681b672169bc",
+      "bases": []
+    },
+    "tests/test_compute.py": {
+      "release": "5c990f38e42e0aa1d71e5609388d3d50bcd41ce8b52bdc832e3ee59ea127456c",
+      "bases": []
+    },
+    "tests/test_compute_console.py": {
+      "release": "35a7ea8d8bcfc1f9114f87b8379ea0ce36f478f2983fae11a13d55b86611e66b",
+      "bases": []
+    },
+    "tests/test_control.py": {
+      "release": "78a18481b6575ea74c82c0b18eafb8840fccec94c4340973b72cd4c1e3cf1ae4",
+      "bases": []
+    },
+    "tests/test_desktop.py": {
+      "release": "0c78c87d1a7aaef06af970a38eacb75c1a7372486fc6d9d590409af36041f76e",
+      "bases": []
+    },
+    "tests/test_media_catalog_artifacts.py": {
+      "release": "83c21f82ca70ce94a3206a6be68d1e7989f73f0aa9ad15926cd99201810a8845",
+      "bases": []
+    },
+    "tests/test_media_dimensions.py": {
+      "release": "646da24bfce80eb074c2f3b9b66af7e84159a8ebda86cd2b18e30233c71c774b",
+      "bases": []
+    },
+    "tests/test_multiserver.py": {
+      "release": "6c5267ecd47a6ea41b315f6c8a7d3f73d377b192bd7797e5c1f08d03aa15f2f0",
+      "bases": []
+    },
+    "tests/test_observability_video.py": {
+      "release": "89d5f4fc3991e3d976cc0f776875715b05750a64a851cba1581391d44ace1974",
+      "bases": []
+    },
+    "tests/test_permission_policies.py": {
+      "release": "47ebff4b560f6c3d2530df12a672f18cd9ce86165b2134e0294073edc38faf77",
+      "bases": []
+    },
+    "tests/test_qt_jobs.py": {
+      "release": "37849047e3222fbd8160192ac162d5d38c4ec618050621ba211efa16a30b3f55",
+      "bases": []
+    },
+    "tests/test_qt_monitor.py": {
+      "release": "e2f3583953015e85c498c51c50ad3533c86a0197f8b030a997ad7eea2af3b4b7",
+      "bases": []
+    },
+    "tests/test_qt_registry.py": {
+      "release": "48f856a7538098ae4cd073266b7658b86d22ed3d3632fd0861318a9002d88ca7",
+      "bases": []
+    },
+    "tests/test_reliability.py": {
+      "release": "b075b7148c573108bd81948ad5841c01b34542dafefa9b481d8dec8456f79fd4",
+      "bases": []
+    },
+    "tests/test_server_completion.py": {
+      "release": "e1e3e3005e9e4716e72c45a27f19b57b9e714150c47564a365f8a1c7cff47bed",
+      "bases": []
+    },
+    "tests/test_server_finish.py": {
+      "release": "adbb06ff3ec491b706b08f9b14d76ef6ce196b17df10c1095836492a20ef1e02",
+      "bases": []
+    },
+    "tests/test_server_optimization.py": {
+      "release": "0cbfe4246d140f308bbd2f2d05122353533518c532274545df558471777d6d92",
+      "bases": []
+    },
+    "tests/test_supervisor.py": {
+      "release": "aa1420232a764b89d894048df090be0adf3a993832b252905b8af0443ff6fe77",
+      "bases": []
+    },
+    "tests/test_supervisor_math.py": {
+      "release": "46e3474db1d0415ef94c328da85d90e28d6746d3f91030a63b331c0677c50863",
+      "bases": []
+    },
+    "tests/test_v3.py": {
+      "release": "5de9c33dfdffecc6b98748b819ea5ff707420c0283a2bf07311b0a0376c81b45",
+      "bases": []
+    },
+    "tests/test_v32.py": {
+      "release": "1bec09205984e3e25b8eee84a6b1d7660111c86f69290638aebfb2b9ec8b26f5",
+      "bases": []
+    },
+    "tests/test_v33.py": {
+      "release": "868d66faad56cc436c2d53ab4036d1f6f67b793439d1f97409268a4417c32fd2",
+      "bases": []
+    }
+  },
+  "Agent": {
+    ".gitignore": {
+      "release": "b0fe2f8f8a5416bd6d39d4cfa348cd2a02c6e24186acfb7b56e23cfce196e102",
+      "bases": []
+    },
+    "Install.ps1": {
+      "release": "c92fd95fb9f4529fe3e748b5233fe2a00bb9e99859dfa4315220f5e0baa93e90",
+      "bases": []
+    },
+    "Invoke-RktAgent.ps1": {
+      "release": "2102fbdddbc106048a26bcc490a3e17553a98fb7360c1af602e846a5f14d9a76",
+      "bases": []
+    },
+    "README.md": {
+      "release": "7c7bb416971c62c2761c849f7ac2a803a9193873ca1553a3fec50b29e12cd208",
+      "bases": []
+    },
+    "Resolve-Python.ps1": {
+      "release": "f8614e065fb3780c6519f2d81402ab1e7ba6d9b1b2bf95e87c57a73cb9976459",
+      "bases": []
+    },
+    "Start-RktAgent.cmd": {
+      "release": "514e1ba1e17a9004384b7972d659646e6bc72d269f10fd6a1c27318ef76555e1",
+      "bases": []
+    },
+    "Start-RktAgent.ps1": {
+      "release": "8d44301e710678ec119c5a4e59e4fd602975aa365e8268e84356b579bdb25127",
+      "bases": []
+    },
+    "VERSION": {
+      "release": "38766d91d64886a07bd19a93f045dde773acd31f5566411314e3df1908e83488",
+      "bases": []
+    },
+    "Verify.ps1": {
+      "release": "c9651f3b8b93da6e571ef9a8fed0c38a6044204ade3d320f2778fdb6c1060078",
+      "bases": []
+    },
+    "config/default.json": {
+      "release": "ba95ff49334c5a4fe67ee273bf50b97d48fea13787ab4a089028947b8c63d609",
+      "bases": []
+    },
+    "config/local.example.json": {
+      "release": "13289aa7a7851700ae71a0edb90f39c5e6b6c7101a47f4f96f5b6d02bed4d985",
+      "bases": []
+    },
+    "i2v.py": {
+      "release": "478a71e856e60c1e2ebdde67e2e75c7d7d3633c9fe5acc813bd9a9cce4950cf2",
+      "bases": []
+    },
+    "owui_tool.py": {
+      "release": "2a0bf709e88458a78b1201ce9d620993c57aaf19fdbc1b0ad0ac5b334185a846",
+      "bases": []
+    },
+    "prompts/system.md": {
+      "release": "6872eb59a53989c72102021ea53aa5e0d4fc1264838344717a765ef4e5d4fbef",
+      "bases": []
+    },
+    "requirements-professional.txt": {
+      "release": "bc7f4cff8b25da306cf8d2c0623fe5f275eb7344b55db025fc92396a31df957a",
+      "bases": []
+    },
+    "requirements-ui.txt": {
+      "release": "06327eeb97aeb87d5bd0d468f2d2a1e152c34478e8348f400366be42ed32ddd2",
+      "bases": []
+    },
+    "rkt_agent/__init__.py": {
+      "release": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bases": []
+    },
+    "rkt_agent/__main__.py": {
+      "release": "79ee6f134c5c5193377cf9b189cbdcc3e2095e49ba9cec310114441c15a917c4",
+      "bases": []
+    },
+    "rkt_agent/av.py": {
+      "release": "79ae7206bb5dce0b362fa83de930546417bc0f84939f526747946701fa5cffab",
+      "bases": []
+    },
+    "rkt_agent/backend.py": {
+      "release": "87294972a7df2e60a2adb45685fcfbb5a38f8ee8b6274d4f56bac3332bd52009",
+      "bases": []
+    },
+    "rkt_agent/cli.py": {
+      "release": "80eb6c2c7d4929dbb49baf2e8f5708f0fe60676b629c91b5d4b8ab3a91bdc830",
+      "bases": []
+    },
+    "rkt_agent/config.py": {
+      "release": "1b7f912b31d1b8914a6e1f8b672363991415ddafdc52af3ffc725f740822554b",
+      "bases": []
+    },
+    "rkt_agent/diagnostic_policy.py": {
+      "release": "94333ec6a1024e9f06588847a10dcedf1bdb5fdbc934a50475c220791dc12f69",
+      "bases": []
+    },
+    "rkt_agent/documents.py": {
+      "release": "9a8a161f875dba4c4757a16164dac8f16eba4cde22407c82b4dd068be9278134",
+      "bases": []
+    },
+    "rkt_agent/engine.py": {
+      "release": "ab6f392a3b8ad460ba05ed6b52b27f196897e511abbac7051519190a0a90b890",
+      "bases": []
+    },
+    "rkt_agent/gpu_exec.py": {
+      "release": "af59fee465ba2de06bf40984d91419eafa57dd7fe3f7700e35cba8a1f62c405d",
+      "bases": []
+    },
+    "rkt_agent/infra.py": {
+      "release": "e0fa0f050b87d30c3572dd05bd70fc4344a08bd57428e53bd2f1cb688fa2d17a",
+      "bases": []
+    },
+    "rkt_agent/infra_admin.py": {
+      "release": "9de35c8aa45415d69fb8bd836c1227f475f2de23de065e8ea5b523b8c3b0668a",
+      "bases": []
+    },
+    "rkt_agent/locking.py": {
+      "release": "1e54e6049e3b55ae74c6a3bc24640f8e5dbc2ff99f0e31bca998601c4c32dda2",
+      "bases": []
+    },
+    "rkt_agent/mcp_server.py": {
+      "release": "ac1c83395d66b62b47feb02d2e94ef1dff413e92951893901c6e262014c456fb",
+      "bases": []
+    },
+    "rkt_agent/media.py": {
+      "release": "a6990063e9ea33d52b2f57f2bb534ab2e693712804c9cef4e7070cab8bda2f9f",
+      "bases": []
+    },
+    "rkt_agent/media_artifact.py": {
+      "release": "9480104f225c4bb07807ebc0e8cf9969556263fc27a6ed5c9fa53246b6ce262e",
+      "bases": []
+    },
+    "rkt_agent/media_dimensions.py": {
+      "release": "60cf2b55d51526a1aa8b9cbbe8081d6cf1e0f471632bdd25508f8def55d58555",
+      "bases": []
+    },
+    "rkt_agent/permission_engine.py": {
+      "release": "f3baf04da729633315d5b199c06fe3164462235afe39ad8700a8eb5564b216b9",
+      "bases": []
+    },
+    "rkt_agent/pro_admin.py": {
+      "release": "b341ea354f73a5249417e33049b11e90dd1c75cd24231496f8444c0fddff75bc",
+      "bases": []
+    },
+    "rkt_agent/pro_tools.py": {
+      "release": "3f77b149a887fe7c1d625a05a645160ff966416d29f2c48174d925879980a51f",
+      "bases": []
+    },
+    "rkt_agent/publish.py": {
+      "release": "93f0b46d664e192ea30ab4a3ee2bdbe67d35995bf8a8853f28dba095502fef1a",
+      "bases": []
+    },
+    "rkt_agent/qwen_image.py": {
+      "release": "d93feb1b840900514e5f61f1bdacb9276c333a15ceb6fa37424bade5835fa375",
+      "bases": []
+    },
+    "rkt_agent/register_workflow.py": {
+      "release": "207a8154684f24e8b889c7820451c0cbe4868fcc6e93a4022390d517471dc1ee",
+      "bases": []
+    },
+    "rkt_agent/remote.py": {
+      "release": "41fd4024b917f8fd78be91a04602d124b8a05a40c22f79bd0806e19f1856d323",
+      "bases": []
+    },
+    "rkt_agent/residency.py": {
+      "release": "cb277bade5f79700dea78b1b8dbecffb389fe7ffb183e9e7b71335bb5373ec14",
+      "bases": []
+    },
+    "rkt_agent/session.py": {
+      "release": "59dd4432088cae418030cb9df3be21938b3154158125498770378ba556b41395",
+      "bases": []
+    },
+    "rkt_agent/tools.py": {
+      "release": "89171e6ec1cda3a1477df883f798199d16a94680eae4ca1950a569c33be77331",
+      "bases": []
+    },
+    "rkt_agent/turn_core.py": {
+      "release": "111c2050386ba9b9c56d1496cf6bbe757b4c03bdaedac0c2dea42495e93f6500",
+      "bases": []
+    },
+    "rkt_agent/video_jobs.py": {
+      "release": "07b2aa3582642d8b3f6cf613396146ba606ad020fca268058c6670e7a13830ac",
+      "bases": []
+    },
+    "rkt_agent/video_output.py": {
+      "release": "55ba66d5b76c8be2c9d79c84ea52b7077cf1e84a981117663df1c8c3158ee7b7",
+      "bases": []
+    },
+    "rkt_agent/voice_pool.py": {
+      "release": "a650c51bf7abd3e7aef2a26ff64b6485216a5d838cd96e2fddbd0fc6c8c4d41b",
+      "bases": []
+    },
+    "rkt_agent/voice_worker.py": {
+      "release": "f1c3287be97d705334820322decd5b9982ef8d367beb58b09f96b186b211600c",
+      "bases": []
+    },
+    "rkt_agent/wan.py": {
+      "release": "e02c65d5fff863aa8ef2554e4a0c8df27510a1b9b7f094cad7f82227b58fa9c1",
+      "bases": []
+    },
+    "rkt_agent/web.py": {
+      "release": "88d2465e361d3c76fdcf18f5e2770addcdfe54378c767fd144b2e94abc016a41",
+      "bases": []
+    },
+    "rkt_agent/web_context.py": {
+      "release": "c0b4db6dc9ff0d19b5481775e60301b30f03954d7574d6288ead01a92c9df9a4",
+      "bases": []
+    },
+    "rkt_agent/webui.py": {
+      "release": "366c87d579c4dc3019acdce8ecf5daa7e85340597a79ab0dd73b7d652e3b6518",
+      "bases": []
+    },
+    "rkt_agent/winrm.ps1": {
+      "release": "390e46d5746a35dc01cfc2eef23586bcc774a4fb2d556cc309e8b4f14127cae3",
+      "bases": []
+    },
+    "rkt_agent/workers.py": {
+      "release": "7ec3550fb5c846fc813488a5617bfd3106830ff84c90df1986f733cadf1d4fed",
+      "bases": []
+    },
+    "rkt_media_tool.py": {
+      "release": "65fb47e0e716ff0959ea43bb2fce026903fa93d8296ac27f6466d0548e6f66fa",
+      "bases": []
+    },
+    "rkt_web_tool.py": {
+      "release": "b53515cc5b3c697275d51e496495a34fb2985f5b32dfccf9d2114ec89d6f73b8",
+      "bases": []
+    },
+    "rktagent.py": {
+      "release": "f18bdf88810c617a00e6062c3a3e908dfc12204fcad557d8441c8f6a28f9e975",
+      "bases": []
+    },
+    "t2v.py": {
+      "release": "c55eca52fc462c0639bbfbd7867f421914410680add6f5f679a0efe49d4a352c",
+      "bases": []
+    },
+    "tests/test_agent.py": {
+      "release": "c6a00e40e5be5f7dd6c3af46a570a9469e911e7f8de35816c80aecb712ca1401",
+      "bases": []
+    },
+    "tests/test_backend_telemetry.py": {
+      "release": "c50e2bfb21e3b6b08d4d8d9e6a56d8973a4ba01fc4bc676b4b4a92a183a0392b",
+      "bases": []
+    },
+    "tests/test_chat_media_selection.py": {
+      "release": "ae7dfb214db8741455554ccc2b056f63533d55fa08777f0b0adcc71ef480a825",
+      "bases": []
+    },
+    "tests/test_clean.py": {
+      "release": "a55b136708a9fbd0ab8d983d02f52d18777a7ec67e21542a093d44cc98bdbee2",
+      "bases": []
+    },
+    "tests/test_infrastructure.py": {
+      "release": "f63af4c47da594a856c24da26648b7527428c0a1f8ff22cfb95aa410b15dc979",
+      "bases": []
+    },
+    "tests/test_p0.py": {
+      "release": "5dc7d273ff1d180f468df0828ade6bed632d56b861da5c83812de9f5493bb670",
+      "bases": []
+    },
+    "tests/test_professional.py": {
+      "release": "5e92720b25ba0587f0326895ab02e6c907d0eaaba26ae4b2e09a10b48edc3f7d",
+      "bases": []
+    },
+    "tests/test_reliability.py": {
+      "release": "b7a261af4f564a1830f270dbe51fad61c3b2402ec6559e4ed620dac4c05bb5ca",
+      "bases": []
+    },
+    "tests/test_stream_limits.py": {
+      "release": "8125edac2fdbe002c0aae0725874b09f4141616e7df62179d0b3cd9f505d7f65",
+      "bases": []
+    },
+    "tests/test_voice_pool.py": {
+      "release": "94d2e1defbdbd9786756aa65a0f4d912203bbd4065611d5a9f96be3a1210be2d",
+      "bases": []
+    },
+    "webui/README.md": {
+      "release": "ed468dfc7101cb714d8a566deff8c82b1d6051432265d4904756e28e762cd473",
+      "bases": []
+    },
+    "webui/rkt_agent_pipe.py": {
+      "release": "5d306913e3587c6b4f403111adc1f5f16e90e7a014131d175f1845dd98ae4d9d",
+      "bases": []
+    }
+  }
+}

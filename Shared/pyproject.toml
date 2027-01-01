@@ -1,0 +1,11 @@
+[build-system]
+requires = ["setuptools>=65", "wheel"]
+build-backend = "setuptools.build_meta"
+[project]
+name = "rkt-qt-common"
+version = "3.4.0"
+description = "Shared native Qt components for RKT AI"
+requires-python = ">=3.10"
+dependencies = ["PySide6>=6.7,<7"]
+[tool.setuptools]
+packages = ["rkt_qt"]

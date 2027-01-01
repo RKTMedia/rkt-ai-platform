@@ -1,0 +1,4 @@
+Pygments>=2.17,<3
+winotify>=1.1,<2; platform_system == "Windows"
+
+markdown-it-py>=3,<5

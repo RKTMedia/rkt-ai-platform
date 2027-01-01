@@ -1,0 +1,4 @@
+# Optional. Install on actual execution host, not just inference host.
+mcp>=1.13,<2
+playwright>=1.51,<2
+pyautogui>=0.9.54,<1

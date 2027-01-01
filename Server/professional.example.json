@@ -1,0 +1,30 @@
+{
+  "projects": [
+    {
+      "owner": "REPLACE_WITH_LOCAL_SPACE_ID_OR_SERVER_DEVICE_ID",
+      "root": "%PROGRAMDATA%\RKT AI\\work\\example",
+      "mcp": {
+        "project-docs": {
+          "transport": "stdio",
+          "argv": ["C:\\Python313\\python.exe", "-m", "rkt_client.mcp_server", "--root", "%PROGRAMDATA%\RKT AI\\work\\example"],
+          "tools": ["project_read", "project_list", "project_rules"],
+          "timeout": 60,
+          "env_refs": ["PYTHONPATH"]
+        },
+        "remote-tools": {
+          "transport": "streamable-http",
+          "url": "https://your-approved-host.example/mcp",
+          "token_env": "RKT_MCP_ACCESS_TOKEN",
+          "tools": ["health"]
+        }
+      },
+      "skills": {"deploy": {"path": "%PROGRAMDATA%\RKT AI\\info\\skills\\deployment.md"}},
+      "hooks": {"lint": {"argv": ["C:\\Python313\\python.exe", "-m", "ruff", "check", "."], "cwd": ".", "stages": ["after"], "on_tools": ["write_file", "replace_text"], "timeout": 60}},
+      "lsp": {"python": {"argv": ["C:\\Python313\\Scripts\\pyright-langserver.exe", "--stdio"], "extensions": [".py"], "language": "python"}},
+      "browsers": {"work": {"cdp": "http://127.0.0.1:9222", "origins": ["https://example.test"], "vision": false}},
+      "computer": {"enabled": false, "vision": false},
+      "terminals": {"powershell": {"argv": ["C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe", "-NoProfile", "-Command", "-"], "cwd": ".", "max_seconds": 3600}},
+      "scheduled": {"health": {"argv": ["C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe", "-NoProfile", "-File", "%PROGRAMDATA%\RKT AI\\info\\scripts\\health.ps1"], "cwd": ".", "min_interval": 300, "timeout": 120}}
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+__pycache__/
+*.py[cod]
+.venv/
+sessions/
+work/
+runtime/
+config/local.json
+inbox/
+chat-media/
+*.log
+.env
