@@ -116,7 +116,9 @@ def install(root):
         shutil.copyfile(Path(__file__).with_name(name),root/'rkt_agent'/name)
     shutil.copyfile(Path(__file__).with_name('infra_admin.py'),root/'rkt_agent/infra_admin.py')
     for name in ('web.py','web_context.py'):
-        shutil.copyfile(Path(__file__).resolve().parents[1]/'Agent'/'rkt_agent'/name,root/'rkt_agent'/name)
+        source=Path(__file__).resolve().parents[1]/'Agent'/'rkt_agent'/name
+        target=root/'rkt_agent'/name
+        if source != target.resolve(): shutil.copyfile(source,target)
     version=root/'VERSION'
     if version.exists() and version.read_text().strip() in ('1.1.0','1.2.0','1.3.0','1.4.0','1.5.0','1.5.1','1.5.2','1.5.3','1.6.0'):
         version.write_text('1.6.0\n',encoding='utf-8')
