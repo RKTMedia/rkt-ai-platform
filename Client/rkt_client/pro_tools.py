@@ -563,7 +563,7 @@ def delegate(parent,root,a):
     result=run_turn(agent,a['task']);return {'id':ident,'status':child.data['status'],'summary':clean(result,6000),'scope':str(p),'steps':child.data.get('task_state',{}).get('steps',0)}
 
 # Named, bounded hooks automatically attached to explicit operator-configured tool names.
-_HOOK_STATE=example.invalid()
+_HOOK_STATE=threading.local()
 def with_hooks(pro,name,invoke):
     if name in DEFS or getattr(_HOOK_STATE,'active',False):return invoke()
     hooks=[(k,v) for k,v in pro.cfg().get('hooks',{}).items() if name in v.get('on_tools',[])][:4]

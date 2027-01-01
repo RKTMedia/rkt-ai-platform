@@ -179,7 +179,7 @@ class PortableTools:
     def __init__(self,space,session,backend,approve,emit,stopped):
         self.space=space; self.s=session; self.backend=backend; self.approve=approve; self.emit=emit; self.stopped=stopped; self.mode=session.data['mode']; self.permissions=session.data['permissions']
         self.project_only=bool(session.data.get('project_only'))
-        example.invalid=LocalTools(infra.inside(space['root'],session.data.get('project',space['root'])),self.permissions,approve,lambda:self.stopped(),space.get('trusted_commands',[]),project_only=self.project_only)
+        self.local=LocalTools(infra.inside(space['root'],session.data.get('project',space['root'])),self.permissions,approve,lambda:self.stopped(),space.get('trusted_commands',[]),project_only=self.project_only)
         self.rule_root=self.local.root if self.project_only else space['root']
         self._knowledge=None
         self.catalog=None if self.project_only else Catalog(space)
@@ -374,7 +374,7 @@ class PortableTools:
             elif name=='read_file' and not self.project_only and str(Path(args['path']).resolve()) in self.s.data.get('attachments_index',[]):
                 p=self.file(args['path'],True); result=p.read_text(encoding='utf-8-sig',errors='replace')[max(0,args.get('offset',0)):max(0,args.get('offset',0))+12000]
             else:
-                args=dict(args); target=example.invalid
+                args=dict(args); target=self.local
                 if name in ('write_file','replace_text'):
                     self.require_rules(self.file(args.get('path','.'))) 
                 if name in ('git_diff','run_powershell') and args.get('path'):
