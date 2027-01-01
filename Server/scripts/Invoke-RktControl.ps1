@@ -8,7 +8,7 @@ if ($Action -eq 'model') { if (!$Model) { throw 'Specify -Model' }; $body=@{mode
 $invoke={param($Root,$Action,$JobId,$Body,$Wait,$Key)
     $cfg=Get-Content -LiteralPath (Join-Path $Root 'config.json') -Raw | ConvertFrom-Json
     $token=(Get-Content -LiteralPath (Join-Path $Root 'runtime\api.token') -Raw).Trim()
-    $headers=@{Authorization='REDACTED'+$token}; if($Key){$headers['Idempotency-Key']=$Key}; $base=if($cfg.local_api_url){$cfg.local_api_url.TrimEnd('/')}else{'http://127.0.0.1:'+$cfg.port}
+    $headers=@{Authorization='Bearer '+$token}; if($Key){$headers['Idempotency-Key']=$Key}; $base=if($cfg.local_api_url){$cfg.local_api_url.TrimEnd('/')}else{'http://127.0.0.1:'+$cfg.port}
     $route=switch($Action){ 'status' {'/v1/status'} 'profile' {'/v1/profile'} 'submit' {'/v1/jobs'} 'job' {"/v1/jobs/$JobId"} 'cancel' {"/v1/jobs/$JobId/cancel"} 'pause' {"/v1/jobs/$JobId/pause"} 'resume' {"/v1/jobs/$JobId/resume"} 'models' {'/v1/models'} 'model' {'/v1/models'} 'metrics' {'/v1/metrics/history'} }
     if ($Action -in @('profile','submit','cancel','pause','resume','model')) { if (!$Body) {$Body='{}'}; $res=Invoke-RestMethod -Uri ($base+$route) -Method Post -Headers $headers -ContentType 'application/json; charset=utf-8' -Body ([Text.Encoding]::UTF8.GetBytes($Body)) -TimeoutSec 15 }
     else { $res=Invoke-RestMethod -Uri ($base+$route) -Headers $headers -TimeoutSec 15 }
