@@ -1,10 +1,20 @@
 # RKT AI Platform
 
+[![Windows build and tests](https://github.com/RKTMedia/rkt-ai-platform/actions/workflows/windows.yml/badge.svg)](https://github.com/RKTMedia/rkt-ai-platform/actions/workflows/windows.yml)
+
+**[Download Windows installers](https://github.com/RKTMedia/rkt-ai-platform/releases/latest)** · [Installation guide](docs/WINDOWS.md) · [Русский](README.ru.md)
+
 [Releases](https://github.com/RKTMedia/rkt-ai-platform/releases) · [History](CHANGELOG.md) · [Git](https://github.com/RKTMedia/rkt-ai-platform/commits/main/) · [Contributing](CONTRIBUTING.md) · [Issues](https://github.com/RKTMedia/rkt-ai-platform/issues/new/choose)
 
 A self-hosted AI workspace for Windows: desktop chat, independent model endpoints, task orchestration, and optional media workflows. The platform is designed to run against services you operate; it does not include model weights or require a hosted RKT service.
 
 **Source release:** Platform `3.6.24` · Client `3.6.66` · Server `3.6.57` · Agent `3.6.37`
+
+## How we use Codex
+
+The maintainer developed this platform with Codex throughout the project. For a release, Codex can inspect changes, run component tests, diagnose failed Windows builds and check installer hashes. A concrete example is the [bundled Agent fix](https://github.com/RKTMedia/rkt-ai-platform/commit/68e4153): installing Server in place attempted to copy files onto themselves.
+
+In a headless workflow, Codex can coordinate work through the CLI and Server API, an Agent can execute tasks with a configured LLM, and an optional independent Supervisor can review the evidence. [Interfaces, examples and limits](docs/CODEX.md).
 
 ## Desktop tour
 
