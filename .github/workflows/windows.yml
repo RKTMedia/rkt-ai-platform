@@ -1,0 +1,49 @@
+name: Windows build and tests
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-2025
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Compile and run component tests
+        shell: pwsh
+        run: |
+          python -m pip install -r Server/requirements.txt
+          if ($LASTEXITCODE) { exit 1 }
+          python -m compileall -q Client Server Shared packaging
+          if ($LASTEXITCODE) { exit 1 }
+          foreach ($case in @(@('Client','test_slot_budget.py'),@('Server','test_supervisor*.py'),@('Server/Agent','test_stream_limits.py'))) {
+            $env:PYTHONPATH = (Resolve-Path $case[0]).Path
+            python -m unittest discover -v -s "$($case[0])/tests" -p $case[1]
+            if ($LASTEXITCODE) { exit 1 }
+          }
+      - name: Build three installers
+        run: python packaging/windows_release.py
+      - name: Install and import each component
+        shell: pwsh
+        run: |
+          foreach ($part in 'Agent','Client','Server') {
+            $exe = Get-Item "dist/RKT-AI-$part-*-Setup.exe"
+            & $exe.FullName --silent
+            if ($LASTEXITCODE) { throw "$part setup failed" }
+            Push-Location "$env:LOCALAPPDATA/RKT AI/$part"
+            $module = @{Client='rkt_client.qt_workspace';Server='rkt_control.qt_gui';Agent='rkt_agent.engine'}[$part]
+            & .\.venv\Scripts\python.exe -c "import $module"
+            if ($LASTEXITCODE) { throw "$part import failed" }
+            Pop-Location
+          }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-installers
+          path: |
+            dist/*-Setup.exe
+            dist/SHA256SUMS.txt
+          if-no-files-found: error
