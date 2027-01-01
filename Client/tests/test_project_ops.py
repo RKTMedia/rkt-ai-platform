@@ -14,7 +14,7 @@ class ProjectOperations(unittest.TestCase):
         self.addCleanup(project.cleanup)
         self.root = Path(project.name)
         self.approve = Mock(return_value=False)
-        example.invalid = LocalTools(self.root,'workspace',self.approve)
+        self.local = LocalTools(self.root,'workspace',self.approve)
 
     def test_literal_reads_skip_shell_and_confirmation(self):
         (self.root/'notes.txt').write_text('Done',encoding='utf-8')

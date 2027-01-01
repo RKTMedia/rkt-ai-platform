@@ -368,11 +368,11 @@ class Knowledge:
                     WHERE v.path IS NULL OR v.mtime<>d.mtime OR v.size<>d.size OR v.ctime<>d.ctime OR v.next_chunk<v.chunk_count
                     ORDER BY d.path LIMIT 1''',(model,)).fetchone()
                 if not row:break
-                path,mt,size,ct,example.invalid,vsize,vct,next_chunk,old_count=row
+                path,mt,size,ct,vmt,vsize,vct,next_chunk,old_count=row
                 source=c.execute('SELECT text FROM docs WHERE path=?',(path,)).fetchone()
             if not source:continue
             chunks=self._vector_chunks(source[0])
-            if (example.invalid,vsize,vct)!=(mt,size,ct):
+            if (vmt,vsize,vct)!=(mt,size,ct):
                 next_chunk=0
                 with self.db() as c:
                     c.execute('DELETE FROM doc_vectors WHERE path=? AND model=?',(path,model))

@@ -1101,7 +1101,7 @@ class QtWorkspace(ProjectPanels,Updates,OperatorDialogs,NativeDialogs,Controller
             title=label('Что хотите сделать?','welcomeTitle',True)
             title.setAlignment(Qt.AlignmentFlag.AlignCenter);l.addWidget(title)
             choices=W.QHBoxLayout();choices.setSpacing(10);l.addLayout(choices)
-            cards=[('Новый чат',PRESETS[DEFAULT][0]+' · разработка',lambda:self.quick_chat(DEFAULT),'compose')]
+            cards=[('Новый чат',PRESETS[DEFAULT][0]+' · разработка',lambda:self.quick_chat(DEFAULT),'compose')] if DEFAULT in PRESETS else [('Создать пространство','Локальный проект',lambda:self.space_dialog(False),'compose')]
             if MEDIA_PRESET:
                 cards.append((PRESETS[MEDIA_PRESET][0],'Изображения, видео и голос',lambda:self.quick_chat(MEDIA_PRESET),'image'))
             for name,description,fn,icon in cards:

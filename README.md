@@ -1,8 +1,38 @@
 # RKT AI Platform
 
+[Releases](https://github.com/RKTMedia/rkt-ai-platform/releases) · [History](CHANGELOG.md) · [Git](https://github.com/RKTMedia/rkt-ai-platform/commits/main/) · [Contributing](CONTRIBUTING.md) · [Issues](https://github.com/RKTMedia/rkt-ai-platform/issues/new/choose)
+
 A self-hosted AI workspace for Windows: desktop chat, independent model endpoints, task orchestration, and optional media workflows. The platform is designed to run against services you operate; it does not include model weights or require a hosted RKT service.
 
 **Source release:** Platform `3.6.24` · Client `3.6.66` · Server `3.6.57` · Agent `3.6.37`
+
+## Desktop tour
+
+These are captures of the Windows Qt applications with an empty workspace and no active compute connection. The model list is empty until a backend is connected.
+
+![Client welcome screen and workspace navigation](docs/client.png)
+
+| Server overview | Model management |
+| --- | --- |
+| [![Server overview](docs/server.png)](docs/server.png) | [![Models panel](docs/models.png)](docs/models.png) |
+
+## How a task moves through the platform
+
+```mermaid
+sequenceDiagram
+    participant C as Client
+    participant S as Server
+    participant A as Agent
+    participant B as Model backend
+    C->>S: Submit task via compute profile
+    S->>A: Dispatch queued work
+    A->>B: Request inference
+    B-->>A: Output
+    A-->>S: Progress, results and artifacts
+    S-->>C: Update workspace
+```
+
+[Architecture](docs/ARCHITECTURE.md) · [Releases](https://github.com/RKTMedia/rkt-ai-platform/releases) · [Commit history](https://github.com/RKTMedia/rkt-ai-platform/commits/main/)
 
 ## Features
 
