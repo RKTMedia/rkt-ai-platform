@@ -8,13 +8,17 @@ A self-hosted AI workspace for Windows: desktop chat, independent model endpoint
 
 ## Desktop tour
 
-These are captures of the Windows Qt applications with an empty workspace and no active compute connection. The model list is empty until a backend is connected.
+The Client shows a connected compute host alongside the chat workspace. The Server tracks GPU memory, component health and queued jobs. Host names and chat titles are hidden.
 
 ![Client welcome screen and workspace navigation](docs/client.png)
 
-| Server overview | Model management |
-| --- | --- |
-| [![Server overview](docs/server.png)](docs/server.png) | [![Models panel](docs/models.png)](docs/models.png) |
+![Server overview with live resource usage and queue status](docs/server.png)
+
+<details><summary>Model management · before connecting a backend</summary>
+
+![Models panel](docs/models.png)
+
+</details>
 
 ## How a task moves through the platform
 
