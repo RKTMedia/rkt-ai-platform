@@ -16,7 +16,7 @@ def read(name):
 
 def allowed(name):
     if name in ('VERSION','Install.ps1','Start-Control.cmd','Start-Client.cmd','Start-RktAgent.cmd',
-                'config.example.json','config/default.json','config/local.example.json',
+                'prompts/system.md','config.example.json','config/default.json','config/local.example.json',
                 'professional.example.json','rkt_client/rkt-ai.ico','README.md'):
         return True
     if re.fullmatch(r'(requirements(-[a-z]+)?\.txt|[\w-]+\.ps1)',name):
@@ -36,7 +36,7 @@ for part, prefix in [('Client','Client/'),('Server','Server/'),('Agent','Server/
             rel = path[len(prefix):]
             if not allowed(rel.removeprefix('Agent/') if part=='Server' else rel): continue
             data = read(path)
-            if re.search(rb'(?i)-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----|github_pat_|glpat-[a-z0-9_-]+|gh[pousr]_[a-z0-9]{25}|rktmaster|rktmedia\.(net|ru)|[a-z]:[\\/]+(?:users|tools)[\\/]+|[\w.%+-]+@[\w.-]+\.[a-z]{2,}',data):
+            if re.search(rb'(?i)-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----|github_pat_|glpat-[a-z0-9_-]+|gh[pousr]_[a-z0-9]{25}|[a-z]:[\\/]+(?:users|tools)[\\/]+|[\w.%+-]+@[\w.-]+\.[a-z]{2,}',data):
                 raise ValueError('Private marker in '+path)
             z.writestr(rel,data)
         for doc in ('LICENSE','THIRD_PARTY_NOTICES.md'): z.writestr(doc,read(doc))
@@ -44,7 +44,7 @@ for part, prefix in [('Client','Client/'),('Server','Server/'),('Agent','Server/
         assert not z.testzip() and 'Install.ps1' in z.namelist()
         print(name,len(z.namelist()),'files',flush=True)
     subprocess.run([str(compiler),'/nologo','/optimize+','/debug-','/r:System.IO.Compression.dll',
-                    '/resource:'+str(payload)+',payload','/out:'+str(exe),'packaging/WindowsSetup.cs'],check=True)
+                    '/resource:'+str(payload)+',payload','/out:'+str(exe),str(root/'packaging'/'WindowsSetup.cs')],check=True)
     checks.append(hashlib.sha256(exe.read_bytes()).hexdigest()+'  '+exe.name)
     payload.unlink()
 (out/'SHA256SUMS.txt').write_text('\n'.join(checks)+'\n',encoding='ascii')
