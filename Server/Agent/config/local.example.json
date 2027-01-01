@@ -1,0 +1,21 @@
+{
+  "backend": {
+    "kind": "ollama",
+    "url": "http://127.0.0.1:11434",
+    "model": "replace-with-installed-model",
+    "keep_alive": "0",
+    "resource_lane": "gpu",
+    "parallel_sessions": 1
+  },
+  "paths": {
+    "gpu_lock": "runtime/gpu.lock"
+  },
+  "media": {
+    "allow_research_models": false,
+    "tts_device": "cpu"
+  },
+  "webui": {
+    "enabled": false,
+    "allowed_user_ids": []
+  }
+}

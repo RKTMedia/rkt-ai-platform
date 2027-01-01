@@ -1,0 +1,2 @@
+# Optional PDF preview and extraction dependency. See THIRD_PARTY_NOTICES.md.
+PyMuPDF>=1.24,<2

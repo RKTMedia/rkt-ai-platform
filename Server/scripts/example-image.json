@@ -1,0 +1,11 @@
+{
+  "operation": "image_create",
+  "mode": "fast",
+  "params": {
+    "purpose": "personal_research",
+    "prompts": ["A clean black outline of a friendly cartoon car on pure white paper, no fills or shading", "A simple outlined tree with broad closed shapes, no color"],
+    "width": 768,
+    "height": 1024,
+    "seed": 42
+  }
+}

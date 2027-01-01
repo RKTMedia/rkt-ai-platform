@@ -1,0 +1,4 @@
+pystray>=0.19.5,<1
+Pillow>=10,<14
+psutil>=5.9,<9
+sympy>=1.13,<2

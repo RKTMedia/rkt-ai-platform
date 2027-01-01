@@ -1,0 +1,96 @@
+{
+  "schema_version": 1,
+  "backend": {
+    "kind": "ollama",
+    "url": "http://127.0.0.1:11434",
+    "model": "replace-with-installed-model",
+    "key_env": "LLM_API_KEY",
+    "keep_alive": "0",
+    "timeout": 1800,
+    "temperature": 0.2,
+    "vision": true,
+    "resource_lane": "gpu",
+    "parallel_sessions": 1,
+    "tokenizer_path": "",
+    "tokenizer_model": "",
+    "processor_path": "",
+    "vision_tokens_per_image": 2048
+  },
+  "profiles": {
+    "professional": {
+      "context": 65536
+    },
+    "quality": {
+      "context": 32768
+    },
+    "fast": {
+      "context": 32768
+    }
+  },
+  "paths": {
+    "kb": "",
+    "comfy_root": "",
+    "tts_python": "",
+    "tts_worker": "",
+    "tts_model_root": "",
+    "ffmpeg": "ffmpeg",
+    "shell": "powershell.exe"
+  },
+  "knowledge": {
+    "embedding_url": "",
+    "embedding_model": ""
+  },
+  "comfy_url": "http://127.0.0.1:8188",
+  "media": {
+    "quality": {
+      "create": "qwen-quality-create",
+      "edit": "qwen-quality-edit",
+      "video_size": [
+        960,
+        544
+      ]
+    },
+    "fast": {
+      "create": "qwen-fast-create",
+      "edit": "qwen-fast-edit",
+      "video_size": [
+        832,
+        480
+      ]
+    },
+    "allow_research_models": false,
+    "qwen": {
+      "quality": "",
+      "turbo": "",
+      "encoder": "",
+      "vae": ""
+    },
+    "tts_device": "cpu",
+    "tts_persistent": false,
+    "tts_cpu_threads": 4
+  },
+  "limits": {
+    "steps": 160,
+    "seconds": 7200,
+    "tool_timeout": 600,
+    "tool_output_chars": 12000,
+    "gpu_wait": 1800,
+    "stall_steps": 6,
+    "semantic_review": true
+  },
+  "webui": {
+    "enabled": false,
+    "allowed_user_ids": [],
+    "workspace_root": ""
+  },
+  "workers": {
+    "clone_voice": {
+      "enabled": false
+    },
+    "transcribe": {
+      "enabled": false
+    }
+  },
+  "trusted_commands": [],
+  "infrastructure": []
+}

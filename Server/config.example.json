@@ -1,0 +1,27 @@
+{
+  "agent_root": "./Agent",
+  "port": 18765,
+  "restore_profile": true,
+  "allow_project_roots": [],
+  "scripts": {},
+  "queue_limit": 100,
+  "default_profile": "auto",
+  "listen_host": "127.0.0.1",
+  "tls": {
+    "cert": "",
+    "key": ""
+  },
+  "allow_remote_automation": false,
+  "local_api_url": "",
+  "restore_pinned_after_queue": true,
+  "media_enabled": true,
+  "allow_legacy_device_tokens": false,
+  "single_factor_device_ids": [],
+  "session_seconds": 43200,
+  "domain": "default",
+  "professional_scheduler": false,
+  "history_samples": 2880,
+  "local_openai_gateway": false,
+  "local_openai_port": 18766,
+  "media_upload_mib": 256
+}

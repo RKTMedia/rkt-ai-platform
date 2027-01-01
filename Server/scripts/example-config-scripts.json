@@ -1,0 +1,13 @@
+{
+  "scripts": {
+    "gpu-status": {
+      "argv": [
+        "C:/Windows/System32/nvidia-smi.exe",
+        "--query-gpu=name,memory.used,memory.total",
+        "--format=csv"
+      ],
+      "timeout": 30,
+      "resource": "cpu"
+    }
+  }
+}

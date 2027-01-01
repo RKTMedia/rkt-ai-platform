@@ -1,0 +1,11 @@
+__pycache__/
+.venv/
+.pytest_cache/
+.secrets/
+.env
+*.log
+*.sqlite*
+*.db
+RKT-AI.zip*
+config.json
+settings.json
