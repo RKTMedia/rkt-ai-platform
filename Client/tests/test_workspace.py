@@ -17,7 +17,7 @@ class FakeModel:
 
 class Workspaces(unittest.TestCase):
     def setUp(self):
-        self.temp=tempfile.TemporaryDirectory();self.base=Path(self.temp.name);self.root=self.base/'RKT';self.root.mkdir();self.external environment=self.base/'external environment';self.external environment.mkdir();self.db=self.base/'data'/'workspace.sqlite3';self.s=Store(self.db)
+        self.temp=tempfile.TemporaryDirectory();self.base=Path(self.temp.name);self.root=self.base/'RKT';self.root.mkdir();self.external_environment=self.base/'external environment';self.external_environment.mkdir();self.db=self.base/'data'/'workspace.sqlite3';self.s=Store(self.db)
         self.a={'id':'rkt1','label':'example.invalid','domain':'RKT','context':65536,'kind':'managed'};self.b={'id':'rkt2','label':'Second RKT compute','domain':'RKT','context':32768,'kind':'openai'};self.e={'id':'erc1','label':'example.invalid','domain':'external environment','context':65536,'kind':'openai'}
         self.sp=self.s.create_space('RKT',self.root,'RKT',['rkt1','rkt2']);self.chat=self.s.create_chat(self.sp['id'],'Payment','professional','workspace',65536)
     def tearDown(self):self.s.close();self.temp.cleanup()
@@ -53,7 +53,7 @@ class Workspaces(unittest.TestCase):
         self.s.close();self.s=Store(self.db);b=FakeModel([call('read_file',{'path':'sites/shop/billing.py'}),answer('Verified timeout 30')]);self.agent(b,self.b).turn('Verify previous change');self.assertIn('Changed timeout',str(b.requests[0]));self.assertIn('payment_timeout = 30',str(b.requests[1]));self.assertEqual(b.requests[0][2],32768);self.assertEqual(self.s.chat(self.chat['id'])['last_compute'],'rkt2');self.assertTrue(any(e['kind']=='tool_start' for _,e in self.s.events(self.chat['id'])))
     def test_domain_scope_and_separate_chats(self):
         check_scope(self.sp,self.e,self.chat)
-        e=self.s.create_space('external environment',self.external environment,'external environment',['erc1']);c=self.s.create_chat(e['id'],'WiFi','professional','workspace',65536)
+        e=self.s.create_space('external environment',self.external_environment,'external environment',['erc1']);c=self.s.create_chat(e['id'],'WiFi','professional','workspace',65536)
         self.assertEqual(len(self.s.chats(self.sp['id'])),1);self.assertEqual(self.s.chats(e['id'])[0]['id'],c['id'])
         check_scope(e,self.a,c)
         check_scope(e,self.a,dict(c,mode='quality'))
@@ -64,7 +64,7 @@ class Workspaces(unittest.TestCase):
         with self.assertRaises(PermissionError):check_scope(e,self.e,dict(c,mode='quality'))
         agent=LocalAgent(self.s,c['id'],self.a,'test',lambda *_:False,lambda *_a,**_k:None,backend=FakeModel([]))
         self.assertEqual(agent.space['domain'],'external environment')
-        self.assertEqual(agent.tools.local.root,self.external environment.resolve())
+        self.assertEqual(agent.tools.local.root,self.external_environment.resolve())
     def test_supervisor_switches_approach_after_repeated_unchanged_reads(self):
         source=self.root/'source.txt'
         source.write_text('The same observation.')
