@@ -1,4 +1,5 @@
 """Local operator settings. Agent settings are staged until the next controller start."""
+from rkt_qt.language import text as _ui
 from pathlib import Path
 from urllib.parse import urlsplit
 import ipaddress, json, re
@@ -15,7 +16,7 @@ def save_permission_policies(root, scopes, baseline):
     path=permission_policy_path(root)
     bundle=load_policy_bundle(path)
     if bundle['scopes']!=baseline:
-        raise ValueError('Политики изменились после открытия редактора. Откройте редактор заново.')
+        raise ValueError(_ui('Политики изменились после открытия редактора. Откройте редактор заново.'))
     bundle['scopes']=scopes
     atomic(path,validate_bundle(bundle))
 
@@ -30,7 +31,7 @@ def validate_server(c):
     for key,(low,high) in SERVER_LIMITS.items():
         value=c.get(key,{'history_samples':2880,'media_upload_mib':256}.get(key))
         if value is None or not low<=int(value)<=high:
-            raise ValueError(f'{key}: допустимый диапазон {low}–{high}')
+            raise ValueError((f'{key}' + _ui(': допустимый диапазон ') + f'{low}' + '–' + f'{high}'))
     if c.get('local_openai_gateway') and (not 1<=int(c.get('local_openai_port',18766))<=65535 or int(c.get('local_openai_port',18766))==int(c['port'])):raise ValueError('Inference port must differ from main API port')
     if c.get('domain') not in ('RKT','external environment'):raise ValueError('Select RKT or external environment')
     if bool(tls.get('cert'))!=bool(tls.get('key')):raise ValueError('Both certificate and key required')

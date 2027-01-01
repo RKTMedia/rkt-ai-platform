@@ -1,4 +1,5 @@
 """Native reusable form primitives."""
+from rkt_qt.language import text as _ui
 from PySide6 import QtCore as C, QtWidgets as W
 from .theme import SPACING
 
@@ -38,9 +39,9 @@ def row(*widgets):
 
 def error_summary(details):
     # Callers sanitize details before handing them to the UI.
-    if not details:return 'Операция не выполнена.'
+    if not details:return _ui('Операция не выполнена.')
     if 'Traceback' in details or '\n' in details or len(details)>160:
-        return 'Операция не выполнена. Доступны технические подробности.'
+        return _ui('Операция не выполнена. Доступны технические подробности.')
     return details
 
 

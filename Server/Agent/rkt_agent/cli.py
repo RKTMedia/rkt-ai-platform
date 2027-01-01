@@ -27,6 +27,29 @@ HELP='''/help                   команды
 Ctrl+C                  прервать запрос; результат инструмента может остаться на диске
 Enter                   отправить; Alt+Enter — новая строка (расширенный CLI)
 '''
+import locale
+_EN = (os.getenv('RKT_UI_LANGUAGE') or locale.getlocale()[0] or 'en').lower()[:2] != 'ru'
+if _EN:
+    HELP = '''/help                   Show commands
+/project PATH           Change working directory
+/attach PATH            Copy a file to the workspace for the next task
+/sessions               List sessions
+/resume [ID]            Resume a saved task
+/new                    Start a session
+/mode                   Change mode
+/permissions MODE       readonly | confirm | workspace | full
+/context N              Set Ollama context size (llama.cpp uses server settings)
+/reasoning VALUE        Set reasoning effort when supported
+/compact                Save a checkpoint and limit context
+/status                 Check API, GPU and queue
+/jobs                   List unfinished sessions
+/cancel ID              Cancel your own queued ComfyUI job
+/clear                  Clear screen
+/exit                   Exit
+Ctrl+C                  Interrupt (tool output may remain on disk)
+Enter                   Send; Alt+Enter inserts a newline in advanced CLI
+'''
+
 class UI:
     def __init__(self):
         self.rich=None; self.prompt=None
@@ -68,17 +91,17 @@ class UI:
         if sys.stdin.isatty():
             try:
                 from prompt_toolkit.shortcuts import radiolist_dialog
-                value=radiolist_dialog(title='RKT Agent',text='Выберите режим',values=choices).run()
+                value=radiolist_dialog(title='RKT Agent',text=('Choose mode' if _EN else 'Выберите режим'),values=choices).run()
                 if value is None: raise KeyboardInterrupt
                 return MODES[value]
             except ImportError: pass
         for k,v in choices: self.say(k+'. '+v)
         while True:
-            value=input('Режим [1]: ').strip() or '1'
+            value=input(('Mode [1]: ' if _EN else 'Режим [1]: ')).strip() or '1'
             if value in MODES:return MODES[value]
-            self.say('Выберите 1, 2 или 3')
+            self.say(('Choose 1, 2 or 3' if _EN else 'Выберите 1, 2 или 3'))
     def approve(self,kind,detail):
-        self.say(f'\nПодтверждение {kind}:\n{detail}'); return input('Разрешить? [y/N] ').strip().lower() in ('y','yes','д','да')
+        self.say(f'\n{"Approval" if _EN else "Подтверждение"} {kind}:\n{detail}'); return input(('Allow? [y/N] ' if _EN else 'Разрешить? [y/N] ')).strip().lower() in ('y','yes','д','да')
 
 def status(c):
     b=c['backend']; result={}
@@ -121,7 +144,7 @@ def main(argv=None):
     if a.task_file: a.task=Path(a.task_file).read_text(encoding='utf-8-sig')
     mode=a.mode or (None if a.session else ('professional' if a.task or a.resume or not sys.stdin.isatty() else ui.mode()))
     if not a.project and not a.session and not a.task and not a.resume and sys.stdin.isatty():
-        a.project=input('Папка проекта (Enter — новая рабочая папка): ').strip().strip(chr(34)) or None
+        a.project=input(('Project folder (Enter for a new workspace): ' if _EN else 'Папка проекта (Enter — новая рабочая папка): ')).strip().strip(chr(34)) or None
     if a.resume and not a.session: ap.error('Use --resume --session ID')
     if a.session and not __import__('re').fullmatch(r'[\w-]{1,100}',a.session): ap.error('Invalid session ID')
     if a.resume and not (ROOT/'sessions'/(a.session+'.json')).is_file(): ap.error('Unknown session ID')
@@ -149,7 +172,7 @@ def main(argv=None):
         def make_engine(): return Engine(c,s,permissions,ui.approve if sys.stdin.isatty() else lambda *_:False,ui.say,ui.text)
         def run(question=None):
             eng=make_engine(); result=eng.turn(question,attachments.copy()); attachments.clear(); ui.say('\nRESULT: '+result if s.data['status']!='responded' else ''); ui.say('Workspace: '+s.data['project']+' | Session: '+s.name+' | '+s.data['status']); return 0 if s.data['status'] in ('done','responded') else 1
-        ui.banner(f'RKT Agent {VERSION} | {s.data["mode"]} | {c["backend"]["model"]}\nHost: {os.environ.get("COMPUTERNAME","local")} | {s.data["project"]}\nSession: {s.name} | Permissions: {permissions}\n/help — помощь')
+        ui.banner(f'RKT Agent {VERSION} | {s.data["mode"]} | {c["backend"]["model"]}\nHost: {os.environ.get("COMPUTERNAME","local")} | {s.data["project"]}\nSession: {s.name} | Permissions: {permissions}\n/help — {"help" if _EN else "помощь"}')
         if a.task or a.resume: return run(a.task)
         while True:
             try: line=ui.input('❯').strip()

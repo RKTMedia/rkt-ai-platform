@@ -1,4 +1,5 @@
 """Windows tray controls driven by observed client and server task states."""
+from rkt_qt.language import text as _ui
 import os
 import subprocess
 import sys
@@ -36,14 +37,14 @@ class Tray:
         self.menu=W.QMenu(window)
         self.head=self.menu.addAction('RKT AI Workspace');self.head.setEnabled(False)
         self.menu.addSeparator()
-        self.menu.addAction('Открыть RKT AI Workspace',window.restore_from_tray)
-        self.menu.addAction('Текущие задания',lambda:self.show(self.ui.show_current_tasks))
-        self.menu.addAction('Очередь вычислителя',lambda:self.show(self.ui.show_jobs))
-        self.pause=self.menu.addAction('Остановить локальное задание',lambda:self.show(self.pause_or_continue))
-        self.menu.addAction('Уведомления',lambda:self.show(self.ui.notification_center))
-        self.menu.addAction('Проверить обновления',lambda:self.show(self.ui.update_client))
-        self.menu.addAction('Настройки',lambda:self.show(self.ui.settings_panel))
-        self.menu.addSeparator();self.menu.addAction('Выйти из приложения',window.exit_application)
+        self.menu.addAction(_ui('Открыть RKT AI Workspace'),window.restore_from_tray)
+        self.menu.addAction(_ui('Текущие задания'),lambda:self.show(self.ui.show_current_tasks))
+        self.menu.addAction(_ui('Очередь вычислителя'),lambda:self.show(self.ui.show_jobs))
+        self.pause=self.menu.addAction(_ui('Остановить локальное задание'),lambda:self.show(self.pause_or_continue))
+        self.menu.addAction(_ui('Уведомления'),lambda:self.show(self.ui.notification_center))
+        self.menu.addAction(_ui('Проверить обновления'),lambda:self.show(self.ui.update_client))
+        self.menu.addAction(_ui('Настройки'),lambda:self.show(self.ui.settings_panel))
+        self.menu.addSeparator();self.menu.addAction(_ui('Выйти из приложения'),window.exit_application)
         self.icon.setContextMenu(self.menu)
         self.icon.activated.connect(lambda reason:window.restore_from_tray() if reason in (
             W.QSystemTrayIcon.ActivationReason.Trigger,W.QSystemTrayIcon.ActivationReason.DoubleClick) else None)
@@ -86,17 +87,17 @@ class Tray:
         title=active['title'] if active else ''
         release=getattr(ui,'_release',None) or {}
         update=bool(release.get('newer') and release.get('archive') and release.get('checksum'))
-        if any(ui.approval_counts.values()):state='Требуется внимание'
-        elif waiting:state='Ожидает'
-        elif active:state='Работает'
-        elif update:state='Доступно обновление'
-        else:state='Отдыхает'
+        if any(ui.approval_counts.values()):state=_ui('Требуется внимание')
+        elif waiting:state=_ui('Ожидает')
+        elif active:state=_ui('Работает')
+        elif update:state=_ui('Доступно обновление')
+        else:state=_ui('Отдыхает')
         tooltip=[ui.profiles.get(ui.pid,{}).get('label','RKT AI Workspace'),state]
         if title:tooltip.append(title)
-        if waiting:tooltip.append(f"Очередь: {waiting['position']} · ожидание {waiting['wait_seconds']} с")
+        if waiting:tooltip.append((_ui('Очередь: ') + f'{waiting['position']}' + _ui(' · ожидание ') + f'{waiting['wait_seconds']}' + _ui(' с')))
         elif active and (started:=(active.get('task_progress') or {}).get('started')):
-            tooltip.append(f'В работе {int(max(0,time.time()-started))//60} мин')
-        if update and state!='Доступно обновление':tooltip.append('Доступно обновление')
+            tooltip.append((_ui('В работе ') + f'{int(max(0, time.time() - started)) // 60}' + _ui(' мин')))
+        if update and state!='Доступно обновление':tooltip.append(_ui('Доступно обновление'))
         value=state,update,'\n'.join(tooltip)
         if value!=self.last:
             self.icon.setIcon(self.icon_for(state,update));self.icon.setToolTip(value[2])
@@ -104,4 +105,4 @@ class Tray:
         current=ui.store.chat_summary(ui.cid) if ui.cid else {}
         running=ui.runs.active(ui.cid) if ui.cid else False
         self.pause.setEnabled(bool(current and (running or current['status'] in ('paused','interrupted'))))
-        self.pause.setText('Остановить локальное задание' if running else 'Продолжить задание')
+        self.pause.setText(_ui('Остановить локальное задание') if running else _ui('Продолжить задание'))

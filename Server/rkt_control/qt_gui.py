@@ -3,6 +3,7 @@ All runtime mutations are delegated to the existing local API or operator helper
 """
 from __future__ import annotations
 
+from rkt_qt.language import text as _ui, english, language_menu
 import json
 import os
 import socket
@@ -25,13 +26,13 @@ from rkt_qt.models import table, selected, fill
 from rkt_qt.tasks import TaskRunner
 from .qt_monitor import number, pct, fmt, metric_values, generation_stats, service_rows, ProcessSampler, tail_log
 
-ACCENT_LABELS = {'Blue':'Синий','Indigo':'Индиго','Emerald':'Зелёный','Violet':'Фиолетовый','Amber':'Янтарный','Rose':'Розовый','Teal':'Бирюзовый'}
+ACCENT_LABELS = {'Blue':_ui('Синий'),'Indigo':_ui('Индиго'),'Emerald':_ui('Зелёный'),'Violet':_ui('Фиолетовый'),'Amber':_ui('Янтарный'),'Rose':_ui('Розовый'),'Teal':_ui('Бирюзовый')}
 NAV_ICONS = ('overview','chip','list','plus','activity','shield','settings','server','activity','file')
 
-PROFILES = {'auto':'Автоматический','professional':'Professional','quality':'Media Quality','fast':'Media Fast','off':'Освободить память'}
-TARGETS = {'image':'Изображения','video':'Видео','none':'Без прогрева'}
-OPS = {'inference':'Инференс LLM','agent':'Агентное задание','desktop_chat':'Агентный чат','script':'Зарегистрированный скрипт','profile':'Смена профиля','model':'Управление моделью','image_create':'Создание изображения','image_edit':'Редактирование изображения','video_create':'Генерация видео','speech':'Озвучивание','clone_voice':'Клонирование голоса','transcribe':'Распознавание речи','video_trim':'Обрезка видео','video_voiceover':'Замена звуковой дорожки'}
-STATES = {'queued':'В очереди','running':'Выполняется','paused':'Пауза','stop_requested':'Остановка','cancelled':'Отменено','interrupted':'Прервано','done':'Готово','failed':'Ошибка'}
+PROFILES = {'auto':_ui('Автоматический'),'professional':'Professional','quality':'Media Quality','fast':'Media Fast','off':_ui('Освободить память')}
+TARGETS = {'image':_ui('Изображения'),'video':_ui('Видео'),'none':_ui('Без прогрева')}
+OPS = {'inference':_ui('Инференс LLM'),'agent':_ui('Агентное задание'),'desktop_chat':_ui('Агентный чат'),'script':_ui('Зарегистрированный скрипт'),'profile':_ui('Смена профиля'),'model':_ui('Управление моделью'),'image_create':_ui('Создание изображения'),'image_edit':_ui('Редактирование изображения'),'video_create':_ui('Генерация видео'),'speech':_ui('Озвучивание'),'clone_voice':_ui('Клонирование голоса'),'transcribe':_ui('Распознавание речи'),'video_trim':_ui('Обрезка видео'),'video_voiceover':_ui('Замена звуковой дорожки')}
+STATES = {'queued':_ui('В очереди'),'running':_ui('Выполняется'),'paused':_ui('Пауза'),'stop_requested':_ui('Остановка'),'cancelled':_ui('Отменено'),'interrupted':_ui('Прервано'),'done':_ui('Готово'),'failed':_ui('Ошибка')}
 
 
 def job_permissions(j,online,busy):
@@ -49,7 +50,7 @@ def token_rows(store):
     for entry in store.recent(1000):recent.setdefault(entry['device'],entry['at'])
     for ident,v in store.entries().items():
         expired=bool(v.get('expires_at') and v['expires_at']<=time.time())
-        state='Отозван' if v.get('revoked') else 'Истёк' if expired else 'TOTP · действителен' if v.get('mfa') else 'Токен устройства'
+        state=_ui('Отозван') if v.get('revoked') else _ui('Истёк') if expired else _ui('TOTP · действителен') if v.get('mfa') else _ui('Токен устройства')
         out.append((ident,[v['label'],state,', '.join(sorted(v.get('scopes',SCOPES))),date(v.get('expires_at')),date(v.get('last_login')),date(recent.get(ident))],bool(v.get('revoked')),bool(v.get('mfa')),expired))
     return out
 
@@ -78,7 +79,7 @@ class LoadOverview(Chart):
         valid=[(t,v) for t,v in zip(self.times,self.points) if t is not None]
         if right<=left or not valid:
             q.setPen(G.QColor(self.p['muted']))
-            q.drawText(self.rect(),C.Qt.AlignmentFlag.AlignCenter,'Нет замеров за период')
+            q.drawText(self.rect(),C.Qt.AlignmentFlag.AlignCenter,_ui('Нет замеров за период'))
             return
         start,end=valid[0][0],valid[-1][0]
         for pct in (0,25,50,75,100):
@@ -110,7 +111,7 @@ class Window(W.QMainWindow):
         self.settings=C.QSettings('RKT','AI Server Qt');self.theme=self.settings.value('theme','Light');self.accent=self.settings.value('accent','Blue');self.accent=next((k for k,v in ACCENT_LABELS.items() if v==self.accent),self.accent);self.fontsize=max(9,min(14,int(self.settings.value('fontSize',10))));self.p=palette(self.theme,self.accent)
         self.setWindowTitle('RKT AI Server · '+socket.gethostname());self.setMinimumSize(880,620);self.resize(1260,820)
         self.model_filter_timer=C.QTimer(self);self.model_filter_timer.setSingleShot(True);self.model_filter_timer.timeout.connect(self.render_models);self.job_filter_timer=C.QTimer(self);self.job_filter_timer.setSingleShot(True);self.job_filter_timer.timeout.connect(self.render_jobs)
-        self.build();self.menuBar().addAction('Supervisor',self.supervisor_settings);self.apply_theme();W.QApplication.instance().styleHints().colorSchemeChanged.connect(self.follow_system_theme);g=self.settings.value('geometry')
+        self.build();language_menu(self);self.menuBar().addAction('Supervisor',self.supervisor_settings);self.apply_theme();W.QApplication.instance().styleHints().colorSchemeChanged.connect(self.follow_system_theme);g=self.settings.value('geometry')
         if g:self.restoreGeometry(g)
         saved_splitter=self.settings.value('splitter')
         if saved_splitter:self.splitter.restoreState(saved_splitter)
@@ -128,14 +129,14 @@ class Window(W.QMainWindow):
         side=W.QFrame();side.setObjectName('sidebar');side.setMinimumWidth(248);side.setMaximumWidth(300);sl=W.QVBoxLayout(side);sl.setContentsMargins(14,24,14,16);sl.setSpacing(10)
         badge=label('R');badge.setObjectName('appBadge');badge.setAlignment(C.Qt.AlignmentFlag.AlignCenter);badge.setFixedSize(34,34)
         sl.addLayout(row(badge,label('RKT AI','brand'),None))
-        sl.addWidget(label('Центр управления  ·  '+__version__,'muted'));sl.addSpacing(12)
-        self.nav=W.QListView();self.nav.setAccessibleName('Разделы сервера');self.nav.setObjectName('nav');self.nav.setSpacing(1);self.nav.setEditTriggers(W.QAbstractItemView.EditTrigger.NoEditTriggers);self.nav.setUniformItemSizes(True);self.nav.setIconSize(C.QSize(18,18));self.nav_model=G.QStandardItemModel(self.nav);self.nav.setModel(self.nav_model);sl.addWidget(self.nav,1)
-        self.side_status=label('Нет подключения',wrap=True);sl.addWidget(self.side_status);sl.addWidget(label(socket.gethostname(),'muted',True));self.splitter.addWidget(side)
+        sl.addWidget(label(_ui('Центр управления  ·  ')+__version__,'muted'));sl.addSpacing(12)
+        self.nav=W.QListView();self.nav.setAccessibleName(_ui('Разделы сервера'));self.nav.setObjectName('nav');self.nav.setSpacing(1);self.nav.setEditTriggers(W.QAbstractItemView.EditTrigger.NoEditTriggers);self.nav.setUniformItemSizes(True);self.nav.setIconSize(C.QSize(18,18));self.nav_model=G.QStandardItemModel(self.nav);self.nav.setModel(self.nav_model);sl.addWidget(self.nav,1)
+        self.side_status=label(_ui('Нет подключения'),wrap=True);sl.addWidget(self.side_status);sl.addWidget(label(socket.gethostname(),'muted',True));self.splitter.addWidget(side)
         main=W.QWidget();ml=W.QVBoxLayout(main);ml.setContentsMargins(0,0,0,0);ml.setSpacing(0);self.splitter.addWidget(main);self.splitter.setStretchFactor(0,0);self.splitter.setStretchFactor(1,1);self.splitter.setSizes([274,986])
-        header=W.QFrame();header.setObjectName('header');h=W.QHBoxLayout(header);h.setContentsMargins(24,16,24,16);self.heading=label('Обзор','heading');h.addWidget(self.heading);h.addStretch(1);self.connection=label('Подключение…');h.addWidget(self.connection);self.refresh_btn=button('Обновить',self.refresh);h.addWidget(self.refresh_btn);h.addWidget(button('Оформление',self.appearance));ml.addWidget(header)
+        header=W.QFrame();header.setObjectName('header');h=W.QHBoxLayout(header);h.setContentsMargins(24,16,24,16);self.heading=label(_ui('Обзор'),'heading');h.addWidget(self.heading);h.addStretch(1);self.connection=label(_ui('Подключение…'));h.addWidget(self.connection);self.refresh_btn=button(_ui('Обновить'),self.refresh);h.addWidget(self.refresh_btn);h.addWidget(button(_ui('Оформление'),self.appearance));ml.addWidget(header)
         self.stack=W.QStackedWidget();ml.addWidget(self.stack,1)
-        self.footer=label('Ожидание данных сервера','muted',True);self.footer.setMinimumHeight(32);self.footer.setMaximumHeight(54);self.footer.setContentsMargins(20,4,12,4);footer=W.QWidget();fl=W.QHBoxLayout(footer);fl.setContentsMargins(0,0,16,0);fl.addWidget(self.footer,1);self.busy_label=label('','muted');fl.addWidget(self.busy_label);self.busy=W.QProgressBar();self.busy.setRange(0,0);self.busy.setTextVisible(False);self.busy.setFixedWidth(70);self.busy.hide();fl.addWidget(self.busy);self.error_btn=button('Последняя ошибка',lambda:self.text_dialog('Последняя ошибка',self.last_error));self.error_btn.setEnabled(False);fl.addWidget(self.error_btn);ml.addWidget(footer)
-        self.pages=[('Обзор',self.overview),('Модели',self.model_page),('Очередь',self.queue_page),('Новое задание',self.new_page),('Производительность',self.history_page),('Доступ и токены',self.token_page),('Настройки',self.settings_page),('Служба и API',self.service_page),('Диагностика',self.diagnostics_page),('Журналы',self.logs_page)]
+        self.footer=label(_ui('Ожидание данных сервера'),'muted',True);self.footer.setMinimumHeight(32);self.footer.setMaximumHeight(54);self.footer.setContentsMargins(20,4,12,4);footer=W.QWidget();fl=W.QHBoxLayout(footer);fl.setContentsMargins(0,0,16,0);fl.addWidget(self.footer,1);self.busy_label=label('','muted');fl.addWidget(self.busy_label);self.busy=W.QProgressBar();self.busy.setRange(0,0);self.busy.setTextVisible(False);self.busy.setFixedWidth(70);self.busy.hide();fl.addWidget(self.busy);self.error_btn=button(_ui('Последняя ошибка'),lambda:self.text_dialog(_ui('Последняя ошибка'),self.last_error));self.error_btn.setEnabled(False);fl.addWidget(self.error_btn);ml.addWidget(footer)
+        self.pages=[(_ui('Обзор'),self.overview),(_ui('Модели'),self.model_page),(_ui('Очередь'),self.queue_page),(_ui('Новое задание'),self.new_page),(_ui('Производительность'),self.history_page),(_ui('Доступ и токены'),self.token_page),(_ui('Настройки'),self.settings_page),(_ui('Служба и API'),self.service_page),(_ui('Диагностика'),self.diagnostics_page),(_ui('Журналы'),self.logs_page)]
         for name,f in self.pages:
             item=G.QStandardItem(name)
             item.setToolTip(name)
@@ -154,30 +155,30 @@ class Window(W.QMainWindow):
             outer = W.QVBoxLayout(dialog)
             fields = W.QFormLayout()
             outer.addLayout(fields)
-            enabled = W.QCheckBox('Включён')
+            enabled = W.QCheckBox(_ui('Включён'))
             enabled.setChecked(data['enabled'])
             fields.addRow(enabled)
             model = W.QLineEdit(data['model'])
-            fields.addRow('Модель CPU / API', model)
+            fields.addRow(_ui('Модель CPU / API'), model)
             threads = W.QSpinBox()
             threads.setRange(1, 16)
             threads.setValue(data['threads'])
-            fields.addRow('Потоки CPU', threads)
+            fields.addRow(_ui('Потоки CPU'), threads)
             parallel = W.QSpinBox()
             parallel.setRange(1, 4)
             parallel.setValue(data.get('parallel_sessions', 1))
-            parallel.setToolTip('Ограничение локальных Supervisor inference-сессий; llama.cpp запускается с тем же числом слотов.')
-            fields.addRow('Параллельные сессии', parallel)
+            parallel.setToolTip(_ui('Ограничение локальных Supervisor inference-сессий; llama.cpp запускается с тем же числом слотов.'))
+            fields.addRow(_ui('Параллельные сессии'), parallel)
             context = W.QSpinBox()
             context.setRange(2048, 16384)
             context.setValue(data['context'])
-            fields.addRow('Контекст', context)
+            fields.addRow(_ui('Контекст'), context)
             idle = W.QSpinBox()
             idle.setRange(0, 604800)
-            idle.setSpecialValueText('Не выгружать')
+            idle.setSpecialValueText(_ui('Не выгружать'))
             idle.setValue(data.get('idle_seconds', 3600))
-            fields.addRow('Выгрузка при простое, сек', idle)
-            priority = W.QCheckBox('Приоритет срочных проверок в очереди')
+            fields.addRow(_ui('Выгрузка при простое, сек'), idle)
+            priority = W.QCheckBox(_ui('Приоритет срочных проверок в очереди'))
             priority.setChecked(data.get('urgent_priority', False))
             fields.addRow(priority)
             for spin in (threads,parallel,context,idle):
@@ -187,10 +188,10 @@ class Window(W.QMainWindow):
                     buddy.setBuddy(spin)
                     spin.setAccessibleName(buddy.text())
             role = W.QPlainTextEdit(data.get('prompt', ''))
-            fields.addRow('Дополнение к промпту', role)
+            fields.addRow(_ui('Дополнение к промпту'), role)
             details = label('', 'muted', True)
             outer.addWidget(details)
-            policies = W.QPushButton('Политики разрешений и делегирование')
+            policies = W.QPushButton(_ui('Политики разрешений и делегирование'))
             policies.clicked.connect(self.permission_policies)
             outer.addWidget(policies)
 
@@ -202,7 +203,7 @@ class Window(W.QMainWindow):
                 if data.get('supports_urgent_priority'):
                     body['urgent_priority'] = priority.isChecked()
                 self.dispatch('supervisor-save', lambda: self.api('/v1/supervisor', body),
-                              lambda _: (dialog.accept(), self.notify('Параметры Supervisor применены')))
+                              lambda _: (dialog.accept(), self.notify(_ui('Параметры Supervisor применены'))))
 
             def control(command):
                 self.dispatch('supervisor-control',
@@ -217,32 +218,31 @@ class Window(W.QMainWindow):
                 active = status.get('active', False)
                 halted = status.get('halted', False)
                 if not status['enabled']:
-                    state = 'Выключен'
+                    state = _ui('Выключен')
                 elif ready:
-                    state = 'Выполняет проверку' if active else 'Готов'
+                    state = _ui('Выполняет проверку') if active else _ui('Готов')
                 elif not managed:
-                    state = 'Нет ответа от внешнего API'
+                    state = _ui('Нет ответа от внешнего API')
                 elif halted:
-                    state = 'Остановлен оператором'
+                    state = _ui('Остановлен оператором')
                 elif resident:
-                    state = 'Процесс работает, модель пока не готова'
+                    state = _ui('Процесс работает, модель пока не готова')
                 else:
-                    state = 'Модель не загружена'
+                    state = _ui('Модель не загружена')
                 process = f"PID {status['pid']}" if status.get('pid') else '—'
                 cpu = status.get('cpu_percent')
                 rss = status.get('rss_bytes')
                 cpu_text = f'{cpu:.1f}%' if cpu is not None else '—'
-                ram_text = f'{rss / 2**20:.0f} МиБ' if rss is not None else '—'
-                availability = 'да' if ready else 'нет'
-                loaded = ('да' if resident and ready else 'не подтверждено' if resident else 'нет') if managed else 'внешняя модель'
-                enabled_text = 'да' if status['enabled'] else 'нет'
-                lines = [state, f'Включён: {enabled_text} · API доступен: {availability} · Модель загружена: {loaded}',
-                         f'Процесс: {process} · CPU: {cpu_text} · RAM: {ram_text}',
-                         f"Сессий: {status.get('sessions', 0)} · Выполняется: {status.get('active_sessions',int(active))} · В очереди: {status['queued']}",
-                         f"Событий: {status.get('observed_events', 0)} · Проверено: {status['completed']} · Пропущено: {status.get('skipped','—')} · "
-                         f"Коррекций: {status.get('interventions', 0)} · Ошибок: {status['failed']}"]
+                ram_text = (f'{rss / 2 ** 20:.0f}' + _ui(' МиБ')) if rss is not None else '—'
+                availability = _ui('да') if ready else _ui('нет')
+                loaded = (_ui('да') if resident and ready else _ui('не подтверждено') if resident else _ui('нет')) if managed else _ui('внешняя модель')
+                enabled_text = _ui('да') if status['enabled'] else _ui('нет')
+                lines = [state, (_ui('Включён: ') + f'{enabled_text}' + _ui(' · API доступен: ') + f'{availability}' + _ui(' · Модель загружена: ') + f'{loaded}'),
+                         (_ui('Процесс: ') + f'{process}' + ' · CPU: ' + f'{cpu_text}' + ' · RAM: ' + f'{ram_text}'),
+                         (_ui('Сессий: ') + f'{status.get('sessions', 0)}' + _ui(' · Выполняется: ') + f'{status.get('active_sessions', int(active))}' + _ui(' · В очереди: ') + f'{status['queued']}'),
+                         (_ui('Событий: ') + f'{status.get('observed_events', 0)}' + _ui(' · Проверено: ') + f'{status['completed']}' + _ui(' · Пропущено: ') + f'{status.get('skipped', '—')}' + _ui(' · Коррекций: ') + f'{status.get('interventions', 0)}' + _ui(' · Ошибок: ') + f'{status['failed']}')]
                 if status.get('last_error'):
-                    lines.append('Последняя ошибка: ' + status['last_error'])
+                    lines.append(_ui('Последняя ошибка: ') + status['last_error'])
                 details.setText('\n'.join(lines))
                 start.setEnabled(managed and status['enabled'] and not active and not resident)
                 stop.setEnabled(managed and status['enabled'] and not active and not halted)
@@ -253,11 +253,11 @@ class Window(W.QMainWindow):
             def refresh():
                 if 'supervisor-control' not in self.pending:
                     self.dispatch('supervisor-refresh', lambda: self.api('/v1/supervisor'), render,
-                                  lambda _: details.setText('Нет связи с оснасткой Supervisor') if dialog.isVisible() else None)
+                                  lambda _: details.setText(_ui('Нет связи с оснасткой Supervisor')) if dialog.isVisible() else None)
 
-            start = button('Запустить', lambda: control('start'))
-            stop = button('Остановить', lambda: control('stop'))
-            outer.addLayout(row(start, stop, None, button('Сохранить', save, True)))
+            start = button(_ui('Запустить'), lambda: control('start'))
+            stop = button(_ui('Остановить'), lambda: control('stop'))
+            outer.addLayout(row(start, stop, None, button(_ui('Сохранить'), save, True)))
             timer = C.QTimer(dialog)
             timer.timeout.connect(refresh)
             C.QTimer.singleShot(0, dialog, lambda: render(data))
@@ -276,58 +276,58 @@ class Window(W.QMainWindow):
         return w,v
 
     def overview(self):
-        w,v=self.page(True);self.host_info=label('Состояние локального API, моделей и очереди.','muted',True);v.addLayout(row(self.host_info,None,button('+  Новое задание',lambda:self.set_page(3),True)))
+        w,v=self.page(True);self.host_info=label(_ui('Состояние локального API, моделей и очереди.'),'muted',True);v.addLayout(row(self.host_info,None,button(_ui('+  Новое задание'),lambda:self.set_page(3),True)))
         strip,strip_layout=box(margin=6,spacing=0)
         grid=W.QGridLayout();grid.setSpacing(4);strip_layout.addLayout(grid);self.metric_widgets=[];self.metric_grid=grid;self.metric_cards=[];self.metric_columns=4
-        for i,title in enumerate(('Загрузка CPU','Оперативная память','Загрузка GPU 0','Видеопамять GPU 0','Скорость генерации','Активные задания')):
+        for i,title in enumerate((_ui('Загрузка CPU'),_ui('Оперативная память'),_ui('Загрузка GPU 0'),_ui('Видеопамять GPU 0'),_ui('Скорость генерации'),_ui('Активные задания'))):
             card,l=box(margin=12,spacing=5)
             if i<4:card.setObjectName('stripMetric');card.setProperty('role','metric')
-            l.addWidget(label(title,'muted'));val=label('—','value');val.setFont(tabular_font(val.font()));l.addWidget(val);sub=label('Нет данных','muted',True);l.addWidget(sub);bar=W.QProgressBar();bar.setRange(0,100);bar.setTextVisible(False);bar.reset();bar.setVisible(i<4);l.addWidget(bar);self.metric_widgets.append((val,sub,bar));self.metric_cards.append(card)
+            l.addWidget(label(title,'muted'));val=label('—','value');val.setFont(tabular_font(val.font()));l.addWidget(val);sub=label(_ui('Нет данных'),'muted',True);l.addWidget(sub);bar=W.QProgressBar();bar.setRange(0,100);bar.setTextVisible(False);bar.reset();bar.setVisible(i<4);l.addWidget(bar);self.metric_widgets.append((val,sub,bar));self.metric_cards.append(card)
         self.strip_cards=[self.metric_cards[i] for i in (2,3,0,1)]
         for i,card in enumerate(self.strip_cards):
             grid.addWidget(card,0,i);grid.setColumnStretch(i,1)
         v.addWidget(strip)
         self.overview_layout=W.QGridLayout();self.overview_layout.setSpacing(16)
         self.load_card,plot=box(margin=16,spacing=8)
-        self.span=combo({900:'15 мин',3600:'1 час',86400:'До 24 ч'})
+        self.span=combo({900:_ui('15 мин'),3600:_ui('1 час'),86400:_ui('До 24 ч')})
         select(self.span,3600)
         self.overview_chart=LoadOverview()
-        self.supervisor_state=label('Нет данных','muted',True)
+        self.supervisor_state=label(_ui('Нет данных'),'muted',True)
         self.span.currentIndexChanged.connect(lambda _:self.fetch_load())
-        plot.addLayout(row(label('Нагрузка','section'),None,self.span))
-        self.period_note=label('Нет замеров','muted',True)
+        plot.addLayout(row(label(_ui('Нагрузка'),'section'),None,self.span))
+        self.period_note=label(_ui('Нет замеров'),'muted',True)
         plot.addLayout(row(label('━━  GPU     ┄┄  CPU','muted'),None,self.period_note))
         plot.addWidget(self.overview_chart,1)
         self.components,components=box(margin=16,spacing=10)
-        components.addWidget(label('Компоненты','section'))
+        components.addWidget(label(_ui('Компоненты'),'section'))
         self.component_values=[]
-        for name in ('Основная модель','ComfyUI','Очередь CPU','Очередь GPU'):
-            value=label('Нет данных','muted',True)
+        for name in (_ui('Основная модель'),'ComfyUI',_ui('Очередь CPU'),_ui('Очередь GPU')):
+            value=label(_ui('Нет данных'),'muted',True)
             self.component_values.append(value)
             components.addLayout(row(label(name),None,value))
-        components.addLayout(row(label('Супервизор'),None,self.supervisor_state))
+        components.addLayout(row(label(_ui('Супервизор')),None,self.supervisor_state))
         components.addStretch()
-        components.addWidget(button('Диагностика',lambda:self.set_page(8)))
+        components.addWidget(button(_ui('Диагностика'),lambda:self.set_page(8)))
         self.overview_layout.addWidget(self.load_card,0,0)
         self.overview_layout.addWidget(self.components,0,1)
         self.overview_layout.setColumnStretch(0,2);self.overview_layout.setColumnStretch(1,1)
         v.addLayout(self.overview_layout)
         recent,queue=box(margin=16,spacing=8)
-        queue.addLayout(row(label('Очередь заданий','section'),None,button('Вся очередь  →',lambda:self.set_page(2))))
-        self.queue_preview=table(['Задание','Режим','Статус','Приоритет'],numeric=(3,))
-        self.queue_preview.setAccessibleName('Активные и ожидающие задания')
+        queue.addLayout(row(label(_ui('Очередь заданий'),'section'),None,button(_ui('Вся очередь  →'),lambda:self.set_page(2))))
+        self.queue_preview=table([_ui('Задание'),_ui('Режим'),_ui('Статус'),_ui('Приоритет')],numeric=(3,))
+        self.queue_preview.setAccessibleName(_ui('Активные и ожидающие задания'))
         self.queue_preview.horizontalHeader().setSectionResizeMode(W.QHeaderView.ResizeMode.Stretch)
         self.queue_preview.setMinimumHeight(144)
         self.queue_preview.setMaximumHeight(190)
         self.queue_preview.doubleClicked.connect(lambda _:self.set_page(2))
         queue.addWidget(self.queue_preview)
-        self.queue_empty=label('Ожидание данных очереди','muted',True)
+        self.queue_empty=label(_ui('Ожидание данных очереди'),'muted',True)
         queue.addWidget(self.queue_empty);self.queue_preview.hide()
         v.addWidget(recent)
         v.addLayout(row(*self.metric_cards[4:]))
         self.metric_view=w.viewport()
         self.metric_view.installEventFilter(self)
-        self.job_stats_label=label('Нет актуальных данных очереди','muted',True);v.addWidget(self.job_stats_label);card,l=box();l.addWidget(label('Резидентность моделей','section'));self.runtime_label=label('Нет данных runtime.','muted',True);self.runtime_label.setTextInteractionFlags(C.Qt.TextInteractionFlag.TextSelectableByMouse);l.addWidget(self.runtime_label);self.profile=combo(PROFILES);self.target=combo(TARGETS);self.warm=W.QCheckBox('Прогреть сейчас');self.warm.setChecked(True);self.restore=W.QCheckBox('Восстановить при запуске');self.restore.setChecked(True);form=W.QFormLayout();form.addRow('Режим',self.profile);form.addRow('Media',self.target);form.addRow('',self.warm);form.addRow('',self.restore);l.addLayout(form);self.apply_btn=button('Применить профиль',self.apply_profile,True);l.addLayout(row(None,self.apply_btn));l.addWidget(label('Закрепление — желаемое состояние. Фактическое размещение весов определяет backend. Прогрев media выполняет пробную генерацию.','muted',True));v.addWidget(card);v.addStretch(1);return w
+        self.job_stats_label=label(_ui('Нет актуальных данных очереди'),'muted',True);v.addWidget(self.job_stats_label);card,l=box();l.addWidget(label(_ui('Резидентность моделей'),'section'));self.runtime_label=label(_ui('Нет данных runtime.'),'muted',True);self.runtime_label.setTextInteractionFlags(C.Qt.TextInteractionFlag.TextSelectableByMouse);l.addWidget(self.runtime_label);self.profile=combo(PROFILES);self.target=combo(TARGETS);self.warm=W.QCheckBox(_ui('Прогреть сейчас'));self.warm.setChecked(True);self.restore=W.QCheckBox(_ui('Восстановить при запуске'));self.restore.setChecked(True);form=W.QFormLayout();form.addRow(_ui('Режим'),self.profile);form.addRow('Media',self.target);form.addRow('',self.warm);form.addRow('',self.restore);l.addLayout(form);self.apply_btn=button(_ui('Применить профиль'),self.apply_profile,True);l.addLayout(row(None,self.apply_btn));l.addWidget(label(_ui('Закрепление — желаемое состояние. Фактическое размещение весов определяет backend. Прогрев media выполняет пробную генерацию.'),'muted',True));v.addWidget(card);v.addStretch(1);return w
 
     def eventFilter(self,watched,event):
         if watched is getattr(self,'metric_view',None) and event.type()==C.QEvent.Type.Resize:
@@ -354,16 +354,16 @@ class Window(W.QMainWindow):
         self.last_load=time.monotonic()
         def render_review(state):
             if not self.online:return
-            if not state.get('enabled'):text='Выключен'
-            elif state.get('active'):text='Проверяет'
-            elif state.get('ready'):text='Готов'
-            elif state.get('halted'):text='Остановлен'
-            else:text='Не загружен'
+            if not state.get('enabled'):text=_ui('Выключен')
+            elif state.get('active'):text=_ui('Проверяет')
+            elif state.get('ready'):text=_ui('Готов')
+            elif state.get('halted'):text=_ui('Остановлен')
+            else:text=_ui('Не загружен')
             self.health(self.supervisor_state,text,'ok' if state.get('ready') else 'muted')
         self.dispatch('overview_review',lambda:self.api('/v1/supervisor',timeout=10),render_review,
-                      lambda _:self.health(self.supervisor_state,'Нет данных','muted'))
+                      lambda _:self.health(self.supervisor_state,_ui('Нет данных'),'muted'))
         seconds=self.span.currentData()
-        self.period_note.setText('Загрузка…')
+        self.period_note.setText(_ui('Загрузка…'))
         def render(data):
             if not self.online:return
             if seconds!=self.span.currentData():self.fetch_load();return
@@ -375,56 +375,56 @@ class Window(W.QMainWindow):
                 stamp=self.overview_chart.timestamp
                 period=stamp(first)+' – '+stamp(last)
                 self.period_note.setText(period)
-                self.period_note.setToolTip(f'{len(samples)} замеров. Интервал ограничен доступной историей сервера.')
+                self.period_note.setToolTip((f'{len(samples)}' + _ui(' замеров. Интервал ограничен доступной историей сервера.')))
             else:
-                self.period_note.setText('Нет замеров')
+                self.period_note.setText(_ui('Нет замеров'))
                 self.period_note.setToolTip('')
-            self.overview_chart.setAccessibleDescription(str(len(samples))+' замеров за выбранный период')
+            self.overview_chart.setAccessibleDescription(str(len(samples))+_ui(' замеров за выбранный период'))
         def failed(message):
             self.overview_chart.set_samples([])
-            self.period_note.setText('Нет связи' if not self.online else 'Ошибка загрузки')
+            self.period_note.setText(_ui('Нет связи') if not self.online else _ui('Ошибка загрузки'))
             self.period_note.setToolTip('')
             if self.online and seconds!=self.span.currentData():self.fetch_load();return
-            self.notify('История нагрузки недоступна: '+message)
+            self.notify(_ui('История нагрузки недоступна: ')+message)
         self.dispatch('overview_load',lambda:self.api('/v1/metrics/history?limit=2880',timeout=15),render,failed)
 
 
     def model_page(self):
-        w,v=self.page();v.addWidget(label('Каталог моделей','section'));self.model_note=label('Выберите модель для загрузки, закрепления или выгрузки.','muted',True);v.addWidget(self.model_note);self.model_search=W.QLineEdit();self.model_search.setPlaceholderText('Поиск модели…');self.model_search.textChanged.connect(lambda _:self.model_filter_timer.start(160));v.addWidget(self.model_search);self.model_table=table(['Модель','Движок','В памяти','VRAM, МиБ','Основная','Закреплена'],numeric=(3,));self.model_table.horizontalHeader().setStretchLastSection(False);self.model_table.horizontalHeader().setSectionResizeMode(0,W.QHeaderView.ResizeMode.Stretch);self.model_table.setColumnWidth(1,95);self.model_table.setColumnWidth(2,110);self.model_table.setColumnWidth(3,105);self.model_table.setColumnWidth(4,90);self.model_table.setColumnWidth(5,105);self.model_table.selectionModel().selectionChanged.connect(self.enable_actions);v.addWidget(self.model_table,1);self.model_reload=button('Обновить каталог',self.load_models);self.model_info_btn=button('Свойства',self.model_details);self.model_load=button('Загрузить / закрепить',lambda:self.model_action('load'),True);self.model_unload=button('Выгрузить',lambda:self.model_action('unload'));v.addLayout(row(self.model_reload,self.model_info_btn,None,self.model_load,self.model_unload));return w
+        w,v=self.page();v.addWidget(label(_ui('Каталог моделей'),'section'));self.model_note=label(_ui('Выберите модель для загрузки, закрепления или выгрузки.'),'muted',True);v.addWidget(self.model_note);self.model_search=W.QLineEdit();self.model_search.setPlaceholderText(_ui('Поиск модели…'));self.model_search.textChanged.connect(lambda _:self.model_filter_timer.start(160));v.addWidget(self.model_search);self.model_table=table([_ui('Модель'),_ui('Движок'),_ui('В памяти'),_ui('VRAM, МиБ'),_ui('Основная'),_ui('Закреплена')],numeric=(3,));self.model_table.horizontalHeader().setStretchLastSection(False);self.model_table.horizontalHeader().setSectionResizeMode(0,W.QHeaderView.ResizeMode.Stretch);self.model_table.setColumnWidth(1,95);self.model_table.setColumnWidth(2,110);self.model_table.setColumnWidth(3,105);self.model_table.setColumnWidth(4,90);self.model_table.setColumnWidth(5,105);self.model_table.selectionModel().selectionChanged.connect(self.enable_actions);v.addWidget(self.model_table,1);self.model_reload=button(_ui('Обновить каталог'),self.load_models);self.model_info_btn=button(_ui('Свойства'),self.model_details);self.model_load=button(_ui('Загрузить / закрепить'),lambda:self.model_action('load'),True);self.model_unload=button(_ui('Выгрузить'),lambda:self.model_action('unload'));v.addLayout(row(self.model_reload,self.model_info_btn,None,self.model_load,self.model_unload));return w
 
     def queue_page(self):
-        w,v=self.page();v.addWidget(label('Задания сервера','section'));v.addWidget(label('Активные задания показаны первыми. Инженерный чат можно остановить здесь и продолжить из клиента владельца.','muted',True));self.job_filter=combo({'all':'Все статусы',**STATES});self.job_filter.currentIndexChanged.connect(self.render_jobs);self.job_search=W.QLineEdit();self.job_search.setPlaceholderText('Поиск по задаче, ID или событию…');self.job_search.textChanged.connect(lambda _:self.job_filter_timer.start(160));v.addLayout(row(self.job_search,self.job_filter));self.job_table=table(['\u0417\u0430\u0434\u0430\u043d\u0438\u0435','\u0412\u043b\u0430\u0434\u0435\u043b\u0435\u0446','\u0420\u0435\u0436\u0438\u043c','\u0421\u0442\u0430\u0442\u0443\u0441','\u041f\u0440\u0438\u043e\u0440\u0438\u0442\u0435\u0442','\u041f\u043e\u0441\u043b\u0435\u0434\u043d\u0435\u0435 \u0441\u043e\u0431\u044b\u0442\u0438\u0435']);self.job_table.setColumnWidth(0,165);self.job_table.setColumnWidth(1,150);self.job_table.setColumnWidth(2,105);self.job_table.setColumnWidth(3,115);self.job_table.setColumnWidth(4,80);self.job_table.horizontalHeader().setSectionResizeMode(5,W.QHeaderView.ResizeMode.Stretch);self.job_table.selectionModel().selectionChanged.connect(self.enable_actions);self.job_table.doubleClicked.connect(lambda *_:self.job_details() if self.details_btn.isEnabled() else None);v.addWidget(self.job_table,1);self.details_btn=button('Подробнее',self.job_details);self.pause_btn=button('Пауза',lambda:self.job_action('pause'));self.resume_btn=button('Продолжить',lambda:self.job_action('resume'));self.cancel_btn=button('Отменить',lambda:self.job_action('cancel'),danger=True);v.addLayout(row(self.details_btn,None,self.pause_btn,self.resume_btn,self.cancel_btn));self.jobs_offset=0;self.jobs_pager=label('Первые 100 заданий','muted');self.jobs_prev=button('← Назад',lambda:self.load_job_page(max(0,self.jobs_offset-100)));self.jobs_next=button('Далее →',lambda:self.load_job_page(self.jobs_offset+100));self.jobs_prev.setEnabled(False);self.jobs_next.setEnabled(False);v.addLayout(row(self.jobs_prev,self.jobs_pager,self.jobs_next));return w
+        w,v=self.page();v.addWidget(label(_ui('Задания сервера'),'section'));v.addWidget(label(_ui('Активные задания показаны первыми. Инженерный чат можно остановить здесь и продолжить из клиента владельца.'),'muted',True));self.job_filter=combo({'all':_ui('Все статусы'),**STATES});self.job_filter.currentIndexChanged.connect(self.render_jobs);self.job_search=W.QLineEdit();self.job_search.setPlaceholderText(_ui('Поиск по задаче, ID или событию…'));self.job_search.textChanged.connect(lambda _:self.job_filter_timer.start(160));v.addLayout(row(self.job_search,self.job_filter));self.job_table=table([_ui('Задание'),_ui('Владелец'),_ui('Режим'),_ui('Статус'),_ui('Приоритет'),_ui('Последнее событие')]);self.job_table.setColumnWidth(0,165);self.job_table.setColumnWidth(1,150);self.job_table.setColumnWidth(2,105);self.job_table.setColumnWidth(3,115);self.job_table.setColumnWidth(4,80);self.job_table.horizontalHeader().setSectionResizeMode(5,W.QHeaderView.ResizeMode.Stretch);self.job_table.selectionModel().selectionChanged.connect(self.enable_actions);self.job_table.doubleClicked.connect(lambda *_:self.job_details() if self.details_btn.isEnabled() else None);v.addWidget(self.job_table,1);self.details_btn=button(_ui('Подробнее'),self.job_details);self.pause_btn=button(_ui('Пауза'),lambda:self.job_action('pause'));self.resume_btn=button(_ui('Продолжить'),lambda:self.job_action('resume'));self.cancel_btn=button(_ui('Отменить'),lambda:self.job_action('cancel'),danger=True);v.addLayout(row(self.details_btn,None,self.pause_btn,self.resume_btn,self.cancel_btn));self.jobs_offset=0;self.jobs_pager=label(_ui('Первые 100 заданий'),'muted');self.jobs_prev=button(_ui('← Назад'),lambda:self.load_job_page(max(0,self.jobs_offset-100)));self.jobs_next=button(_ui('Далее →'),lambda:self.load_job_page(self.jobs_offset+100));self.jobs_prev.setEnabled(False);self.jobs_next.setEnabled(False);v.addLayout(row(self.jobs_prev,self.jobs_pager,self.jobs_next));return w
 
     def new_page(self):
-        w,v=self.page(True);v.addWidget(label('Поставить задание','section'));v.addWidget(label('Операция передаётся существующему диспетчеру CPU/GPU. Используются пути на этом сервере.','muted',True));card,l=box();self.op=combo({k:OPS[k] for k in ('agent','script','image_create','image_edit','video_create','speech','clone_voice','transcribe','video_trim','video_voiceover')});self.jobmode=combo({'professional':'Professional','quality':'Media Quality','fast':'Media Fast'});self.priority=W.QSpinBox();self.priority.setRange(-5,5);self.priority.setValue(0);self.prompt=W.QPlainTextEdit();self.prompt.setPlaceholderText('Опишите задачу…');self.prompt.setMinimumHeight(105);self.script=combo({});self.reference=W.QLineEdit();self.source=W.QLineEdit();self.other=W.QLineEdit();self.project=W.QLineEdit();self.job_width=W.QLineEdit();self.job_height=W.QLineEdit();self.frames=W.QSpinBox();self.frames.setRange(5,81);self.frames.setSingleStep(4);self.frames.setValue(81);self.seed=W.QLineEdit();self.start=W.QDoubleSpinBox();self.start.setRange(0,86400);self.duration=W.QDoubleSpinBox();self.duration.setRange(.1,86400);self.duration.setValue(5);self.personal=W.QCheckBox('Личное / исследовательское использование (если требуется лицензией модели)');self.personal.setChecked(False)
+        w,v=self.page(True);v.addWidget(label(_ui('Поставить задание'),'section'));v.addWidget(label(_ui('Операция передаётся существующему диспетчеру CPU/GPU. Используются пути на этом сервере.'),'muted',True));card,l=box();self.op=combo({k:OPS[k] for k in ('agent','script','image_create','image_edit','video_create','speech','clone_voice','transcribe','video_trim','video_voiceover')});self.jobmode=combo({'professional':'Professional','quality':'Media Quality','fast':'Media Fast'});self.priority=W.QSpinBox();self.priority.setRange(-5,5);self.priority.setValue(0);self.prompt=W.QPlainTextEdit();self.prompt.setPlaceholderText(_ui('Опишите задачу…'));self.prompt.setMinimumHeight(105);self.script=combo({});self.reference=W.QLineEdit();self.source=W.QLineEdit();self.other=W.QLineEdit();self.project=W.QLineEdit();self.job_width=W.QLineEdit();self.job_height=W.QLineEdit();self.frames=W.QSpinBox();self.frames.setRange(5,81);self.frames.setSingleStep(4);self.frames.setValue(81);self.seed=W.QLineEdit();self.start=W.QDoubleSpinBox();self.start.setRange(0,86400);self.duration=W.QDoubleSpinBox();self.duration.setRange(.1,86400);self.duration.setValue(5);self.personal=W.QCheckBox(_ui('Личное / исследовательское использование (если требуется лицензией модели)'));self.personal.setChecked(False)
         for field,directory in ((self.reference,False),(self.source,False),(self.other,False),(self.project,True)):
-            action=field.addAction(icon('folder',self.p['muted']),W.QLineEdit.ActionPosition.TrailingPosition);action.setToolTip('Выбрать локальный каталог' if directory else 'Выбрать локальный файл');action.triggered.connect(lambda checked=False,f=field,d=directory:self.browse(f,d))
+            action=field.addAction(icon('folder',self.p['muted']),W.QLineEdit.ActionPosition.TrailingPosition);action.setToolTip(_ui('Выбрать локальный каталог') if directory else _ui('Выбрать локальный файл'));action.triggered.connect(lambda checked=False,f=field,d=directory:self.browse(f,d))
         self.new_form=W.QFormLayout();self.new_form.setFieldGrowthPolicy(W.QFormLayout.FieldGrowthPolicy.ExpandingFieldsGrow)
-        for name,field in [('Операция',self.op),('Режим',self.jobmode),('Приоритет',self.priority),('Задание / текст',self.prompt),('Скрипт',self.script),('Референс',self.reference),('Исходный файл',self.source),('Звуковая дорожка',self.other),('Проект',self.project),('Ширина (необязательно)',self.job_width),('Высота (необязательно)',self.job_height),('Кадры',self.frames),('Seed (зерно, необязательно)',self.seed),('Начало, сек',self.start),('Длительность, сек',self.duration),('',self.personal)]:self.new_form.addRow(name,field)
-        self.video_resolution=W.QLineEdit();self.video_resolution.setPlaceholderText('1080 фото / 720 видео');self.video_fps=W.QLineEdit();self.video_fps.setPlaceholderText('30');self.new_form.addRow('Разрешение выхода',self.video_resolution);self.new_form.addRow('Частота выхода',self.video_fps);l.addLayout(self.new_form);self.submit_btn=button('Добавить в очередь',self.submit,True);l.addLayout(row(None,self.submit_btn));v.addWidget(card);v.addStretch(1);self.op.currentIndexChanged.connect(self.update_form);self.update_form();return w
+        for name,field in [(_ui('Операция'),self.op),(_ui('Режим'),self.jobmode),(_ui('Приоритет'),self.priority),(_ui('Задание / текст'),self.prompt),(_ui('Скрипт'),self.script),(_ui('Референс'),self.reference),(_ui('Исходный файл'),self.source),(_ui('Звуковая дорожка'),self.other),(_ui('Проект'),self.project),(_ui('Ширина (необязательно)'),self.job_width),(_ui('Высота (необязательно)'),self.job_height),(_ui('Кадры'),self.frames),(_ui('Seed (зерно, необязательно)'),self.seed),(_ui('Начало, сек'),self.start),(_ui('Длительность, сек'),self.duration),('',self.personal)]:self.new_form.addRow(name,field)
+        self.video_resolution=W.QLineEdit();self.video_resolution.setPlaceholderText(_ui('1080 фото / 720 видео'));self.video_fps=W.QLineEdit();self.video_fps.setPlaceholderText('30');self.new_form.addRow(_ui('Разрешение выхода'),self.video_resolution);self.new_form.addRow(_ui('Частота выхода'),self.video_fps);l.addLayout(self.new_form);self.submit_btn=button(_ui('Добавить в очередь'),self.submit,True);l.addLayout(row(None,self.submit_btn));v.addWidget(card);v.addStretch(1);self.op.currentIndexChanged.connect(self.update_form);self.update_form();return w
 
     def history_page(self):
-        w,v=self.page(True);v.addWidget(label('История нагрузки','section'));self.history_note=label('CPU, RAM, GPU, VRAM, KV cache, активные сессии и измеренные параметры inference.','muted',True);v.addWidget(self.history_note);self.chart=Chart();v.addWidget(self.chart,1);self.history_limit=combo({120:'120 замеров',600:'600 замеров',1440:'1 440 замеров',2880:'2 880 замеров'});select(self.history_limit,600);self.history_refresh=button('Обновить историю',self.load_history);self.history_limit.currentIndexChanged.connect(lambda _:self.load_history() if self.online else None);v.addLayout(row(self.history_limit,None,self.history_refresh));v.addWidget(label('Измеренные генерации по моделям','section'));self.stats_table=table(['Модель','Замеров','Очередь','Загрузка','Prompt','Prompt tok/s','Первый токен','Generation','Ток/с','Reasoning tok','Cached prompt','Ресурсы','Ошибки'],numeric=(1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12));self.stats_table.horizontalHeader().setSectionResizeMode(0,W.QHeaderView.ResizeMode.Stretch);self.stats_table.horizontalHeader().setSectionResizeMode(11,W.QHeaderView.ResizeMode.Stretch);self.stats_table.setMinimumHeight(125);v.addWidget(self.stats_table);v.addWidget(label('Reasoning и prompt-cache показываются, только если backend передал эти значения. Ресурсы генерации: CPU/RAM/GPU/VRAM на ближайших периодических снимках до и после вызова; KV может отсутствовать, если backend его не раскрывает.','muted',True));return w
+        w,v=self.page(True);v.addWidget(label(_ui('История нагрузки'),'section'));self.history_note=label(_ui('CPU, RAM, GPU, VRAM, KV cache, активные сессии и измеренные параметры inference.'),'muted',True);v.addWidget(self.history_note);self.chart=Chart();v.addWidget(self.chart,1);self.history_limit=combo({120:_ui('120 замеров'),600:_ui('600 замеров'),1440:_ui('1 440 замеров'),2880:_ui('2 880 замеров')});select(self.history_limit,600);self.history_refresh=button(_ui('Обновить историю'),self.load_history);self.history_limit.currentIndexChanged.connect(lambda _:self.load_history() if self.online else None);v.addLayout(row(self.history_limit,None,self.history_refresh));v.addWidget(label(_ui('Измеренные генерации по моделям'),'section'));self.stats_table=table([_ui('Модель'),_ui('Замеров'),_ui('Очередь'),_ui('Загрузка'),'Prompt','Prompt tok/s',_ui('Первый токен'),'Generation',_ui('Ток/с'),'Reasoning tok','Cached prompt',_ui('Ресурсы'),_ui('Ошибки')],numeric=(1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12));self.stats_table.horizontalHeader().setSectionResizeMode(0,W.QHeaderView.ResizeMode.Stretch);self.stats_table.horizontalHeader().setSectionResizeMode(11,W.QHeaderView.ResizeMode.Stretch);self.stats_table.setMinimumHeight(125);v.addWidget(self.stats_table);v.addWidget(label(_ui('Reasoning и prompt-cache показываются, только если backend передал эти значения. Ресурсы генерации: CPU/RAM/GPU/VRAM на ближайших периодических снимках до и после вызова; KV может отсутствовать, если backend его не раскрывает.'),'muted',True));return w
 
     def token_page(self):
-        w,v=self.page();v.addWidget(label('Доступ клиентских устройств','section'));v.addWidget(label('Персональные токены и TOTP. Секреты показываются только при выпуске, ротации или подключении второго фактора. Однофакторный вход задаётся отдельно по ID устройства.','muted',True));self.device_note=label('Нет данных об устройствах.','muted',True);v.addWidget(self.device_note);self.device_table=table(['Устройство','Состояние токена','Права API','Истекает','Последний вход','Последняя активность']);self.device_table.horizontalHeader().setSectionResizeMode(2,W.QHeaderView.ResizeMode.Stretch);self.device_table.selectionModel().selectionChanged.connect(self.enable_actions);v.addWidget(self.device_table,1);self.issue_btn=button('Создать токен',self.issue,True);self.enroll_btn=button('Добавить TOTP',self.enroll);self.reset_mfa_btn=button('Сброс TOTP',self.reset_mfa);self.disable_mfa_btn=button('Отключить TOTP',self.disable_mfa,danger=True);self.rotate_btn=button('Ротация',self.rotate);self.revoke_btn=button('Отозвать',self.revoke,danger=True);self.audit_btn=button('Журнал доступа',self.audit);v.addLayout(row(self.issue_btn,self.enroll_btn,self.reset_mfa_btn,self.disable_mfa_btn));v.addLayout(row(button('Обновить список',self.load_devices),self.audit_btn,self.rotate_btn,self.revoke_btn));return w
+        w,v=self.page();v.addWidget(label(_ui('Доступ клиентских устройств'),'section'));v.addWidget(label(_ui('Персональные токены и TOTP. Секреты показываются только при выпуске, ротации или подключении второго фактора. Однофакторный вход задаётся отдельно по ID устройства.'),'muted',True));self.device_note=label(_ui('Нет данных об устройствах.'),'muted',True);v.addWidget(self.device_note);self.device_table=table([_ui('Устройство'),_ui('Состояние токена'),_ui('Права API'),_ui('Истекает'),_ui('Последний вход'),_ui('Последняя активность')]);self.device_table.horizontalHeader().setSectionResizeMode(2,W.QHeaderView.ResizeMode.Stretch);self.device_table.selectionModel().selectionChanged.connect(self.enable_actions);v.addWidget(self.device_table,1);self.issue_btn=button(_ui('Создать токен'),self.issue,True);self.enroll_btn=button(_ui('Добавить TOTP'),self.enroll);self.reset_mfa_btn=button(_ui('Сброс TOTP'),self.reset_mfa);self.disable_mfa_btn=button(_ui('Отключить TOTP'),self.disable_mfa,danger=True);self.rotate_btn=button(_ui('Ротация'),self.rotate);self.revoke_btn=button(_ui('Отозвать'),self.revoke,danger=True);self.audit_btn=button(_ui('Журнал доступа'),self.audit);v.addLayout(row(self.issue_btn,self.enroll_btn,self.reset_mfa_btn,self.disable_mfa_btn));v.addLayout(row(button(_ui('Обновить список'),self.load_devices),self.audit_btn,self.rotate_btn,self.revoke_btn));return w
 
     def settings_page(self):
-        w,v=self.page(True);v.addWidget(label('Конфигурация сервера','section'));self.settings_note=label('Изменения применяются при следующем запуске. Активная конфигурация не изменяется во время работы.','muted',True);v.addWidget(self.settings_note);tabs=W.QTabWidget();v.addWidget(tabs);self.sfields={};self.afields={};
-        for title,fields in [('Сеть и доступ', [('domain','Контур',['RKT','external environment']),('listen_host','IP слушателя',None),('port','Порт',int),('local_api_url','Локальный API URL',None),('tls_cert','TLS сертификат',None),('tls_key','TLS ключ',None),('allow_legacy_device_tokens','Разрешить legacy-токены',bool),('single_factor_device_ids','ID устройств для однофакторного входа (через ;)',None),('allow_remote_automation','Удалённый automation API',bool),('session_seconds','Срок сессии, сек',int),('roots','Корни проектов (через ;)',None)]),('Диспетчеризация',[('queue_limit','Размер очереди',int),('history_samples','История, замеров',int),('restore_pinned_after_queue','Восстанавливать закреплённые модели',bool),('professional_scheduler','Планировщик',bool),('media_enabled','Мультимедиа включено',bool),('media_upload_mib','Лимит вложений, МиБ',int),('local_openai_gateway','Локальный inference API',bool),('local_openai_port','Inference порт (loopback)',int)])]:
+        w,v=self.page(True);v.addWidget(label(_ui('Конфигурация сервера'),'section'));self.settings_note=label(_ui('Изменения применяются при следующем запуске. Активная конфигурация не изменяется во время работы.'),'muted',True);v.addWidget(self.settings_note);tabs=W.QTabWidget();v.addWidget(tabs);self.sfields={};self.afields={};
+        for title,fields in [(_ui('Сеть и доступ'), [('domain',_ui('Контур'),['RKT','external environment']),('listen_host',_ui('IP слушателя'),None),('port',_ui('Порт'),int),('local_api_url',_ui('Локальный API URL'),None),('tls_cert',_ui('TLS сертификат'),None),('tls_key',_ui('TLS ключ'),None),('allow_legacy_device_tokens',_ui('Разрешить legacy-токены'),bool),('single_factor_device_ids',_ui('ID устройств для однофакторного входа (через ;)'),None),('allow_remote_automation',_ui('Удалённый automation API'),bool),('session_seconds',_ui('Срок сессии, сек'),int),('roots',_ui('Корни проектов (через ;)'),None)]),(_ui('Диспетчеризация'),[('queue_limit',_ui('Размер очереди'),int),('history_samples',_ui('История, замеров'),int),('restore_pinned_after_queue',_ui('Восстанавливать закреплённые модели'),bool),('professional_scheduler',_ui('Планировщик'),bool),('media_enabled',_ui('Мультимедиа включено'),bool),('media_upload_mib',_ui('Лимит вложений, МиБ'),int),('local_openai_gateway',_ui('Локальный inference API'),bool),('local_openai_port',_ui('Inference порт (loopback)'),int)])]:
             t=W.QWidget();f=W.QFormLayout(t);f.setContentsMargins(18,18,18,18);f.setVerticalSpacing(10)
             for k,name,typ in fields:self.sfields[k]=self.field(f,name,typ)
             tabs.addTab(t,title)
         t=W.QWidget();f=W.QFormLayout(t);f.setContentsMargins(18,18,18,18);f.setVerticalSpacing(10)
-        for k,name,typ in [('kind','Движок LLM',['ollama','openai']),('url','Backend URL',None),('model','Имя модели',None),('temperature','Температура генерации',float),('vision','Анализ изображений',bool),('resource_lane','Ресурс inference',['cpu','gpu']),('parallel_sessions','Параллельные inference-сессии (1–4)',int),('context','Контекст',int),('steps','Шаги',int),('seconds','Бюджет, сек',int),('gpu_wait','Ожидание GPU, сек',int),('router','llama.cpp router',bool),('comfy_url','ComfyUI URL',None),('tts_device','TTS устройство',['cpu','cuda']),('tts_persistent','Резидентный TTS (CPU)',bool),('tts_cpu_threads','Потоки TTS CPU',int),('allow_research_models','Research-модели (лицензия)',bool)]:self.afields[k]=self.field(f,name,typ)
-        tabs.addTab(t,'LLM и мультимедиа');self.settings_scroll=w;self.settings_tabs=tabs;self.save_btn=button('Сохранить для следующего запуска',self.save_settings,True);self.save_btn.setEnabled(False);self.reload_settings_btn=button('Перечитать настройки',self.load_settings);v.addLayout(row(self.reload_settings_btn,None,self.save_btn));v.addWidget(button('Реестр профессиональных инструментов',self.professional_registry));v.addStretch(1);return w
+        for k,name,typ in [('kind',_ui('Движок LLM'),['ollama','openai']),('url','Backend URL',None),('model',_ui('Имя модели'),None),('temperature',_ui('Температура генерации'),float),('vision',_ui('Анализ изображений'),bool),('resource_lane',_ui('Ресурс inference'),['cpu','gpu']),('parallel_sessions',_ui('Параллельные inference-сессии (1–4)'),int),('context',_ui('Контекст'),int),('steps',_ui('Шаги'),int),('seconds',_ui('Бюджет, сек'),int),('gpu_wait',_ui('Ожидание GPU, сек'),int),('router','llama.cpp router',bool),('comfy_url','ComfyUI URL',None),('tts_device',_ui('TTS устройство'),['cpu','cuda']),('tts_persistent',_ui('Резидентный TTS (CPU)'),bool),('tts_cpu_threads',_ui('Потоки TTS CPU'),int),('allow_research_models',_ui('Research-модели (лицензия)'),bool)]:self.afields[k]=self.field(f,name,typ)
+        tabs.addTab(t,_ui('LLM и мультимедиа'));self.settings_scroll=w;self.settings_tabs=tabs;self.save_btn=button(_ui('Сохранить для следующего запуска'),self.save_settings,True);self.save_btn.setEnabled(False);self.reload_settings_btn=button(_ui('Перечитать настройки'),self.load_settings);v.addLayout(row(self.reload_settings_btn,None,self.save_btn));v.addWidget(button(_ui('Реестр профессиональных инструментов'),self.professional_registry));v.addStretch(1);return w
 
     def professional_registry(self):
         try:
             import os
             from rkt_qt.registry_dialog import show
             p=Path(os.environ.get('RKT_PRO_CONFIG',str(Path.home()/'.rkt-ai'/'professional.json'))).expanduser()
-            chosen=W.QFileDialog.getSaveFileName(self,'Реестр на исполняющем хосте',str(p),'JSON (*.json)')[0]
+            chosen=W.QFileDialog.getSaveFileName(self,_ui('Реестр на исполняющем хосте'),str(p),'JSON (*.json)')[0]
             if chosen:show(self,chosen)
         except Exception as e:self.notify(str(e))
 
@@ -436,7 +436,7 @@ class Window(W.QMainWindow):
         path=permission_policy_path(self.root)
         current=load_policy_bundle(path)
         def save(data):
-            if load_policy_bundle(path)!=current:raise ValueError('Политики изменились; откройте редактор заново')
+            if load_policy_bundle(path)!=current:raise ValueError(_ui('Политики изменились; откройте редактор заново'))
             atomic(path,validate_bundle(data))
         show(self,current,validate_bundle,save)
 
@@ -469,35 +469,35 @@ class Window(W.QMainWindow):
         return w,typ
 
     def service_page(self):
-        w,v=self.page(True);c,l=box();l.addWidget(label('Жизненный цикл службы','section'));self.lifecycle_note=label('Нет данных','muted',True);l.addWidget(self.lifecycle_note);self.drain_btn=button('Приостановить приём задач',lambda:self.lifecycle('drain'));self.undrain_btn=button('Возобновить приём',lambda:self.lifecycle('undrain'));self.shutdown_btn=button('Остановить после Drain',lambda:self.lifecycle('shutdown'),danger=True);l.addLayout(row(self.drain_btn,self.undrain_btn));l.addLayout(row(self.shutdown_btn,None));l.addWidget(label('Drain сохраняет очередь и позволяет активным операциям завершиться. Закрытие GUI не останавливает API.','muted',True))
+        w,v=self.page(True);c,l=box();l.addWidget(label(_ui('Жизненный цикл службы'),'section'));self.lifecycle_note=label(_ui('Нет данных'),'muted',True);l.addWidget(self.lifecycle_note);self.drain_btn=button(_ui('Приостановить приём задач'),lambda:self.lifecycle('drain'));self.undrain_btn=button(_ui('Возобновить приём'),lambda:self.lifecycle('undrain'));self.shutdown_btn=button(_ui('Остановить после Drain'),lambda:self.lifecycle('shutdown'),danger=True);l.addLayout(row(self.drain_btn,self.undrain_btn));l.addLayout(row(self.shutdown_btn,None));l.addWidget(label(_ui('Drain сохраняет очередь и позволяет активным операциям завершиться. Закрытие GUI не останавливает API.'),'muted',True))
         if os.name=='nt':
-            self.start_btn=button('Запустить службу',lambda:self.manage('Start'));self.restart_btn=button('Штатный перезапуск',lambda:self.manage('Restart'));l.addLayout(row(self.start_btn,self.restart_btn));l.addLayout(row(button('Автозапуск GUI: включить',lambda:self.autostart(True)),button('Выключить',lambda:self.autostart(False))))
-        v.addWidget(c);c,l=box();l.addWidget(label('API и интеграции','section'));self.api_note=label('Локальный API · Bearer token\n/v1/status  ·  /v1/jobs  ·  /v1/models\n/v1/openapi.json\nТокен хранится в runtime/api.token.','muted',True);self.api_note.setTextInteractionFlags(C.Qt.TextInteractionFlag.TextSelectableByMouse);l.addWidget(self.api_note);l.addLayout(row(button('OpenAPI',self.openapi),button('Папка сервера',lambda:self.open_path(self.root)),button('Папка журналов',lambda:self.open_path(self.root/'runtime'))));v.addWidget(c);v.addStretch(1);return w
+            self.start_btn=button(_ui('Запустить службу'),lambda:self.manage('Start'));self.restart_btn=button(_ui('Штатный перезапуск'),lambda:self.manage('Restart'));l.addLayout(row(self.start_btn,self.restart_btn));l.addLayout(row(button(_ui('Автозапуск GUI: включить'),lambda:self.autostart(True)),button(_ui('Выключить'),lambda:self.autostart(False))))
+        v.addWidget(c);c,l=box();l.addWidget(label(_ui('API и интеграции'),'section'));self.api_note=label(_ui('Локальный API · Bearer token\n/v1/status  ·  /v1/jobs  ·  /v1/models\n/v1/openapi.json\nТокен хранится в runtime/api.token.'),'muted',True);self.api_note.setTextInteractionFlags(C.Qt.TextInteractionFlag.TextSelectableByMouse);l.addWidget(self.api_note);l.addLayout(row(button('OpenAPI',self.openapi),button(_ui('Папка сервера'),lambda:self.open_path(self.root)),button(_ui('Папка журналов'),lambda:self.open_path(self.root/'runtime'))));v.addWidget(c);v.addStretch(1);return w
 
     def diagnostics_page(self):
-        w,v=self.page(True);self.diagnostic_note=label('Проверка локальных backend и процессов. Нет данных API.','muted',True);v.addWidget(self.diagnostic_note)
-        v.addWidget(label('Состояние компонентов','section'));self.backend_table=table(['Компонент','Состояние','Диагностика']);self.backend_table.horizontalHeader().setSectionResizeMode(2,W.QHeaderView.ResizeMode.Stretch);self.backend_table.setMinimumHeight(155);v.addWidget(self.backend_table,1)
-        v.addWidget(label('Все видеокарты','section'));self.gpu_table=table(['GPU','Модель','Загрузка','VRAM занято','VRAM всего','Температура','Мощность'],numeric=(2, 3, 4, 5, 6));self.gpu_table.horizontalHeader().setSectionResizeMode(1,W.QHeaderView.ResizeMode.Stretch);self.gpu_table.setMinimumHeight(95);v.addWidget(self.gpu_table,1)
-        v.addWidget(label('Процессы на этом компьютере','section'));self.process_table=table(['Backend','PID','Процесс','CPU','RAM (RSS)','Запущен'],numeric=(3, 4));self.process_table.horizontalHeader().setSectionResizeMode(2,W.QHeaderView.ResizeMode.Stretch);self.process_table.setMinimumHeight(160);v.addWidget(self.process_table,2)
-        self.process_note=label('CPU процесса: 100% на одно логическое ядро; первый замер не показывает скорость. RSS не равен эксклюзивно занятой памяти.','muted',True);self.process_refresh=button('Обновить процессы',self.load_processes);self.readiness_btn=button('Проверить компоненты',self.readiness);v.addWidget(self.process_note);v.addLayout(row(self.readiness_btn,None,self.process_refresh));return w
+        w,v=self.page(True);self.diagnostic_note=label(_ui('Проверка локальных backend и процессов. Нет данных API.'),'muted',True);v.addWidget(self.diagnostic_note)
+        v.addWidget(label(_ui('Состояние компонентов'),'section'));self.backend_table=table([_ui('Компонент'),_ui('Состояние'),_ui('Диагностика')]);self.backend_table.horizontalHeader().setSectionResizeMode(2,W.QHeaderView.ResizeMode.Stretch);self.backend_table.setMinimumHeight(155);v.addWidget(self.backend_table,1)
+        v.addWidget(label(_ui('Все видеокарты'),'section'));self.gpu_table=table(['GPU',_ui('Модель'),_ui('Загрузка'),_ui('VRAM занято'),_ui('VRAM всего'),_ui('Температура'),_ui('Мощность')],numeric=(2, 3, 4, 5, 6));self.gpu_table.horizontalHeader().setSectionResizeMode(1,W.QHeaderView.ResizeMode.Stretch);self.gpu_table.setMinimumHeight(95);v.addWidget(self.gpu_table,1)
+        v.addWidget(label(_ui('Процессы на этом компьютере'),'section'));self.process_table=table(['Backend','PID',_ui('Процесс'),'CPU','RAM (RSS)',_ui('Запущен')],numeric=(3, 4));self.process_table.horizontalHeader().setSectionResizeMode(2,W.QHeaderView.ResizeMode.Stretch);self.process_table.setMinimumHeight(160);v.addWidget(self.process_table,2)
+        self.process_note=label(_ui('CPU процесса: 100% на одно логическое ядро; первый замер не показывает скорость. RSS не равен эксклюзивно занятой памяти.'),'muted',True);self.process_refresh=button(_ui('Обновить процессы'),self.load_processes);self.readiness_btn=button(_ui('Проверить компоненты'),self.readiness);v.addWidget(self.process_note);v.addLayout(row(self.readiness_btn,None,self.process_refresh));return w
 
     def readiness(self):
         def work():
             exe=Path(sys.executable);exe=exe.with_name('python.exe') if exe.name.lower()=='pythonw.exe' and exe.with_name('python.exe').is_file() else exe
             result=subprocess.run([str(exe),'-m','rkt_control.preflight'],cwd=str(self.root),capture_output=True,timeout=180,creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0))
-            if result.returncode:raise RuntimeError(result.stderr.decode(errors='replace')[-3000:] or 'Проверка компонентов завершилась ошибкой')
+            if result.returncode:raise RuntimeError(result.stderr.decode(errors='replace')[-3000:] or _ui('Проверка компонентов завершилась ошибкой'))
             return json.loads(result.stdout.decode('utf-8-sig'))
         def done(data):
-            dialog=W.QDialog(self);dialog.setWindowTitle('Готовность компонентов');dialog.resize(900,600);layout=W.QVBoxLayout(dialog);layout.addWidget(label('Проверка конфигурации и доступности. Генерация не запускалась.','muted',True));view=table(['Компонент','Результат','Подробности']);view.horizontalHeader().setSectionResizeMode(2,W.QHeaderView.ResizeMode.Stretch);layout.addWidget(view,1)
-            fill(view,[(i,[str(x.get('name')), 'Готов' if x.get('state')=='ok' else 'Требует внимания', str(x.get('detail',''))]) for i,x in enumerate(data.get('checks',[]))]);layout.addLayout(row(button('Копировать отчёт',lambda:W.QApplication.clipboard().setText(json.dumps(data,ensure_ascii=False,indent=2))),None,button('Закрыть',dialog.accept)));dialog.exec()
+            dialog=W.QDialog(self);dialog.setWindowTitle(_ui('Готовность компонентов'));dialog.resize(900,600);layout=W.QVBoxLayout(dialog);layout.addWidget(label(_ui('Проверка конфигурации и доступности. Генерация не запускалась.'),'muted',True));view=table([_ui('Компонент'),_ui('Результат'),_ui('Подробности')]);view.horizontalHeader().setSectionResizeMode(2,W.QHeaderView.ResizeMode.Stretch);layout.addWidget(view,1)
+            fill(view,[(i,[str(x.get('name')), _ui('Готов') if x.get('state')=='ok' else _ui('Требует внимания'), str(x.get('detail',''))]) for i,x in enumerate(data.get('checks',[]))]);layout.addLayout(row(button(_ui('Копировать отчёт'),lambda:W.QApplication.clipboard().setText(json.dumps(data,ensure_ascii=False,indent=2))),None,button(_ui('Закрыть'),dialog.accept)));dialog.exec()
         self.dispatch('readiness',work,done)
 
     def render_diagnostics(self,d):
         service=d.get('service') or {};uptime=number(d.get('uptime_seconds'));age=number(d.get('sampled_at'))
-        text_if_changed(self.diagnostic_note,f"PID службы: {service.get('pid','—')} · API {service.get('version','—')} · время работы ОС: {fmt(uptime/3600 if uptime is not None else None,' ч',1)} · замер: {date(age)}")
+        text_if_changed(self.diagnostic_note,(_ui('PID службы: ') + f'{service.get('pid', '—')}' + ' · API ' + f'{service.get('version', '—')}' + _ui(' · время работы ОС: ') + f'{fmt(uptime / 3600 if uptime is not None else None, ' ч', 1)}' + _ui(' · замер: ') + f'{date(age)}'))
         fill(self.backend_table,service_rows(d));gpu=[]
         for i,g in enumerate(d.get('gpu') or []):
-            gpu.append((i,[i,g.get('name','—'),fmt(g.get('utilization'),'%'),fmt(g.get('used_mib'),' МиБ'),fmt(g.get('total_mib'),' МиБ'),fmt(g.get('temperature'),' °C'),fmt(g.get('power_w'),' Вт')]))
+            gpu.append((i,[i,g.get('name','—'),fmt(g.get('utilization'),'%'),fmt(g.get('used_mib'),_ui(' МиБ')),fmt(g.get('total_mib'),_ui(' МиБ')),fmt(g.get('temperature'),' °C'),fmt(g.get('power_w'),_ui(' Вт'))]))
         fill(self.gpu_table,gpu)
 
     def load_processes(self):
@@ -505,14 +505,14 @@ class Window(W.QMainWindow):
         if self.online:self.render_diagnostics(self.snapshot)
         def done(rows):
             fill(self.process_table,rows)
-            text_if_changed(self.process_note,f'Найдено: {len(rows)} · CPU: 100% на одно логическое ядро · RAM: RSS · процессы классифицированы локально по имени и аргументам запуска.')
-        self.dispatch('processes',self.process_sampler.sample,done,lambda e:text_if_changed(self.process_note,'Не удалось получить процессы: '+e))
+            text_if_changed(self.process_note,(_ui('Найдено: ') + f'{len(rows)}' + _ui(' · CPU: 100% на одно логическое ядро · RAM: RSS · процессы классифицированы локально по имени и аргументам запуска.')))
+        self.dispatch('processes',self.process_sampler.sample,done,lambda e:text_if_changed(self.process_note,_ui('Не удалось получить процессы: ')+e))
 
     def logs_page(self):
-        w,v=self.page();v.addWidget(label('Журнал вычислительной службы','section'));self.log_note=label('Локальные журналы stdout/stderr. Полные файлы остаются на диске.','muted',True);v.addWidget(self.log_note)
-        self.log_source=combo({'service.err.log':'Ошибки службы','service.out.log':'Вывод службы'});self.log_filter=W.QLineEdit();self.log_filter.setPlaceholderText('Фильтр по тексту…');self.log_follow=W.QCheckBox('Обновлять автоматически');self.log_follow.setChecked(True);self.log_refresh=button('Обновить',self.load_log);v.addLayout(row(self.log_source,self.log_filter,self.log_refresh));v.addWidget(self.log_follow)
+        w,v=self.page();v.addWidget(label(_ui('Журнал вычислительной службы'),'section'));self.log_note=label(_ui('Локальные журналы stdout/stderr. Полные файлы остаются на диске.'),'muted',True);v.addWidget(self.log_note)
+        self.log_source=combo({'service.err.log':_ui('Ошибки службы'),'service.out.log':_ui('Вывод службы')});self.log_filter=W.QLineEdit();self.log_filter.setPlaceholderText(_ui('Фильтр по тексту…'));self.log_follow=W.QCheckBox(_ui('Обновлять автоматически'));self.log_follow.setChecked(True);self.log_refresh=button(_ui('Обновить'),self.load_log);v.addLayout(row(self.log_source,self.log_filter,self.log_refresh));v.addWidget(self.log_follow)
         self.log_text=W.QPlainTextEdit();self.log_text.setReadOnly(True);self.log_text.setMaximumBlockCount(4000);self.log_text.setLineWrapMode(W.QPlainTextEdit.LineWrapMode.NoWrap);self.log_text.setFont(G.QFontDatabase.systemFont(G.QFontDatabase.SystemFont.FixedFont));v.addWidget(self.log_text,1)
-        self.log_raw='';self.log_display='';self.log_filter.textChanged.connect(self.render_log);self.log_source.currentIndexChanged.connect(lambda _:self.load_log());v.addLayout(row(button('Копировать видимый текст',lambda:W.QApplication.clipboard().setText(self.log_text.toPlainText())),None,button('Открыть папку журналов',lambda:self.open_path(self.root/'runtime'))));return w
+        self.log_raw='';self.log_display='';self.log_filter.textChanged.connect(self.render_log);self.log_source.currentIndexChanged.connect(lambda _:self.load_log());v.addLayout(row(button(_ui('Копировать видимый текст'),lambda:W.QApplication.clipboard().setText(self.log_text.toPlainText())),None,button(_ui('Открыть папку журналов'),lambda:self.open_path(self.root/'runtime'))));return w
 
     def render_log(self,*_):
         query=self.log_filter.text().casefold();lines=self.log_raw.splitlines();filtered=[line for line in lines if query in line.casefold()] if query else lines
@@ -523,7 +523,7 @@ class Window(W.QMainWindow):
             self.log_text.appendPlainText(text[len(self.log_display)+1:])
         else:self.log_text.setPlainText(text)
         self.log_display=text;bar.setValue(bar.maximum() if at_end else pos)
-        text_if_changed(self.log_note,f'Показано строк: {min(len(filtered),4000)} / {len(lines)} · конец локального журнала (до 256 КиБ).')
+        text_if_changed(self.log_note,(_ui('Показано строк: ') + f'{min(len(filtered), 4000)}' + ' / ' + f'{len(lines)}' + _ui(' · конец локального журнала (до 256 КиБ).')))
 
     def load_log(self):
         self.last_log_poll=time.monotonic();name=self.log_source.currentData()
@@ -531,7 +531,7 @@ class Window(W.QMainWindow):
             if self.log_source.currentData()!=name:
                 self.load_log();return
             self.log_raw=text;self.render_log()
-        self.dispatch('log',lambda:tail_log(self.root,name),done,lambda e:text_if_changed(self.log_note,'Ошибка чтения журнала: '+e))
+        self.dispatch('log',lambda:tail_log(self.root,name),done,lambda e:text_if_changed(self.log_note,_ui('Ошибка чтения журнала: ')+e))
 
     def follow_system_theme(self):
         if self.theme=='System':self.apply_theme()
@@ -541,7 +541,7 @@ class Window(W.QMainWindow):
         for i,name in enumerate(NAV_ICONS):self.nav_model.item(i).setIcon(icon(name,self.p['muted']))
 
     def appearance(self):
-        d=W.QDialog(self);d.setWindowTitle('Оформление');f=W.QFormLayout(d);theme=combo({'Dark':'Тёмная','Light':'Светлая','System':'Как в системе'});select(theme,self.theme);accent=combo(ACCENT_LABELS);select(accent,self.accent);sz=W.QSpinBox();sz.setRange(9,14);sz.setValue(self.fontsize);f.addRow('Тема',theme);f.addRow('Акцент',accent);f.addRow('Шрифт, pt',sz);b=W.QDialogButtonBox(W.QDialogButtonBox.StandardButton.Ok|W.QDialogButtonBox.StandardButton.Cancel);b.accepted.connect(d.accept);b.rejected.connect(d.reject);f.addRow(b)
+        d=W.QDialog(self);d.setWindowTitle(_ui('Оформление'));f=W.QFormLayout(d);theme=combo({'Dark':_ui('Тёмная'),'Light':_ui('Светлая'),'System':_ui('Как в системе')});select(theme,self.theme);accent=combo(ACCENT_LABELS);select(accent,self.accent);sz=W.QSpinBox();sz.setRange(9,14);sz.setValue(self.fontsize);f.addRow(_ui('Тема'),theme);f.addRow(_ui('Акцент'),accent);f.addRow(_ui('Шрифт, pt'),sz);b=W.QDialogButtonBox(W.QDialogButtonBox.StandardButton.Ok|W.QDialogButtonBox.StandardButton.Cancel);b.accepted.connect(d.accept);b.rejected.connect(d.reject);f.addRow(b)
         if d.exec():
             self.theme=theme.currentData();self.accent=accent.currentData();self.fontsize=sz.value();self.settings.setValue('theme',self.theme);self.settings.setValue('accent',self.accent);self.settings.setValue('fontSize',self.fontsize);self.apply_theme()
 
@@ -555,7 +555,7 @@ class Window(W.QMainWindow):
 
     def error(self,err,modal=False):
         self.record_error(err)
-        self.notify('Ошибка: '+error_summary(self.last_error))
+        self.notify(_ui('Ошибка: ')+error_summary(self.last_error))
         if modal:error_dialog(self,'RKT AI Server',self.last_error)
 
     def dispatch(self,key,fn,done=None,onerror=None):
@@ -610,44 +610,44 @@ class Window(W.QMainWindow):
 
     def offline(self,err):
         self.overview_chart.set_samples([])
-        self.period_note.setText('Нет связи');self.period_note.setToolTip('')
-        for value in [*self.component_values,self.supervisor_state]:self.health(value,'Нет данных','muted')
+        self.period_note.setText(_ui('Нет связи'));self.period_note.setToolTip('')
+        for value in [*self.component_values,self.supervisor_state]:self.health(value,_ui('Нет данных'),'muted')
         self.queue_preview.hide();fill(self.queue_preview,[])
-        self.queue_empty.setText('Нет соединения');self.queue_empty.show()
-        was=self.online;self.online=False;self.snapshot={};self.health(self.connection,'Нет соединения','bad');self.health(self.side_status,'API недоступен','bad');text_if_changed(self.host_info,'Соединение с локальным API потеряно. Повторный опрос автоматически.');self.runtime_label.setText('Фактическая резидентность неизвестна');self.lifecycle_note.setText('Нет актуальных данных службы');self.model_note.setText('Нет соединения. Каталог может содержать устаревшие данные.');self.history_note.setText('Нет соединения. Показаны последние полученные замеры.');
-        for val,sub,bar in self.metric_widgets:val.setText('—');sub.setText('Нет данных');bar.reset();bar.setAccessibleDescription('Нет данных')
-        self.diagnostic_note.setText('API недоступен. Таблица процессов относится к локальному компьютеру.');fill(self.backend_table,[]);fill(self.gpu_table,[]);self.job_stats_label.setText('Нет актуальных данных очереди');self.record_error(err)
-        self.notify(('Соединение потеряно. ' if was else 'API недоступен. ')+'Повторный опрос автоматически. Подробности: «Последняя ошибка».')
+        self.queue_empty.setText(_ui('Нет соединения'));self.queue_empty.show()
+        was=self.online;self.online=False;self.snapshot={};self.health(self.connection,_ui('Нет соединения'),'bad');self.health(self.side_status,_ui('API недоступен'),'bad');text_if_changed(self.host_info,_ui('Соединение с локальным API потеряно. Повторный опрос автоматически.'));self.runtime_label.setText(_ui('Фактическая резидентность неизвестна'));self.lifecycle_note.setText(_ui('Нет актуальных данных службы'));self.model_note.setText(_ui('Нет соединения. Каталог может содержать устаревшие данные.'));self.history_note.setText(_ui('Нет соединения. Показаны последние полученные замеры.'));
+        for val,sub,bar in self.metric_widgets:val.setText('—');sub.setText(_ui('Нет данных'));bar.reset();bar.setAccessibleDescription(_ui('Нет данных'))
+        self.diagnostic_note.setText(_ui('API недоступен. Таблица процессов относится к локальному компьютеру.'));fill(self.backend_table,[]);fill(self.gpu_table,[]);self.job_stats_label.setText(_ui('Нет актуальных данных очереди'));self.record_error(err)
+        self.notify((_ui('Соединение потеряно. ') if was else _ui('API недоступен. '))+_ui('Повторный опрос автоматически. Подробности: «Последняя ошибка».'))
         self.enable_actions()
 
     def update_status(self,d):
-        was=self.online;self.online=True;self.snapshot=d;self.health(self.side_status,'● API работает','ok');g=(d.get('gpu') or [{}])[0];r=d.get('ram') or {};cpu=d.get('cpu') or {};llm=d.get('llm') or {};comfy=d.get('comfy') or {};lc=d.get('lifecycle') or {};profile=d.get('profile') or {};generation=(d.get('generation') or {}).get('last') or {};names=[str(x.get('name',x.get('id',x.get('model','?')))) for x in llm.get('resident',[]) if isinstance(x,dict)]
+        was=self.online;self.online=True;self.snapshot=d;self.health(self.side_status,_ui('● API работает'),'ok');g=(d.get('gpu') or [{}])[0];r=d.get('ram') or {};cpu=d.get('cpu') or {};llm=d.get('llm') or {};comfy=d.get('comfy') or {};lc=d.get('lifecycle') or {};profile=d.get('profile') or {};generation=(d.get('generation') or {}).get('last') or {};names=[str(x.get('name',x.get('id',x.get('model','?')))) for x in llm.get('resident',[]) if isinstance(x,dict)]
         sampled=d.get('sampled_at'); age=max(0,time.time()-sampled) if isinstance(sampled,(int,float)) else None
-        text_if_changed(self.host_info,f"{d.get('server') or socket.gethostname()}  ·  {d.get('domain') or '—'}  ·  {g.get('name','GPU не обнаружен')}" + (f" · замер {int(age)} с назад" if age is not None else ''))
+        text_if_changed(self.host_info,f"{d.get('server') or socket.gethostname()}  ·  {d.get('domain') or '—'}  ·  {g.get('name','GPU не обнаружен')}" + ((_ui(' · замер ') + f'{int(age)}' + _ui(' с назад')) if age is not None else ''))
         if lc.get('storage_fault') or False in (lc.get('workers') or {}).values():
-            self.health(self.connection,'Сбой очереди','bad')
-            self.connection.setToolTip('Ошибка хранилища или остановлен обработчик очереди')
-        elif d.get('error'):self.health(self.connection,'Ошибка телеметрии','warn');self.connection.setToolTip(str(d['error']))
-        elif age is not None and age>30:self.health(self.connection,'Устаревший замер','warn');self.connection.setToolTip(f'Возраст последнего замера: {int(age)} с')
-        else:self.health(self.connection,'● Подключено','ok');self.connection.setToolTip('Локальный API доступен')
-        stats=d.get('job_stats') or {}; text_if_changed(self.job_stats_label,f"Завершено: {stats.get('finished','—')} · ошибок: {stats.get('failed','—')} · среднее ожидание: {fmt(stats.get('avg_queue_seconds'),' с',1)} · выполнение: {fmt(stats.get('avg_run_seconds'),' с',1)}")
+            self.health(self.connection,_ui('Сбой очереди'),'bad')
+            self.connection.setToolTip(_ui('Ошибка хранилища или остановлен обработчик очереди'))
+        elif d.get('error'):self.health(self.connection,_ui('Ошибка телеметрии'),'warn');self.connection.setToolTip(str(d['error']))
+        elif age is not None and age>30:self.health(self.connection,_ui('Устаревший замер'),'warn');self.connection.setToolTip((_ui('Возраст последнего замера: ') + f'{int(age)}' + _ui(' с')))
+        else:self.health(self.connection,_ui('● Подключено'),'ok');self.connection.setToolTip(_ui('Локальный API доступен'))
+        stats=d.get('job_stats') or {}; text_if_changed(self.job_stats_label,(_ui('Завершено: ') + f'{stats.get('finished', '—')}' + _ui(' · ошибок: ') + f'{stats.get('failed', '—')}' + _ui(' · среднее ожидание: ') + f'{fmt(stats.get('avg_queue_seconds'), ' с', 1)}' + _ui(' · выполнение: ') + f'{fmt(stats.get('avg_run_seconds'), ' с', 1)}'))
         if self.stack.currentIndex()==8 or not was:self.render_diagnostics(d)
-        vals=metric_values(d);subs=[f"Логических ядер: {cpu.get('logical','—')}",f"{fmt(r.get('used_mib'))} / {fmt(r.get('total_mib'))} МиБ",f"{fmt(g.get('temperature'),' °C')}  ·  {fmt(g.get('power_w'),' Вт')}",f"{fmt(g.get('used_mib'))} / {fmt(g.get('total_mib'))} МиБ",str(generation.get('model') or 'Последняя генерация')+' · '+date(generation.get('at')),f"В очереди: {lc.get('queued','—')}  ·  Прямые запросы: {lc.get('direct_requests','—')}"]
+        vals=metric_values(d);subs=[(_ui('Логических ядер: ') + f'{cpu.get('logical', '—')}'),(f'{fmt(r.get('used_mib'))}' + ' / ' + f'{fmt(r.get('total_mib'))}' + _ui(' МиБ')),f"{fmt(g.get('temperature'),' °C')}  ·  {fmt(g.get('power_w'),' Вт')}",(f'{fmt(g.get('used_mib'))}' + ' / ' + f'{fmt(g.get('total_mib'))}' + _ui(' МиБ')),str(generation.get('model') or _ui('Последняя генерация'))+' · '+date(generation.get('at')),(_ui('В очереди: ') + f'{lc.get('queued', '—')}' + _ui('  ·  Прямые запросы: ') + f'{lc.get('direct_requests', '—')}')]
         for i,(val,sub,bar) in enumerate(self.metric_widgets):
-            n=vals[i] if i<5 else lc.get('active_jobs');text_if_changed(val,fmt(n,'%' if i<4 else ' ток/с' if i==4 else '',1 if i==4 else 0));text_if_changed(sub,subs[i])
+            n=vals[i] if i<5 else lc.get('active_jobs');text_if_changed(val,fmt(n,'%' if i<4 else _ui(' ток/с') if i==4 else '',1 if i==4 else 0));text_if_changed(sub,subs[i])
             if number(n) is None:
                 bar.reset()
-                bar.setAccessibleDescription('Нет данных')
+                bar.setAccessibleDescription(_ui('Нет данных'))
             else:
                 bar.setValue(int(max(0,min(100,number(n)))))
                 bar.setAccessibleDescription(val.text())
         def availability(component):
-            if component.get('ok') is None:return 'нет данных'
-            return 'доступен' if component['ok'] else 'недоступен'
-        text_if_changed(self.runtime_label,'Профиль: '+PROFILES.get(profile.get('profile'),'—')+'\nLLM: '+availability(llm)+' · '+str(llm.get('model') or '—')+'\nВ памяти: '+(', '.join(names) if names else 'нет подтверждённых моделей')+'\nComfyUI: '+availability(comfy)+' · очередь '+str(comfy.get('running','—'))+'/'+str(comfy.get('pending','—')))
+            if component.get('ok') is None:return _ui('нет данных')
+            return _ui('доступен') if component['ok'] else _ui('недоступен')
+        text_if_changed(self.runtime_label,_ui('Профиль: ')+PROFILES.get(profile.get('profile'),'—')+'\nLLM: '+availability(llm)+' · '+str(llm.get('model') or '—')+_ui('\nВ памяти: ')+(', '.join(names) if names else _ui('нет подтверждённых моделей'))+'\nComfyUI: '+availability(comfy)+_ui(' · очередь ')+str(comfy.get('running','—'))+'/'+str(comfy.get('pending','—')))
         if profile and not self.initialized:
             select(self.profile,profile.get('profile'));select(self.target,profile.get('target','image'));self.restore.setChecked(bool(profile.get('restore',True)));self.warm.setChecked(bool(profile.get('warm',True)));self.initialized=True
-        text_if_changed(self.lifecycle_note,('Приём задач приостановлен (Drain)' if lc.get('draining') else 'Приём задач открыт')+f"\nАктивные: {lc.get('active_jobs','—')}  ·  Прямые запросы: {lc.get('direct_requests','—')}  ·  В очереди: {lc.get('queued','—')}")
+        text_if_changed(self.lifecycle_note,(_ui('Приём задач приостановлен (Drain)') if lc.get('draining') else _ui('Приём задач открыт'))+(_ui('\nАктивные: ') + f'{lc.get('active_jobs', '—')}' + _ui('  ·  Прямые запросы: ') + f'{lc.get('direct_requests', '—')}' + _ui('  ·  В очереди: ') + f'{lc.get('queued', '—')}'))
         # Status may seed the table, but it is redacted. Preserve operator-only
         # fields already learned from /v1/jobs?all=1 and refresh that page normally.
         jobs={j['id']:j for j in d.get('jobs',[]) if isinstance(j,dict) and 'id' in j}
@@ -657,13 +657,13 @@ class Window(W.QMainWindow):
             flags=[v for k,v in workers.items() if k.lower().startswith(prefix)]
             return all(flags) if flags else None
         for widget,flag in zip(self.component_values,(llm.get('ok'),comfy.get('ok'),worker_health('cpu'),worker_health('gpu'))):
-            self.health(widget,'В норме' if flag else 'Сбой' if flag is False else 'Нет данных','ok' if flag else 'bad' if flag is False else 'muted')
+            self.health(widget,_ui('В норме') if flag else _ui('Сбой') if flag is False else _ui('Нет данных'),'ok' if flag else 'bad' if flag is False else 'muted')
         self.component_values[0].setToolTip(str(llm.get('model') or ''))
         active=[(key,[OPS.get(j.get('operation'),j.get('operation','—')),PROFILES.get(j.get('mode'),j.get('mode','—')),STATES.get(j.get('state'),j.get('state','—')),j.get('priority','—')]) for key,j in jobs.items() if j.get('state') in ('running','queued','stop_requested','paused')]
         fill(self.queue_preview,active[:4])
         self.queue_preview.setVisible(bool(active))
         self.queue_empty.setVisible(not active)
-        self.queue_empty.setText('Нет активных заданий' if not lc.get('queued') and not lc.get('active_jobs') and 'jobs' in d else 'Список заданий недоступен')
+        self.queue_empty.setText(_ui('Нет активных заданий') if not lc.get('queued') and not lc.get('active_jobs') and 'jobs' in d else _ui('Список заданий недоступен'))
         if self.jobs_offset==0 and jobs!=self.jobs:
             for ident,job in jobs.items():
                 previous=self.jobs.get(ident,{})
@@ -679,8 +679,8 @@ class Window(W.QMainWindow):
         if self.isVisible() and self.stack.currentIndex()==1 and (not was or signature!=self.model_signature or time.monotonic()-self.last_model_poll>30):self.load_models()
         elif self.isVisible() and self.stack.currentIndex()==4 and not was:self.load_history()
         self.model_signature=signature
-        message=('Соединение установлено. Данные обновлены.' if self.connection.property('health')=='ok'
-                 else 'API доступен. '+self.connection.text()+'.')
+        message=(_ui('Соединение установлено. Данные обновлены.') if self.connection.property('health')=='ok'
+                 else _ui('API доступен. ')+self.connection.text()+'.')
         if not was or self.footer.text()==getattr(self,'_connection_notice',None):
             self.notify(message)
         self._connection_notice=message
@@ -701,7 +701,7 @@ class Window(W.QMainWindow):
             self.reload_settings_btn.setEnabled('settings' not in self.pending and 'save-settings' not in self.pending)
             self.save_btn.setEnabled(self.settings_loaded and 'settings' not in self.pending and 'save-settings' not in self.pending)
         self.refresh_btn.setEnabled('poll' not in self.pending)
-        active=self.pending-{'poll'};self.busy.setVisible(bool(active));text_if_changed(self.busy_label,'Выполняется запрос…' if active else '')
+        active=self.pending-{'poll'};self.busy.setVisible(bool(active));text_if_changed(self.busy_label,_ui('Выполняется запрос…') if active else '')
         if self.tray is not None:
             for action in self.tray_actions:action.setEnabled(allowed)
         if hasattr(self,'process_refresh'):self.process_refresh.setEnabled('processes' not in self.pending);self.readiness_btn.setEnabled('readiness' not in self.pending)
@@ -710,7 +710,7 @@ class Window(W.QMainWindow):
     def mutate(self,path,body,callback=None):
         if not self.online or 'service' in self.pending or any(k.startswith('mut:') for k in self.pending):return
         def done(d):
-            self.notify('Принято сервером'+(' · '+str(d.get('id'))[:12] if d.get('id') else ''));self.poll()
+            self.notify(_ui('Принято сервером')+(' · '+str(d.get('id'))[:12] if d.get('id') else ''));self.poll()
             if callback:callback(d)
         self.dispatch('mut:api',lambda:self.api(path,body,timeout=30),done,lambda e:(self.error(e,True),self.poll()))
 
@@ -722,22 +722,22 @@ class Window(W.QMainWindow):
         query=self.model_search.text().casefold();rows=[]
         for ident,m in self.models.items():
             if query not in ident.casefold():continue
-            b=number(m.get('vram_bytes'));v='—' if b is None else fmt(b/2**20);resident=m.get('resident');rows.append((ident,[ident,str(m.get('backend','—'))+(' · '+str(m['quantization']) if m.get('quantization') else ''),'Да' if resident is True else 'Нет' if resident is False else 'Неизвестно',v,'Да' if m.get('configured') else '—','Да' if m.get('pinned') else '—']))
+            b=number(m.get('vram_bytes'));v='—' if b is None else fmt(b/2**20);resident=m.get('resident');rows.append((ident,[ident,str(m.get('backend','—'))+(' · '+str(m['quantization']) if m.get('quantization') else ''),_ui('Да') if resident is True else _ui('Нет') if resident is False else _ui('Неизвестно'),v,_ui('Да') if m.get('configured') else '—',_ui('Да') if m.get('pinned') else '—']))
         fill(self.model_table,rows);self.enable_actions()
 
     def load_models(self,details=False):
         self.last_model_poll=time.monotonic()
         def done(d):
-            self.models={m['id']:m for m in d.get('models',[]) if m.get('id')};self.model_note.setText('Основная модель: '+str(d.get('configured','—'))+' · контекст '+str(d.get('context','—')));self.render_models()
-        self.dispatch('models',lambda:self.api('/v1/models?details=1',timeout=120),done,lambda e:text_if_changed(self.model_note,'Не удалось получить каталог: '+str(e)))
+            self.models={m['id']:m for m in d.get('models',[]) if m.get('id')};self.model_note.setText(_ui('Основная модель: ')+str(d.get('configured','—'))+_ui(' · контекст ')+str(d.get('context','—')));self.render_models()
+        self.dispatch('models',lambda:self.api('/v1/models?details=1',timeout=120),done,lambda e:text_if_changed(self.model_note,_ui('Не удалось получить каталог: ')+str(e)))
 
     def model_details(self):
         name=selected(self.model_table)
         if name not in self.models:return
         def done(d):
             info=next((m for m in d.get('models',[]) if m.get('id')==name),None)
-            if info is None:self.error('Модель больше не присутствует в каталоге',True);return
-            self.text_dialog('Свойства · '+name,json.dumps(info,ensure_ascii=False,indent=2))
+            if info is None:self.error(_ui('Модель больше не присутствует в каталоге'),True);return
+            self.text_dialog(_ui('Свойства · ')+name,json.dumps(info,ensure_ascii=False,indent=2))
         self.dispatch('model-details',lambda:self.api('/v1/models?details=1',timeout=120),done)
 
     def model_action(self,action):
@@ -747,13 +747,13 @@ class Window(W.QMainWindow):
     def load_job_page(self,offset=0):
         def done(data):
             if 'jobs' not in data:return  # older servers: keep status view
-            self.jobs_offset=offset;self.jobs={j['id']:j for j in data['jobs']};self.render_jobs();total=data.get('total',len(self.jobs));self.jobs_pager.setText(f'{offset+1 if total else 0}–{offset+len(self.jobs)} из {total}');self.jobs_prev.setEnabled(offset>0);self.jobs_next.setEnabled(data.get('next_offset') is not None)
+            self.jobs_offset=offset;self.jobs={j['id']:j for j in data['jobs']};self.render_jobs();total=data.get('total',len(self.jobs));self.jobs_pager.setText((f'{(offset + 1 if total else 0)}' + '–' + f'{offset + len(self.jobs)}' + _ui(' из ') + f'{total}'));self.jobs_prev.setEnabled(offset>0);self.jobs_next.setEnabled(data.get('next_offset') is not None)
         self.dispatch('jobs-page',lambda:self.api('/v1/jobs?all=1&limit=100&offset='+str(offset)),done)
     def render_jobs(self,*_):
         if not hasattr(self,'job_table'):return
         q=self.job_search.text().casefold();state=self.job_filter.currentData();rows=[]
         for ident,j in self.jobs.items():
-            cells=[OPS.get(j['operation'],j['operation']),str(j.get('owner') or '\u043d\u0435\u0438\u0437\u0432\u0435\u0441\u0442\u0435\u043d'),PROFILES.get(j.get('mode'),j.get('mode','—')),STATES.get(j['state'],j['state']),j.get('priority',0),str(j.get('error') or j.get('progress') or '—')]
+            cells=[OPS.get(j['operation'],j['operation']),str(j.get('owner') or _ui('неизвестен')),PROFILES.get(j.get('mode'),j.get('mode','—')),STATES.get(j['state'],j['state']),j.get('priority',0),str(j.get('error') or j.get('progress') or '—')]
             if state not in ('all',j['state']) or q not in (' '.join(map(str,cells))+' '+ident).casefold():continue
             rows.append((ident,cells))
         fill(self.job_table,rows);self.enable_actions()
@@ -763,15 +763,15 @@ class Window(W.QMainWindow):
         if ident and job_permissions(self.jobs.get(ident,{}),self.online,False).get(action):self.mutate('/v1/operator/jobs/'+ident+'/'+action,{})
 
     def text_dialog(self,title,text):
-        d=W.QDialog(self);d.setWindowTitle(title);d.resize(850,570);v=W.QVBoxLayout(d);t=W.QPlainTextEdit();t.setReadOnly(True);t.setPlainText(str(text));t.setLineWrapMode(W.QPlainTextEdit.LineWrapMode.WidgetWidth);v.addWidget(t,1);v.addLayout(row(button('Копировать',lambda:W.QApplication.clipboard().setText(t.toPlainText())),None,button('Закрыть',d.accept)));d.exec()
+        d=W.QDialog(self);d.setWindowTitle(title);d.resize(850,570);v=W.QVBoxLayout(d);t=W.QPlainTextEdit();t.setReadOnly(True);t.setPlainText(str(text));t.setLineWrapMode(W.QPlainTextEdit.LineWrapMode.WidgetWidth);v.addWidget(t,1);v.addLayout(row(button(_ui('Копировать'),lambda:W.QApplication.clipboard().setText(t.toPlainText())),None,button(_ui('Закрыть'),d.accept)));d.exec()
 
     def job_details(self):
         ident=selected(self.job_table)
-        if ident:self.dispatch('details',lambda:self.api('/v1/operator/jobs/'+ident),lambda d:self.text_dialog('Задание · '+ident[:12],json.dumps(d,ensure_ascii=False,indent=2)))
+        if ident:self.dispatch('details',lambda:self.api('/v1/operator/jobs/'+ident),lambda d:self.text_dialog(_ui('Задание · ')+ident[:12],json.dumps(d,ensure_ascii=False,indent=2)))
 
     def browse(self,field,directory):
-        if directory:value=W.QFileDialog.getExistingDirectory(self,'Выберите проект',field.text())
-        else:value,_=W.QFileDialog.getOpenFileName(self,'Выберите локальный файл',field.text())
+        if directory:value=W.QFileDialog.getExistingDirectory(self,_ui('Выберите проект'),field.text())
+        else:value,_=W.QFileDialog.getOpenFileName(self,_ui('Выберите локальный файл'),field.text())
         if value:field.setText(value)
 
     def update_form(self,*_):
@@ -822,7 +822,7 @@ class Window(W.QMainWindow):
         limit=self.history_limit.currentData();self.last_history_poll=time.monotonic()
         def done(d):
             if self.history_limit.currentData()!=limit:self.load_history();return
-            s=d.get('samples',[]);self.chart.set_samples(s);generations=d.get('generations');fill(self.stats_table,generation_stats([{'generation':{'last':g}} for g in generations] if generations is not None else s));live=d.get('live_status') or {};active=(live.get('generation') or {}).get('active_sessions');llm=live.get('llm') or {};kv=llm.get('kv_used_tokens');cache=llm.get('kv_cache_bytes');extra=(f' · active inference: {active}' if active is not None else '')+(f' · KV: {kv} tok' if kv is not None else '')+(f' / {cache/2**20:.0f} MiB' if isinstance(cache,(int,float)) else '');self.history_note.setText(f'{len(s)} замеров · '+(date(s[0].get('at'))+' — '+date(s[-1].get('at')) if s else 'нет данных')+' · tok/s: последний фактический замер'+extra)
+            s=d.get('samples',[]);self.chart.set_samples(s);generations=d.get('generations');fill(self.stats_table,generation_stats([{'generation':{'last':g}} for g in generations] if generations is not None else s));live=d.get('live_status') or {};active=(live.get('generation') or {}).get('active_sessions');llm=live.get('llm') or {};kv=llm.get('kv_used_tokens');cache=llm.get('kv_cache_bytes');extra=(f' · active inference: {active}' if active is not None else '')+(f' · KV: {kv} tok' if kv is not None else '')+(f' / {cache/2**20:.0f} MiB' if isinstance(cache,(int,float)) else '');self.history_note.setText((f'{len(s)}' + _ui(' замеров · '))+(date(s[0].get('at'))+' — '+date(s[-1].get('at')) if s else _ui('нет данных'))+_ui(' · tok/s: последний фактический замер')+extra)
         def load():
             data=self.api('/v1/metrics/history?limit='+str(limit),timeout=15)
             try:data.update(self.api('/v1/metrics/generations?limit='+str(limit),timeout=15))
@@ -830,21 +830,21 @@ class Window(W.QMainWindow):
             try:data['live_status']=self.api('/v1/status',timeout=15)
             except Exception:pass
             return data
-        self.dispatch('history',load,done,lambda e:text_if_changed(self.history_note,'Не удалось получить историю: '+e))
+        self.dispatch('history',load,done,lambda e:text_if_changed(self.history_note,_ui('Не удалось получить историю: ')+e))
 
     def load_devices(self):
         def done(rows):
-            self.devices_data={r[0]:r for r in rows};fill(self.device_table,[(r[0],r[1]) for r in rows]);text_if_changed(self.device_note,f'Устройств: {len(rows)} · действительных токенов: {sum(not r[2] and not r[4] for r in rows)}. Последняя активность — по журналу API, не число открытых соединений.');self.enable_actions()
+            self.devices_data={r[0]:r for r in rows};fill(self.device_table,[(r[0],r[1]) for r in rows]);text_if_changed(self.device_note,(_ui('Устройств: ') + f'{len(rows)}' + _ui(' · действительных токенов: ') + f'{sum((not r[2] and (not r[4]) for r in rows))}' + _ui('. Последняя активность — по журналу API, не число открытых соединений.')));self.enable_actions()
         self.dispatch('devices',lambda:token_rows(self.token_store()),done)
 
     def show_enrollment(self,info):
-        self.load_devices();d=W.QDialog(self);d.setWindowTitle('Данные подключения');d.resize(720,300);v=W.QVBoxLayout(d);v.addWidget(label('Сохраните токен в клиенте. Не отправляйте токен и ключ TOTP в чат.','muted',True))
-        for title,k in [('Токен устройства','token'),('Ключ TOTP (Base32)','secret'),('URI аутентификатора','uri')]:
+        self.load_devices();d=W.QDialog(self);d.setWindowTitle(_ui('Данные подключения'));d.resize(720,300);v=W.QVBoxLayout(d);v.addWidget(label(_ui('Сохраните токен в клиенте. Не отправляйте токен и ключ TOTP в чат.'),'muted',True))
+        for title,k in [(_ui('Токен устройства'),'token'),(_ui('Ключ TOTP (Base32)'),'secret'),(_ui('URI аутентификатора'),'uri')]:
             if k not in info:continue
-            v.addWidget(label(title));edit=W.QLineEdit(str(info[k]));edit.setReadOnly(True);v.addLayout(row(edit,button('Копировать',lambda k=k:W.QApplication.clipboard().setText(str(info[k])))))
+            v.addWidget(label(title));edit=W.QLineEdit(str(info[k]));edit.setReadOnly(True);v.addLayout(row(edit,button(_ui('Копировать'),lambda k=k:W.QApplication.clipboard().setText(str(info[k])))))
         if info.get('uri'):
             try:import qrcode
-            except ImportError:v.addWidget(label('QR-код недоступен. Используйте ключ Base32.','muted'))
+            except ImportError:v.addWidget(label(_ui('QR-код недоступен. Используйте ключ Base32.'),'muted'))
             else:
                 qr=qrcode.QRCode(border=4);qr.add_data(info['uri']);qr.make(fit=True)
                 matrix=qr.get_matrix();scale=max(3,256//len(matrix))
@@ -855,13 +855,13 @@ class Window(W.QMainWindow):
                         if cell:painter.fillRect(x*scale,y*scale,scale,scale,C.Qt.GlobalColor.black)
                 painter.end()
                 picture=W.QLabel();picture.setPixmap(pix);picture.setAlignment(C.Qt.AlignmentFlag.AlignCenter);v.addWidget(picture)
-        v.addLayout(row(None,button('Готово',d.accept,True)));d.exec()
+        v.addLayout(row(None,button(_ui('Готово'),d.accept,True)));d.exec()
 
     def issue(self):
         if 'token' in self.pending:return
-        d=W.QDialog(self);d.setWindowTitle('Новый токен устройства');d.resize(480,380);v=W.QVBoxLayout(d);name=W.QLineEdit();name.setPlaceholderText('Например: Рабочий ноутбук');v.addWidget(label('Название'));v.addWidget(name);days=W.QSpinBox();days.setRange(0,3650);days.setValue(90);days.setSpecialValueText('Бессрочно');v.addWidget(label('Срок действия, дней'));v.addWidget(days);v.addWidget(label('Разрешения API','section'));checks={}
+        d=W.QDialog(self);d.setWindowTitle(_ui('Новый токен устройства'));d.resize(480,380);v=W.QVBoxLayout(d);name=W.QLineEdit();name.setPlaceholderText(_ui('Например: Рабочий ноутбук'));v.addWidget(label(_ui('Название')));v.addWidget(name);days=W.QSpinBox();days.setRange(0,3650);days.setValue(90);days.setSpecialValueText(_ui('Бессрочно'));v.addWidget(label(_ui('Срок действия, дней')));v.addWidget(days);v.addWidget(label(_ui('Разрешения API'),'section'));checks={}
         for k in sorted(SCOPES):
-            c=W.QCheckBox({'monitor':'Мониторинг','inference':'Инференс','chat':'Чаты','media':'Мультимедиа','models':'Модели','schedules':'Планировщик'}[k]);c.setChecked(True);checks[k]=c;v.addWidget(c)
+            c=W.QCheckBox({'monitor':_ui('Мониторинг'),'inference':_ui('Инференс'),'chat':_ui('Чаты'),'media':_ui('Мультимедиа'),'models':_ui('Модели'),'schedules':_ui('Планировщик')}[k]);c.setChecked(True);checks[k]=c;v.addWidget(c)
         b=W.QDialogButtonBox(W.QDialogButtonBox.StandardButton.Ok|W.QDialogButtonBox.StandardButton.Cancel);b.button(W.QDialogButtonBox.StandardButton.Ok).setEnabled(False);name.textChanged.connect(lambda t:b.button(W.QDialogButtonBox.StandardButton.Ok).setEnabled(bool(t.strip())));b.accepted.connect(d.accept);b.rejected.connect(d.reject);v.addWidget(b)
         if d.exec():
             title=name.text().strip();scopes=[k for k,c in checks.items() if c.isChecked()];expiry=time.time()+days.value()*86400 if days.value() else None
@@ -873,24 +873,24 @@ class Window(W.QMainWindow):
 
     def reset_mfa(self):
         ident=selected(self.device_table)
-        if ident and W.QMessageBox.question(self,'Сброс TOTP','Действующие сессии устройства будут закрыты. Продолжить?')==W.QMessageBox.StandardButton.Yes:
+        if ident and W.QMessageBox.question(self,_ui('Сброс TOTP'),_ui('Действующие сессии устройства будут закрыты. Продолжить?'))==W.QMessageBox.StandardButton.Yes:
             self.dispatch('token',lambda:self.token_store().reset_mfa(ident,issuer='RKT AI '+socket.gethostname()),self.show_enrollment)
 
     def disable_mfa(self):
         ident=selected(self.device_table)
-        if ident and W.QMessageBox.question(self,'Отключить TOTP','Только для явно разрешённого ID устройства. TOTP seed будет удалён, действующие сессии закрыты, а вход продолжится по device token. Продолжить?')==W.QMessageBox.StandardButton.Yes:
+        if ident and W.QMessageBox.question(self,_ui('Отключить TOTP'),_ui('Только для явно разрешённого ID устройства. TOTP seed будет удалён, действующие сессии закрыты, а вход продолжится по device token. Продолжить?'))==W.QMessageBox.StandardButton.Yes:
             self.dispatch('token',lambda:self.token_store().reset_mfa(ident,False),lambda _:self.load_devices())
 
     def rotate(self):
         ident=selected(self.device_table)
-        if ident and W.QMessageBox.question(self,'Ротация','Старые сессии устройства будут закрыты, история сохранится. Продолжить?')==W.QMessageBox.StandardButton.Yes:self.dispatch('token',lambda:self.token_store().rotate(ident),lambda t:self.show_enrollment({'token':t}))
+        if ident and W.QMessageBox.question(self,_ui('Ротация'),_ui('Старые сессии устройства будут закрыты, история сохранится. Продолжить?'))==W.QMessageBox.StandardButton.Yes:self.dispatch('token',lambda:self.token_store().rotate(ident),lambda t:self.show_enrollment({'token':t}))
 
     def revoke(self):
         ident=selected(self.device_table)
-        if ident and W.QMessageBox.question(self,'Отзыв токена','Запретить последующие запросы устройства?')==W.QMessageBox.StandardButton.Yes:self.dispatch('token',lambda:self.token_store().revoke(ident),lambda _:self.load_devices())
+        if ident and W.QMessageBox.question(self,_ui('Отзыв токена'),_ui('Запретить последующие запросы устройства?'))==W.QMessageBox.StandardButton.Yes:self.dispatch('token',lambda:self.token_store().revoke(ident),lambda _:self.load_devices())
 
     def audit(self):
-        self.dispatch('token',lambda:self.token_store().recent(),lambda rows:self.text_dialog('Журнал доступа','\n'.join(date(a['at'])+' · '+a['device'][:10]+' · '+a['action'] for a in rows)))
+        self.dispatch('token',lambda:self.token_store().recent(),lambda rows:self.text_dialog(_ui('Журнал доступа'),'\n'.join(date(a['at'])+' · '+a['device'][:10]+' · '+a['action'] for a in rows)))
 
     @staticmethod
     def set_field(spec,value):
@@ -927,7 +927,7 @@ class Window(W.QMainWindow):
             c,a,staged=res
             for k,s in self.sfields.items():self.set_field(s,c.get(k,''))
             for k,s in self.afields.items():self.set_field(s,a[k])
-            self.settings_note.setText('Есть отложенные изменения, ожидающие запуска службы.' if staged else 'Изменения применяются при следующем запуске. Активная конфигурация не изменяется во время работы.');self.settings_loaded=True;self.save_btn.setEnabled(True)
+            self.settings_note.setText(_ui('Есть отложенные изменения, ожидающие запуска службы.') if staged else _ui('Изменения применяются при следующем запуске. Активная конфигурация не изменяется во время работы.'));self.settings_loaded=True;self.save_btn.setEnabled(True)
         self.save_btn.setEnabled(False);self.dispatch('settings',work,done)
 
     def validate_numbers(self):
@@ -942,7 +942,7 @@ class Window(W.QMainWindow):
                     if self.settings_tabs.widget(index).isAncestorOf(field):
                         self.settings_tabs.setCurrentIndex(index)
                         break
-                field.validation.setText(f'Целое число: {lo}–{hi}')
+                field.validation.setText((_ui('Целое число: ') + f'{lo}' + '–' + f'{hi}'))
                 field.validation.show()
                 field.setFocus()
                 field.selectAll()
@@ -956,13 +956,13 @@ class Window(W.QMainWindow):
         try:
             if not self.validate_numbers():return
             vals={k:self.get_field(s) for k,s in self.sfields.items()};vals['tls']={k:vals.pop('tls_'+k) for k in ('cert','key')};vals['allow_project_roots']=[x.strip() for x in vals.pop('roots').split(';') if x.strip()];vals['single_factor_device_ids']=[x.strip() for x in vals['single_factor_device_ids'].split(';') if x.strip()];ag={k:self.get_field(s) for k,s in self.afields.items()};ag['backend']={k:ag.pop(k) for k in ('kind','url','model','temperature','vision')}
-            def done(_):self.settings_note.setText('Настройки сохранены. Будут применены при следующем запуске.');self.notify('Конфигурация отложена до перезапуска.');self.save_btn.setEnabled(True)
+            def done(_):self.settings_note.setText(_ui('Настройки сохранены. Будут применены при следующем запуске.'));self.notify(_ui('Конфигурация отложена до перезапуска.'));self.save_btn.setEnabled(True)
             def fail(e):self.save_btn.setEnabled(True);self.error(e,True)
             self.save_btn.setEnabled(False);self.dispatch('save-settings',lambda:stage(self.root,vals,ag),done,fail)
         except Exception as e:self.error(e,True)
 
     def lifecycle(self,action):
-        if action=='shutdown' and W.QMessageBox.question(self,'Остановить сервер','Остановить API? Очередь будет сохранена.')!=W.QMessageBox.StandardButton.Yes:return
+        if action=='shutdown' and W.QMessageBox.question(self,_ui('Остановить сервер'),_ui('Остановить API? Очередь будет сохранена.'))!=W.QMessageBox.StandardButton.Yes:return
         self.mutate('/v1/service/'+action,{})
 
     def powershell(self,script,args,timeout):
@@ -972,8 +972,8 @@ class Window(W.QMainWindow):
 
     def manage(self,action):
         if 'service' in self.pending:return
-        if action=='Restart' and W.QMessageBox.question(self,'Перезапуск','Выполнить штатный Drain и перезапуск сервера?')!=W.QMessageBox.StandardButton.Yes:return
-        self.dispatch('service',lambda:self.powershell('Manage-Service.ps1',['-Action',action],720),lambda _:(self.notify('Операция службы завершена'),self.poll()))
+        if action=='Restart' and W.QMessageBox.question(self,_ui('Перезапуск'),_ui('Выполнить штатный Drain и перезапуск сервера?'))!=W.QMessageBox.StandardButton.Yes:return
+        self.dispatch('service',lambda:self.powershell('Manage-Service.ps1',['-Action',action],720),lambda _:(self.notify(_ui('Операция службы завершена')),self.poll()))
 
     def autostart(self,enabled):
         # Use the deployed helper, preserving the existing task identity and permissions.
@@ -981,23 +981,23 @@ class Window(W.QMainWindow):
             script=str(self.root/'Set-Autostart.ps1').replace("'","''");command="& '"+script+"' -Enabled $"+('true' if enabled else 'false')
             r=subprocess.run(['powershell.exe','-NoProfile','-NonInteractive','-Command',command],capture_output=True,cwd=str(self.root),timeout=30,creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0))
             if r.returncode:raise RuntimeError(r.stderr.decode(errors='replace')[-3000:])
-        self.dispatch('autostart',work,lambda _:self.notify('Автозапуск '+('включён' if enabled else 'выключен')))
+        self.dispatch('autostart',work,lambda _:self.notify(_ui('Автозапуск ')+(_ui('включён') if enabled else _ui('выключен'))))
 
     def openapi(self):
         self.dispatch('openapi',lambda:self.api('/v1/openapi.json'),lambda d:self.text_dialog('OpenAPI',json.dumps(d,ensure_ascii=False,indent=2)))
 
     def open_path(self,p):
-        if not p.exists():self.error('Папка не существует: '+str(p),True);return
-        if not G.QDesktopServices.openUrl(C.QUrl.fromLocalFile(str(p))):self.error('Не удалось открыть папку',True)
+        if not p.exists():self.error(_ui('Папка не существует: ')+str(p),True);return
+        if not G.QDesktopServices.openUrl(C.QUrl.fromLocalFile(str(p))):self.error(_ui('Не удалось открыть папку'),True)
 
     def setup_tray(self):
         if not W.QSystemTrayIcon.isSystemTrayAvailable():return
-        pix=G.QPixmap(64,64);pix.fill(C.Qt.GlobalColor.transparent);p=G.QPainter(pix);p.setRenderHint(G.QPainter.RenderHint.Antialiasing);p.setBrush(G.QColor('#29364e'));p.setPen(C.Qt.PenStyle.NoPen);p.drawRoundedRect(C.QRectF(3,3,58,58),13,13);p.setPen(G.QPen(G.QColor('#91b5ff'),4));p.drawRoundedRect(C.QRectF(17,17,30,30),5,5);p.drawLine(23,32,29,39);p.drawLine(29,39,42,25);p.end();icon=G.QIcon(pix);self.setWindowIcon(icon);self.tray=W.QSystemTrayIcon(icon,self);menu=W.QMenu(self);menu.addAction('Открыть RKT AI Server',self.show_window);menu.addSeparator();self.tray_actions=[]
+        pix=G.QPixmap(64,64);pix.fill(C.Qt.GlobalColor.transparent);p=G.QPainter(pix);p.setRenderHint(G.QPainter.RenderHint.Antialiasing);p.setBrush(G.QColor('#29364e'));p.setPen(C.Qt.PenStyle.NoPen);p.drawRoundedRect(C.QRectF(3,3,58,58),13,13);p.setPen(G.QPen(G.QColor('#91b5ff'),4));p.drawRoundedRect(C.QRectF(17,17,30,30),5,5);p.drawLine(23,32,29,39);p.drawLine(29,39,42,25);p.end();icon=G.QIcon(pix);self.setWindowIcon(icon);self.tray=W.QSystemTrayIcon(icon,self);menu=W.QMenu(self);menu.addAction(_ui('Открыть RKT AI Server'),self.show_window);menu.addSeparator();self.tray_actions=[]
         for k,name in PROFILES.items():self.tray_actions.append(menu.addAction(name,lambda checked=False,k=k:self.quick(k)))
-        menu.addSeparator();menu.addAction('Закрыть GUI (сервер продолжит работу)',self.quit);self.tray.setContextMenu(menu);self.tray.setToolTip('RKT AI Server');self.tray.activated.connect(lambda why:self.show_window() if why==W.QSystemTrayIcon.ActivationReason.Trigger else None);self.tray.show()
+        menu.addSeparator();menu.addAction(_ui('Закрыть GUI (сервер продолжит работу)'),self.quit);self.tray.setContextMenu(menu);self.tray.setToolTip('RKT AI Server');self.tray.activated.connect(lambda why:self.show_window() if why==W.QSystemTrayIcon.ActivationReason.Trigger else None);self.tray.show()
 
     def quick(self,k):
-        if not self.apply_btn.isEnabled():self.show_window();self.notify('Смена профиля сейчас недоступна');return
+        if not self.apply_btn.isEnabled():self.show_window();self.notify(_ui('Смена профиля сейчас недоступна'));return
         select(self.profile,k);self.apply_profile()
 
     def show_window(self):self.showNormal();self.raise_();self.activateWindow();self.poll_timer.setInterval(3000);self.poll()
@@ -1027,7 +1027,7 @@ def main():
             k.CloseHandle(ctypes.c_void_p(handle));return 0
     try:
         app=W.QApplication(sys.argv);app.setApplicationName('RKT AI Server');translator=C.QTranslator(app)
-        if translator.load('qtbase_ru',C.QLibraryInfo.path(C.QLibraryInfo.LibraryPath.TranslationsPath)):app.installTranslator(translator)
+        if not english() and translator.load('qtbase_ru',C.QLibraryInfo.path(C.QLibraryInfo.LibraryPath.TranslationsPath)):app.installTranslator(translator)
         w=Window();w.show();return app.exec()
     finally:
         if handle:k.CloseHandle(ctypes.c_void_p(handle))
