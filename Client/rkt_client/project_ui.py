@@ -1,4 +1,5 @@
 """Project memory, task evidence and Git changes for the workspace."""
+from rkt_qt.language import text as _ui
 from .api import user_error
 from pathlib import Path
 import re
@@ -48,40 +49,40 @@ def journal_changes(events):
             hunks.append({'file':line[8:],'patch':patch})
         elif line.startswith(('Moved ','Copied ')) and ' → ' in line:
             source,destination=line.split(' ',1)[1].split(' → ',1)
-            if line.startswith('Moved '):hunks.append({'file':source,'note':f'Перемещён → {destination}'})
-            hunks.append({'file':destination,'note':f'{"Перемещён" if line.startswith("Moved ") else "Скопирован"} из {source}'})
+            if line.startswith('Moved '):hunks.append({'file':source,'note':(_ui('Перемещён → ') + f'{destination}')})
+            hunks.append({'file':destination,'note':(f'{('Перемещён' if line.startswith('Moved ') else 'Скопирован')}' + _ui(' из ') + f'{source}')})
         elif line.startswith('Deleted '):
             name,_,_=line[8:].rpartition(' (')
-            if name:hunks.append({'file':name,'note':'Удалён'})
+            if name:hunks.append({'file':name,'note':_ui('Удалён')})
     return hunks
 
 
 class ProjectPanels:
     def project_dialog(self,sid=None,entry=None):
         sid=sid or self.sid
-        if not sid:return self.show_error('Выберите пространство',modal=True)
+        if not sid:return self.show_error(_ui('Выберите пространство'),modal=True)
         space=self.store.space(sid)
         if space.get('assistant_only'):return
-        w,l=dialog(self.window,'Проект · '+space['title'],(780,680))
-        form=form_section(l,'Проект')
+        w,l=dialog(self.window,_ui('Проект · ')+space['title'],(780,680))
+        form=form_section(l,_ui('Проект'))
         name=W.QLineEdit(entry['title'] if entry else '')
         root=W.QLineEdit(entry['root'] if entry else '')
         root.setReadOnly(bool(entry))
         row=W.QHBoxLayout();row.addWidget(root,1)
-        choose=W.QPushButton('Выбрать')
+        choose=W.QPushButton(_ui('Выбрать'))
         def choose_folder():
-            path=W.QFileDialog.getExistingDirectory(w,'Локальный проект',space['root'])
+            path=W.QFileDialog.getExistingDirectory(w,_ui('Локальный проект'),space['root'])
             if path:
                 root.setText(path)
                 if not name.text():name.setText(project_name(path))
         choose.clicked.connect(choose_folder)
         if not entry:row.addWidget(choose)
-        form.addRow('Название',name);form.addRow('Папка',row)
+        form.addRow(_ui('Название'),name);form.addRow(_ui('Папка'),row)
         tabs=W.QTabWidget();l.addWidget(tabs,1)
         memory=W.QWidget();ml=W.QVBoxLayout(memory)
         selector=W.QComboBox()
         for key,title in PROJECT_FIELDS.items():selector.addItem(title,key)
-        notes=W.QPlainTextEdit();ml.addWidget(selector);ml.addWidget(notes,1);tabs.addTab(memory,'Постоянная память')
+        notes=W.QPlainTextEdit();ml.addWidget(selector);ml.addWidget(notes,1);tabs.addTab(memory,_ui('Постоянная память'))
         values=dict((entry or {}).get('memory',{}))
         selected_key=selector.currentData()
         notes.setPlainText(values.get(selected_key,''))
@@ -91,9 +92,9 @@ class ProjectPanels:
             selected_key=selector.currentData();notes.setPlainText(values.get(selected_key,''))
         selector.currentIndexChanged.connect(switch)
         indexed=W.QWidget();il=W.QVBoxLayout(indexed)
-        query=W.QLineEdit();query.setPlaceholderText('Поиск по исходникам проекта')
+        query=W.QLineEdit();query.setPlaceholderText(_ui('Поиск по исходникам проекта'))
         hits=W.QPlainTextEdit();hits.setReadOnly(True);il.addWidget(query);il.addWidget(hits,1)
-        tabs.addTab(indexed,'Индекс исходников')
+        tabs.addTab(indexed,_ui('Индекс исходников'))
         def search():
             try:project=infra.inside(space['root'],root.text() or '.')
             except (OSError,ValueError,PermissionError) as error:return status.setText(user_error(error))
@@ -104,9 +105,9 @@ class ProjectPanels:
             self.async_call(lambda:catalog.lookup(needle,project) or bounded_search(project,'.',needle),
                             lambda value:hits.setPlainText(value) if isValid(hits) else None)
         query.returnPressed.connect(search)
-        find=W.QPushButton('Найти');find.clicked.connect(search);il.addWidget(find)
+        find=W.QPushButton(_ui('Найти'));find.clicked.connect(search);il.addWidget(find)
         status=W.QLabel();status.setWordWrap(True);l.addWidget(status)
-        save=W.QPushButton('Сохранить')
+        save=W.QPushButton(_ui('Сохранить'))
         def commit():
             values[selected_key]=notes.toPlainText()
             try:self.store.save_project(sid,root.text(),name.text(),values)
@@ -114,9 +115,9 @@ class ProjectPanels:
             w.close();self.refresh()
         save.clicked.connect(commit);w.action_row().addWidget(save)
         if entry:
-            remove=W.QPushButton('Удалить проект')
+            remove=W.QPushButton(_ui('Удалить проект'))
             def delete_project():
-                if W.QMessageBox.question(w,'Удалить проект','Удалить настройки проекта? Папка и файлы не будут удалены.')!=W.QMessageBox.StandardButton.Yes:return
+                if W.QMessageBox.question(w,_ui('Удалить проект'),_ui('Удалить настройки проекта? Папка и файлы не будут удалены.'))!=W.QMessageBox.StandardButton.Yes:return
                 try:self.store.delete_project(sid,entry['root'])
                 except (KeyError,ValueError,OSError) as error:return status.setText(user_error(error))
                 w.close();self.refresh()
@@ -125,27 +126,27 @@ class ProjectPanels:
 
     def setup_project_panels(self,box):
         self.changes_tab,layout=box('',12,8)
-        self.tabs.addTab(self.changes_tab,'Изменения')
+        self.tabs.addTab(self.changes_tab,_ui('Изменения'))
         row=W.QHBoxLayout();layout.addLayout(row)
         self.change_status=W.QLabel('');self.change_status.setWordWrap(True);row.addWidget(self.change_status,1)
-        row.addWidget(self.newbtn('Обновить',self.reload_changes,'compact'))
+        row.addWidget(self.newbtn(_ui('Обновить'),self.reload_changes,'compact'))
         split=W.QSplitter();layout.addWidget(split,1)
-        self.change_view=table(['Файл','+','−'],numeric=(1, 2));split.addWidget(self.change_view)
+        self.change_view=table([_ui('Файл'),'+','−'],numeric=(1, 2));split.addWidget(self.change_view)
         self.change_diff=W.QPlainTextEdit();self.change_diff.setReadOnly(True);self.change_diff.setFont(G.QFont('Consolas',10))
         split.addWidget(self.change_diff);split.setSizes([280,560])
         self.change_rows={}
         self.change_view.selectionModel().currentChanged.connect(self.change_selected)
-        self.tasks_tab,tasks=box('',12,8);self.tabs.addTab(self.tasks_tab,'Задачи')
+        self.tasks_tab,tasks=box('',12,8);self.tabs.addTab(self.tasks_tab,_ui('Задачи'))
         self.task_status=W.QLabel('');tasks.addWidget(self.task_status)
         self.task_executor=W.QLabel('');tasks.addWidget(self.task_executor)
         self.task_supervisor=W.QLabel('');self.task_supervisor.setTextFormat(C.Qt.TextFormat.PlainText);tasks.addWidget(self.task_supervisor)
         self.task_permissions=W.QLabel('');self.task_permissions.setWordWrap(True);tasks.addWidget(self.task_permissions)
         self.task_permissions.setTextFormat(C.Qt.TextFormat.PlainText)
         self.task_list=W.QListWidget();tasks.addWidget(self.task_list,1)
-        self.terminal_tab,terminal=box('',12,8);self.tabs.addTab(self.terminal_tab,'Терминал')
+        self.terminal_tab,terminal=box('',12,8);self.tabs.addTab(self.terminal_tab,_ui('Терминал'))
         header=W.QHBoxLayout();terminal.addLayout(header)
-        header.addWidget(W.QLabel('Журнал команд · только просмотр'),1)
-        header.addWidget(self.newbtn('Обновить',self.reload_terminal,'compact'))
+        header.addWidget(W.QLabel(_ui('Журнал команд · только просмотр')),1)
+        header.addWidget(self.newbtn(_ui('Обновить'),self.reload_terminal,'compact'))
         self.terminal_output=W.QPlainTextEdit();self.terminal_output.setReadOnly(True)
         self.terminal_output.setFont(G.QFont('Consolas',10));terminal.addWidget(self.terminal_output,1)
         self.tabs.currentChanged.connect(self.refresh_project_panels)
@@ -158,18 +159,18 @@ class ProjectPanels:
     def reload_changes(self):
         if not self.cid:return
         chat=self.store.chat_summary(self.cid);cid=self.cid
-        self.change_status.setText('Читаю изменения…')
+        self.change_status.setText(_ui('Читаю изменения…'))
         self.change_rows={};self.change_diff.clear();self.replace_table(self.change_view,[])
         def load():
             if chat.get('execution')=='server':
-                if not chat.get('remote_id'):return {'message':'Чат ещё не создан на сервере'}
+                if not chat.get('remote_id'):return {'message':_ui('Чат ещё не создан на сервере')}
                 backend=self.backend_for(self.profiles[chat['compute']])
                 return backend.api.call('/desktop/v1/chats/'+chat['remote_id']+'/git')
             result=self.local_changes(chat['project'])
             if 'branch' not in result:
                 tools=('write_file','replace_text','move_path','copy_path','delete_path')
                 hunks=journal_changes(self.store.tool_results(cid,tools,500))
-                return {'branch':'из журнала чата','hunks':hunks}
+                return {'branch':_ui('из журнала чата'),'hunks':hunks}
             return result
         def show(result):
             if self.cid!=cid:return
@@ -177,7 +178,7 @@ class ProjectPanels:
             self.replace_table(self.change_view,[(name,(name,'+%s'%added if added is not None else '—',
                                                         '−%s'%removed if removed is not None else '—'))
                                                  for name,(added,removed,_) in self.change_rows.items()])
-            self.change_status.setText(result.get('message') or f'{len(self.change_rows)} файлов · {result.get("branch","Git")}')
+            self.change_status.setText(result.get('message') or (f'{len(self.change_rows)}' + _ui(' файлов · ') + f'{result.get('branch', 'Git')}'))
         self.async_call(load,show,lambda e:self.change_status.setText(user_error(e)) if self.cid==cid else None)
 
     @staticmethod
@@ -185,7 +186,7 @@ class ProjectPanels:
         try:
             results=[git_ui.snapshot(root,kind) for kind in ('index','worktree')]
         except (OSError,ValueError):
-            return {'message':'Git Diff недоступен для этой папки. Журнал файловых операций остаётся во вкладке «Действия».'}
+            return {'message':_ui('Git Diff недоступен для этой папки. Журнал файловых операций остаётся во вкладке «Действия».')}
         return {'branch':results[0]['branch'],'hunks':[row for data in results for row in data['hunks']]}
 
     def refresh_project_panels(self,*_):
@@ -203,10 +204,10 @@ class ProjectPanels:
         lines=[]
         for event in events:
             stamp=time.strftime('%H:%M:%S',time.localtime(event['at']))
-            heading=event['name'] if event['kind']=='tool_start' else ('Готово' if event.get('ok') else 'Ошибка')
+            heading=event['name'] if event['kind']=='tool_start' else (_ui('Готово') if event.get('ok') else _ui('Ошибка'))
             value=event.get('text') or event.get('detail') or ''
             lines.append(f'[{stamp}] {heading}\n{value}')
-        self.terminal_output.setPlainText('\n\n'.join(lines) or 'В этом чате ещё не выполнялись команды.')
+        self.terminal_output.setPlainText('\n\n'.join(lines) or _ui('В этом чате ещё не выполнялись команды.'))
         self.terminal_output.moveCursor(G.QTextCursor.MoveOperation.End)
 
     def render_task_panel(self,chat,force=False):
@@ -221,7 +222,7 @@ class ProjectPanels:
             if chat.get('execution','client')=='server':
                 approval=current.get('remote_approval') or {}
                 kinds=[approval['kind']] if approval.get('kind') else []
-                executor='Исполнение на сервере'
+                executor=_ui('Исполнение на сервере')
             else:
                 pending=current.get('task_state',{}).get('permission_continuations',{})
                 identities={row['identity'] for row in pending.values()}
@@ -231,17 +232,17 @@ class ProjectPanels:
                     worker={}
                 latest=worker.get('last_pass')
                 if latest:
-                    phase={'started':'начат, завершение не зафиксировано','finished':'завершён','error':'ошибка диспетчера'}.get(latest[0],'неизвестно')
+                    phase={'started':_ui('начат, завершение не зафиксировано'),'finished':_ui('завершён'),'error':_ui('ошибка диспетчера')}.get(latest[0],_ui('неизвестно'))
                     stamp=time.strftime('%d.%m %H:%M',time.localtime(latest[1]))
-                    executor=f'Headless · последний проход {stamp}: {phase}'
+                    executor=(_ui('Headless · последний проход ') + f'{stamp}' + ': ' + f'{phase}')
                 else:
-                    executor='Headless · нет записи о последнем проходе'
-                if worker.get('paused'):executor+=' · чат приостановлен'
+                    executor=_ui('Headless · нет записи о последнем проходе')
+                if worker.get('paused'):executor+=_ui(' · чат приостановлен')
                 kinds=worker.get('approvals',[])
             self.task_executor.setText(executor)
-            self.task_permissions.setText('Ожидают решения: '+', '.join(kinds) if kinds else '')
+            self.task_permissions.setText(_ui('Ожидают решения: ')+', '.join(kinds) if kinds else '')
             items=task_panel_plan(current)
-            source='План выполнения' if items else 'CHECKLIST.md'
+            source=_ui('План выполнения') if items else 'CHECKLIST.md'
             if not items:
                 try:items=checklist(chat['project']) if chat.get('execution','client')=='client' else []
                 except (ValueError,OSError,PermissionError):items=[]
@@ -251,8 +252,8 @@ class ProjectPanels:
                 for done,title in items:self.task_list.addItem(('✓  ' if done else '○  ')+title)
         items=self._task_items or []
         done=sum(item[0] for item in items)
-        self.task_status.setText(f'{done} / {len(items)} · {self._task_source}' if items else 'Нет плана или измеримого чек-листа')
-        self.task_count.setText(f'{done} / {len(items)}' if items else 'Без чек-листа')
+        self.task_status.setText(f'{done} / {len(items)} · {self._task_source}' if items else _ui('Нет плана или измеримого чек-листа'))
+        self.task_count.setText(f'{done} / {len(items)}' if items else _ui('Без чек-листа'))
         self.task_meter.setVisible(bool(items))
         if items:self.task_meter.setValue(round(done*100/len(items)))
 
@@ -265,35 +266,35 @@ class ProjectPanels:
         enabled=chat.get('remote_supervisor_enabled',coordination['supervisor_enabled']) if chat.get('execution')=='server' else coordination['supervisor_enabled']
         if not enabled:
             self._supervisor_probe_key=None
-            label.setText('Supervisor · выключен в настройках')
+            label.setText(_ui('Supervisor · выключен в настройках'))
             return
         expected=chat.get('compute')
         if not profile or profile.get('kind')!='managed' or ident!=expected:
             self._supervisor_probe_key=None
-            label.setText('Supervisor · недоступен на выбранном вычислителе')
+            label.setText(_ui('Supervisor · недоступен на выбранном вычислителе'))
             return
         now=time.monotonic()
         if getattr(self,'_supervisor_probe_key',None)==key and now-self._supervisor_probe_at<10:
             return
         self._supervisor_probe_key=key;self._supervisor_probe_at=now
-        label.setText('Supervisor · '+profile['label']+' · проверка API')
+        label.setText('Supervisor · '+profile['label']+_ui(' · проверка API'))
         def display(text):
             if self.cid==chat['id'] and self._supervisor_probe_key==key and self._supervisor_probe_at==now:
                 label.setText('Supervisor · '+profile['label']+' · '+text)
         try:
             backend=self.backend_for(profile)
         except (OSError,ValueError,RuntimeError,PermissionError):
-            display('нет авторизованного подключения')
+            display(_ui('нет авторизованного подключения'))
             return
         def failed(error):
             code=error.status if isinstance(error,ApiError) else None
-            display({401:'требуется вход',403:'доступ отклонён',404:'API Supervisor недоступен'}.get(code,'нет ответа от API'))
+            display({401:_ui('требуется вход'),403:_ui('доступ отклонён'),404:_ui('API Supervisor недоступен')}.get(code,_ui('нет ответа от API')))
         def result(status):
             if not isinstance(status,dict) or type(status.get('enabled')) is not bool:
-                display('API вернул неизвестное состояние')
+                display(_ui('API вернул неизвестное состояние'))
             elif not status['enabled']:
-                display('API доступен · Supervisor выключен на сервере')
+                display(_ui('API доступен · Supervisor выключен на сервере'))
             else:
                 model=status.get('model')
-                display('API доступен'+(' · модель '+model if isinstance(model,str) and model else ''))
+                display(_ui('API доступен')+(_ui(' · модель ')+model if isinstance(model,str) and model else ''))
         self.async_call(backend.supervisor_status,result,failed,guard=False)

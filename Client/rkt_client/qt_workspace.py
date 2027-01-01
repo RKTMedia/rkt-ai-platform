@@ -3,6 +3,7 @@
 Native Qt widgets and signals; controller contains independent task and storage logic.
 """
 from __future__ import annotations
+from rkt_qt.language import text as _ui, english, language_menu
 from .api import user_error
 import base64, html, json, os, queue, re, threading, time, uuid
 from pathlib import Path
@@ -147,7 +148,7 @@ class ReadingColumn(W.QFrame):
 class Composer(W.QPlainTextEdit):
     submit=C.Signal();files_dropped=C.Signal(list)
     def __init__(self,owner):
-        super().__init__();self.owner=owner;self.setAcceptDrops(True);self.setPlaceholderText('Напишите сообщение…');self.setProperty('role','composerInput');self.setMinimumHeight(44);self.setMaximumHeight(200);self.setTabChangesFocus(False);self.document().blockCountChanged.connect(self.resize_composer);self.textChanged.connect(self.resize_composer);self.resize_composer()
+        super().__init__();self.owner=owner;self.setAcceptDrops(True);self.setPlaceholderText(_ui('Напишите сообщение…'));self.setProperty('role','composerInput');self.setMinimumHeight(44);self.setMaximumHeight(200);self.setTabChangesFocus(False);self.document().blockCountChanged.connect(self.resize_composer);self.textChanged.connect(self.resize_composer);self.resize_composer()
     def _focus_ring(self,active):
         frame=self.parentWidget()
         if frame and frame.property('role')=='composer':
@@ -214,15 +215,15 @@ class QtWorkspace(ProjectPanels,Updates,OperatorDialogs,NativeDialogs,Controller
         from .instance import acquire
         self.app=app;self.instance=acquire(settings.ROOT);self.settings=settings.load();self.store=Store();self.ux=UXStore(self.store);self.inbox=Inbox(self.store);self.profiles=install_compute_profiles(self.settings);self.tokens={};self.cid=None;self.sid=None;self.pid=None;self.backend=None;self.generation=0;self.cursor=0;self.chats={};self.files=[];self.artifacts={};self.runs=Runs();self.run_computes={};self.sessions={};self.drafts={};self.composer_cache={};self.all_chats=True;self.monitoring={};self.loading=False;self.polling=False;self.q=queue.Queue();self.last_poll=0;self.draft_cache={};self.profile_ids={};self.last_status={}
         if not CORPORATE and not self.profiles and self.settings.get('address'):
-            ident=uuid.uuid4().hex;self.profiles[ident]={'id':ident,'label':'Вычислитель','address':self.settings['address'],'kind':'managed','domain':'RKT','context':65536,'vision':True,'token':self.settings.get('token','')};self.settings['compute_id']=ident
+            ident=uuid.uuid4().hex;self.profiles[ident]={'id':ident,'label':_ui('Вычислитель'),'address':self.settings['address'],'kind':'managed','domain':'RKT','context':65536,'vision':True,'token':self.settings.get('token','')};self.settings['compute_id']=ident
         install_spaces(self.store,self.profiles)
         self.sessions={key:value for key,p in self.profiles.items() if (value:=settings.restore_session(p))}
         self._closing=False;self._recovery_probe=False;self._recovery_checked={}
-        for name,value in {'theme':self.settings.get('theme','Dark'),'accent':self.settings.get('accent','Blue'),'conn':'Нет подключения','metrics':'VRAM — | RAM —','info':'Начните новый разговор','status':'','profile':'auto','target':'image','state':'','attach_label':'','modelinfo':'Ожидает подключения','compute_label':'','schedule_notice':'Планировщик','search':'','queue_notice':'','chat_meta':'','event_filter':'','draft':''}.items():setattr(self,name,Value(value))
+        for name,value in {'theme':self.settings.get('theme','Dark'),'accent':self.settings.get('accent','Blue'),'conn':_ui('Нет подключения'),'metrics':'VRAM — | RAM —','info':_ui('Начните новый разговор'),'status':'','profile':'auto','target':'image','state':'','attach_label':'','modelinfo':_ui('Ожидает подключения'),'compute_label':'','schedule_notice':_ui('Планировщик'),'search':'','queue_notice':'','chat_meta':'','event_filter':'','draft':''}.items():setattr(self,name,Value(value))
         self.font_size=Value(self.settings.get('font_size',11));self.warm=Value(True);self.restore=Value(True);self.follow=Value(True);self.archived=Value(False);self.filter_server=Value(False);self.queue_mode=Value(False)
         self.schedule_seen={};self.schedule_busy=False;self.schedule_rows=[];self.approval_counts={};self.notified={};self.draft_job=None;self.rendered_events={};self._filter_job=None;self._session_queue=set();self._closed=False;self._rendering=False;self._sending=set();self._stopping=set();self._model_loading=set();self.remote_text='';self.last_list_poll=0;self._list_revision=-1;self._feed_revision=-1;self._history_end=None;self._first_seq=0;self._stream_after=None;self._ui_busy=0;self._action_pending={};self._action_last={};self._action_context=None;self._icons=[];self._tool_cards={};self._local_links={};self._last_rendered='';self._program_select=False
         self._inspector_preferred=self.settings.get('qt_layout_revision')==4 and bool(self.settings.get('qt_inspector'))
-        self.pal=T.palette(self.theme.get(),self.accent.get());self.colors=self.compat_colors();self.window=Window(self);self.app.styleHints().colorSchemeChanged.connect(self.window.follow_system_theme);self.window.setWindowTitle('RKT AI Workspace '+__version__);self.window.setMinimumSize(940,620);self.window.resize(1440,900);self.build();self.store_signals=StoreSignals(self.window);self.store_signals.changed.connect(self.store_changed,Qt.ConnectionType.QueuedConnection);self._store_listener=self.store_signals.changed.emit;self.store.subscribe(self._store_listener);self._store_dirty=False;self._list_dirty=False;self._store_timer=C.QTimer(self.window);self._store_timer.setSingleShot(True);self._store_timer.timeout.connect(self.flush_store);self.paint();self.reload_spaces();self.all_chats=True;self.refresh();self.reload_profiles();self.restore_layout();self.window.show();self.schedule(70,self.consume);self.schedule(250,self.poll);self.schedule(2000,self.poll_schedules);self.schedule(1500,self.ux_tick);self.schedule(250,self.update_controls);self.start_updates()
+        self.pal=T.palette(self.theme.get(),self.accent.get());self.colors=self.compat_colors();self.window=Window(self);language_menu(self.window);self.app.styleHints().colorSchemeChanged.connect(self.window.follow_system_theme);self.window.setWindowTitle('RKT AI Workspace '+__version__);self.window.setMinimumSize(940,620);self.window.resize(1440,900);self.build();self.store_signals=StoreSignals(self.window);self.store_signals.changed.connect(self.store_changed,Qt.ConnectionType.QueuedConnection);self._store_listener=self.store_signals.changed.emit;self.store.subscribe(self._store_listener);self._store_dirty=False;self._list_dirty=False;self._store_timer=C.QTimer(self.window);self._store_timer.setSingleShot(True);self._store_timer.timeout.connect(self.flush_store);self.paint();self.reload_spaces();self.all_chats=True;self.refresh();self.reload_profiles();self.restore_layout();self.window.show();self.schedule(70,self.consume);self.schedule(250,self.poll);self.schedule(2000,self.poll_schedules);self.schedule(1500,self.ux_tick);self.schedule(250,self.update_controls);self.start_updates()
     def worktrees_dialog(self):
         from .worktree_dialog import show
         return show(self)
@@ -250,7 +251,7 @@ class QtWorkspace(ProjectPanels,Updates,OperatorDialogs,NativeDialogs,Controller
         symbol={'⋯':'more','⌄':'chevron'}.get(title)
         w=self.newbtn('' if symbol else title,None,role,icon_name or symbol)
         if symbol:
-            name='Действия чата' if title=='⋯' else 'Тип нового чата'
+            name=_ui('Действия чата') if title=='⋯' else _ui('Тип нового чата')
             w.setAccessibleName(name)
             w.setToolTip(name)
         w.setMenu(self.menu(w,entries))
@@ -284,8 +285,8 @@ class QtWorkspace(ProjectPanels,Updates,OperatorDialogs,NativeDialogs,Controller
     def ask_text(self,title,prompt,initial='',secret=False):
         value,ok=W.QInputDialog.getText(self.window,title,prompt,W.QLineEdit.EchoMode.Password if secret else W.QLineEdit.EchoMode.Normal,str(initial));return value if ok else None
     def confirm(self,title,prompt):return W.QMessageBox.question(self.window,title,prompt)==W.QMessageBox.StandardButton.Yes
-    def save_file(self,name,pattern='Все файлы (*)'):return W.QFileDialog.getSaveFileName(self.window,'Сохранить',name,pattern)[0]
-    def pick_files(self):return W.QFileDialog.getOpenFileNames(self.window,'Добавить вложения')[0]
+    def save_file(self,name,pattern=_ui('Все файлы (*)')):return W.QFileDialog.getSaveFileName(self.window,_ui('Сохранить'),name,pattern)[0]
+    def pick_files(self):return W.QFileDialog.getOpenFileNames(self.window,_ui('Добавить вложения'))[0]
     def combo(self,var,callback):
         w=W.QComboBox();w._value=var
         def update(value):
@@ -306,10 +307,10 @@ class QtWorkspace(ProjectPanels,Updates,OperatorDialogs,NativeDialogs,Controller
         space=self.store.chat_summary(cid)['space']
         files=tuple(dict(e) for e in self.artifacts.values() if e.get('path'))
         if not files:return
-        directory=W.QFileDialog.getExistingDirectory(self.window,'Сохранить результаты в новую папку')
+        directory=W.QFileDialog.getExistingDirectory(self.window,_ui('Сохранить результаты в новую папку'))
         if not directory:return
         self.async_call(lambda:export_results(directory,space,cid,files),
-                        lambda path:self.status.set('Результаты сохранены: '+str(path)))
+                        lambda path:self.status.set(_ui('Результаты сохранены: ')+str(path)))
 
     def remember_dimensions(self,path,value):
         if value and any(str(e.get('path'))==path for e in self.artifacts.values()):
@@ -320,19 +321,19 @@ class QtWorkspace(ProjectPanels,Updates,OperatorDialogs,NativeDialogs,Controller
         if hasattr(self,'results_strip'):
             count=len(self.artifacts)
             local=sum(bool(e.get('path')) for e in self.artifacts.values())
-            self.tabs.setTabText(self.tabs.indexOf(self.arts_tab),'Артефакты'+(f'  {count}' if count else ''))
-            self.export_results_button.setText('Скачать все' if local==count else 'Сохранить локальные')
+            self.tabs.setTabText(self.tabs.indexOf(self.arts_tab),_ui('Артефакты')+(f'  {count}' if count else ''))
+            self.export_results_button.setText(_ui('Скачать все') if local==count else _ui('Сохранить локальные'))
             extensions={Path(e.get('name','')).suffix.lstrip('.').upper() for e in self.artifacts.values()}
             fmt=next(iter(extensions)) if len(extensions)==1 else ''
-            noun='файл' if count%10==1 and count%100!=11 else 'файла' if count%10 in (2,3,4) and count%100 not in (12,13,14) else 'файлов'
+            noun=_ui('файл') if count%10==1 and count%100!=11 else _ui('файла') if count%10 in (2,3,4) and count%100 not in (12,13,14) else _ui('файлов')
             sizes={getattr(self,'_dimensions',{}).get(str(e.get('path'))) for e in self.artifacts.values()}
             dimensions=next(iter(sizes)) if len(sizes)==1 else ''
-            self.results_info.setText('   ·   '.join(filter(None,(f'{count} {noun}',fmt,dimensions,f'Локально: {local}' if local!=count else ''))))
+            self.results_info.setText('   ·   '.join(filter(None,(f'{count} {noun}',fmt,dimensions,(_ui('Локально: ') + f'{local}') if local!=count else ''))))
             self.export_results_button.setVisible(local>1)
             self.results_strip.setVisible(local>1 and self.tabs.currentWidget()==self.chat_tab)
         available=self.arttree.model().rowCount()>0
         active=available and self.selected_artifact() is not None
-        self.art_hint.setText('Выберите файл в таблице.' if available else 'Здесь появятся файлы из текущей истории диалога.')
+        self.art_hint.setText(_ui('Выберите файл в таблице.') if available else _ui('Здесь появятся файлы из текущей истории диалога.'))
         self.art_hint.setVisible(not active)
         for button in self.art_buttons:
             button.setEnabled(active)
@@ -356,17 +357,17 @@ class QtWorkspace(ProjectPanels,Updates,OperatorDialogs,NativeDialogs,Controller
         brand=W.QHBoxLayout();brand.setSpacing(6)
         mark=label('R.');mark.setObjectName('appBadge');mark.setAlignment(Qt.AlignmentFlag.AlignCenter);mark.setFixedSize(34,34);brand.addWidget(mark)
         brand.addWidget(label('RKT AI','brand'),1)
-        tools=self.newbtn('Настройки',self.settings_panel,'nav','settings')
-        tools.setToolTip('Настройки');tools.setAccessibleName('Настройки');brand.addStretch()
+        tools=self.newbtn(_ui('Настройки'),self.settings_panel,'nav','settings')
+        tools.setToolTip(_ui('Настройки'));tools.setAccessibleName(_ui('Настройки'));brand.addStretch()
         self.side=side
         collapse=self.newbtn('',self.toggle_sidebar,'compact','panel')
-        collapse.setAccessibleName('Свернуть навигацию');collapse.setToolTip('Свернуть навигацию · Ctrl+B')
+        collapse.setAccessibleName(_ui('Свернуть навигацию'));collapse.setToolTip(_ui('Свернуть навигацию · Ctrl+B'))
         brand.addWidget(collapse)
         sl.addLayout(brand);sl.addSpacing(17)
         row=W.QHBoxLayout();row.setSpacing(5)
-        self.new_conversation=self.newbtn('Новый чат',lambda:self.quick_chat(DEFAULT),'newChat','plus')
-        self.new_conversation.setAccessibleName('Новый чат')
-        self.new_conversation.setToolTip('Новый чат · Ctrl+N')
+        self.new_conversation=self.newbtn(_ui('Новый чат'),lambda:self.quick_chat(DEFAULT),'newChat','plus')
+        self.new_conversation.setAccessibleName(_ui('Новый чат'))
+        self.new_conversation.setToolTip(_ui('Новый чат · Ctrl+N'))
         key_hint=label('Ctrl N','muted')
         key_hint.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents)
         new_layout=W.QHBoxLayout(self.new_conversation)
@@ -374,26 +375,26 @@ class QtWorkspace(ProjectPanels,Updates,OperatorDialogs,NativeDialogs,Controller
         self.new_hint=key_hint
         row.addWidget(self.new_conversation,1)
         create=self.menu_btn('⌄',[(entry[0],lambda k=k:self.quick_chat(k)) for k,entry in PRESETS.items()]+
-                             [(None,None),('Независимый чат',lambda:self.new_chat(independent=True)),
-                              ('Расширенные настройки',self.new_chat)])
-        create.setToolTip('Тип нового чата');create.setAccessibleName('Тип нового чата')
+                             [(None,None),(_ui('Независимый чат'),lambda:self.new_chat(independent=True)),
+                              (_ui('Расширенные настройки'),self.new_chat)])
+        create.setToolTip(_ui('Тип нового чата'));create.setAccessibleName(_ui('Тип нового чата'))
         row.addWidget(create);sl.addLayout(row)
-        search=bound_entry(self.search);search.setProperty('role','sidebarSearch');search.setAccessibleName('Поиск по чатам');search.setPlaceholderText('Поиск по чатам');search.addAction(T.icon('search',self.pal['muted']),W.QLineEdit.ActionPosition.LeadingPosition);sl.addWidget(search);self.search.changed.connect(lambda *_:self.filter_changed());self.search_widget=search
+        search=bound_entry(self.search);search.setProperty('role','sidebarSearch');search.setAccessibleName(_ui('Поиск по чатам'));search.setPlaceholderText(_ui('Поиск по чатам'));search.addAction(T.icon('search',self.pal['muted']),W.QLineEdit.ActionPosition.LeadingPosition);sl.addWidget(search);self.search.changed.connect(lambda *_:self.filter_changed());self.search_widget=search
         sl.addSpacing(5)
-        row=W.QHBoxLayout();row.addWidget(label('Пространства','eyebrow'));row.addStretch(1)
-        space_tools=self.menu_btn('⋯',[('Новый проект',self.project_dialog),('Новое пространство',lambda:self.space_dialog(False)),('Параметры пространства',lambda:self.space_dialog(True)),(None,None),('Знания и индекс',self.knowledge_dialog),('Подключения SSH / WinRM / API',self.target_dialog),('Учётные данные',self.credentials_dialog),(None,None),('Скрипты',self.script_dialog),('Инструменты и расписания',self.professional_dialog),('Git Worktrees',self.worktrees_dialog)])
-        space_tools.setAccessibleName('Действия пространства');space_tools.setToolTip('Действия пространства')
-        filters=self.menu_btn('Фильтр',[('Все пространства',self.show_all_spaces),('Только текущее пространство',self.show_current_space),('Только выбранный сервер',lambda:self.set_filter('server')),('Архив',lambda:self.set_filter('archive')),('Сбросить фильтры',lambda:self.set_filter('reset'))])
+        row=W.QHBoxLayout();row.addWidget(label(_ui('Пространства'),'eyebrow'));row.addStretch(1)
+        space_tools=self.menu_btn('⋯',[(_ui('Новый проект'),self.project_dialog),(_ui('Новое пространство'),lambda:self.space_dialog(False)),(_ui('Параметры пространства'),lambda:self.space_dialog(True)),(None,None),(_ui('Знания и индекс'),self.knowledge_dialog),(_ui('Подключения SSH / WinRM / API'),self.target_dialog),(_ui('Учётные данные'),self.credentials_dialog),(None,None),(_ui('Скрипты'),self.script_dialog),(_ui('Инструменты и расписания'),self.professional_dialog),('Git Worktrees',self.worktrees_dialog)])
+        space_tools.setAccessibleName(_ui('Действия пространства'));space_tools.setToolTip(_ui('Действия пространства'))
+        filters=self.menu_btn(_ui('Фильтр'),[(_ui('Все пространства'),self.show_all_spaces),(_ui('Только текущее пространство'),self.show_current_space),(_ui('Только выбранный сервер'),lambda:self.set_filter('server')),(_ui('Архив'),lambda:self.set_filter('archive')),(_ui('Сбросить фильтры'),lambda:self.set_filter('reset'))])
         row.addWidget(filters);row.addWidget(space_tools);sl.addLayout(row)
         self.filter_caption=label('','muted',True);self.filter_caption.hide();sl.addWidget(self.filter_caption)
         self.listbox=ChatList(self);self.listbox.widget.setObjectName('workspaceHistory');sl.addWidget(self.listbox.widget,1)
         sl.addWidget(self.divider())
-        sl.addWidget(self.newbtn('Очередь сообщений',self.message_queue,'nav','list'))
+        sl.addWidget(self.newbtn(_ui('Очередь сообщений'),self.message_queue,'nav','list'))
         sl.addWidget(tools)
         sl.addWidget(self.divider())
-        center=self.newbtn('Центр управления',self.toggle_inspector,'nav','server')
+        center=self.newbtn(_ui('Центр управления'),self.toggle_inspector,'nav','server')
         center.setObjectName('controlCenter')
-        center.setToolTip('Вычислители, модели, нагрузка и задания')
+        center.setToolTip(_ui('Вычислители, модели, нагрузка и задания'))
         sl.addWidget(center)
         schedule_status=bound_label(self.schedule_notice,'muted',True)
         schedule_status.setVisible(self.schedule_notice.get()!='Планировщик')
@@ -405,52 +406,52 @@ class QtWorkspace(ProjectPanels,Updates,OperatorDialogs,NativeDialogs,Controller
         header,hl=box('workspaceHeader',12,0);top=W.QHBoxLayout();top.setSpacing(10)
         hl.setContentsMargins(28,15,20,15)
         self.reopen=self.newbtn('',self.toggle_sidebar,'compact','panel')
-        self.reopen.setAccessibleName('Показать навигацию');self.reopen.hide();top.addWidget(self.reopen)
+        self.reopen.setAccessibleName(_ui('Показать навигацию'));self.reopen.hide();top.addWidget(self.reopen)
         self.breadcrumb=label('','muted')
         self.breadcrumb.setTextFormat(Qt.TextFormat.PlainText)
         top.addWidget(self.breadcrumb)
         self.head_title=ChatTitle(self.info)
         top.addWidget(self.head_title,1)
-        self.header_connection=self.newbtn('Войти',self.open_connection,'connection')
+        self.header_connection=self.newbtn(_ui('Войти'),self.open_connection,'connection')
         top.addWidget(self.header_connection)
         theme=self.newbtn('',self.switch_theme,'compact','sun');theme.setIconSize(C.QSize(21,21))
-        theme.setAccessibleName('Сменить тему');theme.setToolTip('Сменить тему')
+        theme.setAccessibleName(_ui('Сменить тему'));theme.setToolTip(_ui('Сменить тему'))
         top.addWidget(theme)
-        top.addWidget(self.menu_btn('⋯',[('Параметры задачи',self.chat_settings),('Изменить / повторить запрос',self.edit_message),(None,None),('Git Diff',self.diff_panel),('Git Worktrees',self.worktrees_dialog),(None,None),('Вложения',self.attachment_panel),('Очередь сообщений',self.message_queue),('Полная история',self.full_history),('Экспорт Markdown',lambda:self.chat_action('export')),('Сменить вычислитель',self.rebind_chat),('О программе',self.about)]))
-        toggle=self.newbtn('',self.toggle_inspector,'ghost','panel');toggle.setToolTip('Показать / скрыть вычислитель');top.addWidget(toggle);hl.addLayout(top)
+        top.addWidget(self.menu_btn('⋯',[(_ui('Параметры задачи'),self.chat_settings),(_ui('Изменить / повторить запрос'),self.edit_message),(None,None),('Git Diff',self.diff_panel),('Git Worktrees',self.worktrees_dialog),(None,None),(_ui('Вложения'),self.attachment_panel),(_ui('Очередь сообщений'),self.message_queue),(_ui('Полная история'),self.full_history),(_ui('Экспорт Markdown'),lambda:self.chat_action('export')),(_ui('Сменить вычислитель'),self.rebind_chat),(_ui('О программе'),self.about)]))
+        toggle=self.newbtn('',self.toggle_inspector,'ghost','panel');toggle.setToolTip(_ui('Показать / скрыть вычислитель'));top.addWidget(toggle);hl.addLayout(top)
         self.head_meta=bound_label(self.chat_meta,'muted',True)
         self.head_meta.hide();hl.addWidget(self.head_meta)
         self.chat_meta.changed.connect(lambda text:self.head_title.setToolTip(self.head_title.full_title+' · '+text))
         cl.addWidget(header)
         self.tabs=W.QTabWidget();self.tabs.setObjectName('workspaceTabs');self.tabs.setDocumentMode(False);self.tabs.tabBar().setExpanding(False);self.tabs.tabBar().setDrawBase(False);cl.addWidget(self.tabs,1)
-        chat_page,chatlay=box('',0,0);self.chat_tab=chat_page;self.tabs.addTab(chat_page,'Диалог')
+        chat_page,chatlay=box('',0,0);self.chat_tab=chat_page;self.tabs.addTab(chat_page,_ui('Диалог'))
         self.history_row_widget,self.history_row=box('historyTools',8,3,True)
         self.history_row.setContentsMargins(20,2,20,2)
         self.history_row.addStretch(1)
-        history=self.menu_btn('История',[('Ранее',self.older_history),('Последние',self.latest_history),
-                                          ('В конец',self.to_bottom),('Полная история',self.full_history)])
-        auto=history.menu().addAction('Следить за ответом')
+        history=self.menu_btn(_ui('История'),[(_ui('Ранее'),self.older_history),(_ui('Последние'),self.latest_history),
+                                          (_ui('В конец'),self.to_bottom),(_ui('Полная история'),self.full_history)])
+        auto=history.menu().addAction(_ui('Следить за ответом'))
         auto.setCheckable(True);auto.setChecked(self.follow.get())
         auto.toggled.connect(self.follow.set);self.follow.changed.connect(auto.setChecked)
         self.follow.changed.connect(lambda value:self.to_bottom() if value else None)
-        jump=self.newbtn('↓ К последнему',lambda:self.latest_history() if self._history_end is not None else self.to_bottom(),'compact')
+        jump=self.newbtn(_ui('↓ К последнему'),lambda:self.latest_history() if self._history_end is not None else self.to_bottom(),'compact')
         jump.hide();self.history_row.addWidget(jump)
         self.history_row.addWidget(history);chatlay.addWidget(self.history_row_widget)
         self.feed_stack=W.QStackedWidget();self.scroll=TimelineView(self);self.scroll.dimensions_ready.connect(self.remember_dimensions);self.scroll.setObjectName('workspaceTimeline');self.feed_stack.addWidget(self.scroll);self.welcome_page,self.welcome_layout=box('',26,12);self.feed_stack.addWidget(self.welcome_page);chatlay.addWidget(self.feed_stack,1)
         def show_jump(*_):jump.setVisible(not self.scroll.tail_pinned and self.scroll.verticalScrollBar().maximum()>0)
         self.scroll.tail_intent_changed.connect(show_jump);self.scroll.verticalScrollBar().rangeChanged.connect(show_jump)
-        self.logs_tab,logs=box('',12,8);self.tabs.addTab(self.logs_tab,'Действия');lf=W.QHBoxLayout();filt=bound_entry(self.event_filter);filt.setPlaceholderText('Поиск по командам и событиям');lf.addWidget(filt,1);lf.addWidget(self.newbtn('Копировать вывод',lambda:self.copy_text(self.log.toPlainText()),'ghost'));logs.addLayout(lf);self.event_filter.changed.connect(lambda *_:self.filter_events());split=W.QSplitter(Qt.Orientation.Vertical);self.eventtree=table(['Время','Тип','Действие / результат']);self.eventtree.setColumnWidth(0,80);self.eventtree.setColumnWidth(1,140);self.eventtree.selectionModel().currentChanged.connect(self.event_selected);split.addWidget(self.eventtree);self.log=W.QPlainTextEdit();self.log.setReadOnly(True);self.log.setLineWrapMode(W.QPlainTextEdit.LineWrapMode.NoWrap);self.log.setFont(G.QFont('Consolas',10));split.addWidget(self.log);split.setSizes([220,400]);logs.addWidget(split,1)
-        self.arts_tab,arts=box('',12,8);self.tabs.addTab(self.arts_tab,'Артефакты');self.arttree=table(['Файл','Размер'],numeric=(1,));self.arttree.setColumnWidth(0,420);arts.addWidget(self.arttree,1);self.arttree.doubleClicked.connect(lambda _:self.preview_artifact())
+        self.logs_tab,logs=box('',12,8);self.tabs.addTab(self.logs_tab,_ui('Действия'));lf=W.QHBoxLayout();filt=bound_entry(self.event_filter);filt.setPlaceholderText(_ui('Поиск по командам и событиям'));lf.addWidget(filt,1);lf.addWidget(self.newbtn(_ui('Копировать вывод'),lambda:self.copy_text(self.log.toPlainText()),'ghost'));logs.addLayout(lf);self.event_filter.changed.connect(lambda *_:self.filter_events());split=W.QSplitter(Qt.Orientation.Vertical);self.eventtree=table([_ui('Время'),_ui('Тип'),_ui('Действие / результат')]);self.eventtree.setColumnWidth(0,80);self.eventtree.setColumnWidth(1,140);self.eventtree.selectionModel().currentChanged.connect(self.event_selected);split.addWidget(self.eventtree);self.log=W.QPlainTextEdit();self.log.setReadOnly(True);self.log.setLineWrapMode(W.QPlainTextEdit.LineWrapMode.NoWrap);self.log.setFont(G.QFont('Consolas',10));split.addWidget(self.log);split.setSizes([220,400]);logs.addWidget(split,1)
+        self.arts_tab,arts=box('',12,8);self.tabs.addTab(self.arts_tab,_ui('Артефакты'));self.arttree=table([_ui('Файл'),_ui('Размер')],numeric=(1,));self.arttree.setColumnWidth(0,420);arts.addWidget(self.arttree,1);self.arttree.doubleClicked.connect(lambda _:self.preview_artifact())
         self.art_hint=label('','muted',True)
         arts.addWidget(self.art_hint)
         actions=W.QHBoxLayout()
-        self.export_results_button=self.newbtn('Скачать все',self.export_local_results,'secondary','download')
+        self.export_results_button=self.newbtn(_ui('Скачать все'),self.export_local_results,'secondary','download')
         self.export_results_button.setObjectName('exportGallery')
-        self.export_results_button.setToolTip('Сохранить локальные результаты текущей страницы в новую папку')
+        self.export_results_button.setToolTip(_ui('Сохранить локальные результаты текущей страницы в новую папку'))
         self.export_results_button.hide()
         self.art_buttons=[]
-        for caption,callback in [('Предпросмотр',self.preview_artifact),('Сохранить…',self.download),
-                                 ('Открыть папку',self.open_artifact_folder),('Копировать путь',self.copy_artifact_path)]:
+        for caption,callback in [(_ui('Предпросмотр'),self.preview_artifact),(_ui('Сохранить…'),self.download),
+                                 (_ui('Открыть папку'),self.open_artifact_folder),(_ui('Копировать путь'),self.copy_artifact_path)]:
             button=self.newbtn(caption,callback)
             self.art_buttons.append(button)
             actions.addWidget(button)
@@ -483,7 +484,7 @@ class QtWorkspace(ProjectPanels,Updates,OperatorDialogs,NativeDialogs,Controller
                        self.scroll.records.dataChanged,self.scroll.verticalScrollBar().rangeChanged,self.tabs.currentChanged):
             signal.connect(lambda *_:self.gap_timer.start(0))
         self.send_message=label('','composerNotice',True);self.send_message.hide();cc.addWidget(self.send_message)
-        self.composer_frame,co=box('composer',14,5);self.input=Composer(self);self.input.setAccessibleName('Сообщение');self.input.submit.connect(lambda:self.invoke(self.send,key=self.send_button._key));self.input.files_dropped.connect(lambda files:self.invoke(self.add_files,files));self.input.textChanged.connect(self.on_draft);co.addWidget(self.input)
+        self.composer_frame,co=box('composer',14,5);self.input=Composer(self);self.input.setAccessibleName(_ui('Сообщение'));self.input.submit.connect(lambda:self.invoke(self.send,key=self.send_button._key));self.input.files_dropped.connect(lambda files:self.invoke(self.add_files,files));self.input.textChanged.connect(self.on_draft);co.addWidget(self.input)
         self.tabs.currentChanged.connect(self.refresh_art_actions)
         self.attachment_caption=bound_label(self.attach_label,'muted',True);self.attachment_caption.setVisible(bool(self.attach_label.get()));self.attach_label.changed.connect(lambda text:self.attachment_caption.setVisible(bool(text)));co.addWidget(self.attachment_caption)
         self.attachment_rail=W.QScrollArea();self.attachment_rail.setObjectName('composerAttachments');self.attachment_rail.setWidgetResizable(True);self.attachment_rail.setFixedHeight(112);self.attachment_rail.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAsNeeded);self.attachment_rail.setVerticalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
@@ -492,32 +493,32 @@ class QtWorkspace(ProjectPanels,Updates,OperatorDialogs,NativeDialogs,Controller
         self.input.setObjectName('messageEditor')
         self.input.setFrameShape(W.QFrame.Shape.NoFrame)
         self.input.document().setDocumentMargin(4)
-        self.input.setPlaceholderText('Напишите сообщение…')
+        self.input.setPlaceholderText(_ui('Напишите сообщение…'))
         co.setContentsMargins(18,14,14,12)
         co.setSpacing(8)
         row=W.QHBoxLayout();row.setSpacing(6)
         self.attach_btn=self.newbtn('',self.attach,'compact','attachment')
-        self.attach_btn.setToolTip('Вложить файл · Ctrl+O')
-        self.attach_btn.setAccessibleName('Вложить файл')
+        self.attach_btn.setToolTip(_ui('Вложить файл · Ctrl+O'))
+        self.attach_btn.setAccessibleName(_ui('Вложить файл'))
         self.attach_btn.setIconSize(C.QSize(24,24))
-        self.files_button=self.newbtn('Файлы',self.attachment_panel,'compact')
-        self.voice_button=self.newbtn('Голос',self.voice_input,'compact')
-        self.compute_button=self.newbtn('Вычислитель',self.compute_menu,'compact')
+        self.files_button=self.newbtn(_ui('Файлы'),self.attachment_panel,'compact')
+        self.voice_button=self.newbtn(_ui('Голос'),self.voice_input,'compact')
+        self.compute_button=self.newbtn(_ui('Вычислитель'),self.compute_menu,'compact')
         self.compute_button.setMaximumWidth(244)
-        self.compute_button.setAccessibleName('Выбрать модель и вычислитель')
-        self.supervisor_button=self.newbtn('Супервизор',self.supervisor_menu,'compact','shield')
-        self.supervisor_button.setAccessibleName('Супервизор и разрешения')
+        self.compute_button.setAccessibleName(_ui('Выбрать модель и вычислитель'))
+        self.supervisor_button=self.newbtn(_ui('Супервизор'),self.supervisor_menu,'compact','shield')
+        self.supervisor_button.setAccessibleName(_ui('Супервизор и разрешения'))
         self.permission_caption=label('','muted',True)
         self.permission_caption.setMinimumWidth(0)
-        self.resume_button=self.newbtn('Продолжить',lambda:self.send(True),'compact')
+        self.resume_button=self.newbtn(_ui('Продолжить'),lambda:self.send(True),'compact')
         self.resume_button.setParent(self.composer_frame);self.resume_button.hide()
-        self.stop_button=self.newbtn('Стоп',self.stop,'compact','stop')
-        self.send_button=self.newbtn('Отправить',self.send,'primary','send')
+        self.stop_button=self.newbtn(_ui('Стоп'),self.stop,'compact','stop')
+        self.send_button=self.newbtn(_ui('Отправить'),self.send,'primary','send')
         self.send_button.setObjectName('sendMessage')
-        self.send_button.setToolTip('Отправить · Ctrl+Enter')
+        self.send_button.setToolTip(_ui('Отправить · Ctrl+Enter'))
         self.more_message=self.newbtn('•••',self.message_options,'compact')
-        self.more_message.setAccessibleName('Другие действия с сообщением')
-        self.more_message.setToolTip('Продолжить задачу, вложения и настройки')
+        self.more_message.setAccessibleName(_ui('Другие действия с сообщением'))
+        self.more_message.setToolTip(_ui('Продолжить задачу, вложения и настройки'))
         row.addWidget(self.attach_btn)
         for option in (self.compute_button,self.supervisor_button):
             sep=W.QFrame();sep.setObjectName('toolbarDivider');sep.setFixedSize(1,21)
@@ -531,9 +532,9 @@ class QtWorkspace(ProjectPanels,Updates,OperatorDialogs,NativeDialogs,Controller
         self.aux_bar,foot=box('',0,6,True)
         foot.addWidget(self.files_button);foot.addWidget(self.voice_button)
         foot.addWidget(self.permission_caption,1)
-        self.queue_check=bound_check('Следующее задание',self.queue_mode)
+        self.queue_check=bound_check(_ui('Следующее задание'),self.queue_mode)
         self.queue_check.clicked.connect(self.toggle_checklist)
-        self.queue_check.setToolTip('Ставить сообщения в очередь и автоматически запускать пункты загруженного чек-листа')
+        self.queue_check.setToolTip(_ui('Ставить сообщения в очередь и автоматически запускать пункты загруженного чек-листа'))
         foot.addWidget(self.queue_check);foot.addWidget(bound_label(self.queue_notice,'muted'))
         cc.addWidget(self.aux_bar)
         cl.addWidget(compose_wrap)
@@ -541,37 +542,37 @@ class QtWorkspace(ProjectPanels,Updates,OperatorDialogs,NativeDialogs,Controller
         inspector_body,il=box('sidebar',16,12);inspector_body.setObjectName('workspaceInspectorBody')
         self.inspector=W.QScrollArea();self.inspector.setObjectName('workspaceInspector');self.inspector.setProperty('role','sidebar');self.inspector.setWidgetResizable(True);self.inspector.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff);self.inspector.setWidget(inspector_body);self.inspector.setMinimumWidth(290);self.inspector.setMaximumWidth(440);self.splitter.addWidget(self.inspector)
         right_header=W.QHBoxLayout()
-        right_header.addWidget(label('Вычислитель','heading'),1)
+        right_header.addWidget(label(_ui('Вычислитель'),'heading'),1)
         configure=self.newbtn('',self.connect_dialog,'compact','settings')
-        configure.setAccessibleName('Подключения');configure.setToolTip('Подключения')
+        configure.setAccessibleName(_ui('Подключения'));configure.setToolTip(_ui('Подключения'))
         right_header.addWidget(configure);il.addLayout(right_header)
         self.connection_label=bound_label(self.conn,'muted',True);il.addWidget(self.connection_label)
         self.login_card,lc=box('card',13,8);il.addWidget(self.login_card)
         self.login_hint=label('','muted',True);lc.addWidget(self.login_hint)
-        self.login_button=self.newbtn('Войти',self.open_connection,'primary');lc.addWidget(self.login_button)
+        self.login_button=self.newbtn(_ui('Войти'),self.open_connection,'primary');lc.addWidget(self.login_button)
 
         self.connected_details,connected=box('',0,12);il.addWidget(self.connected_details)
         self.server_queue,queue_layout=box('card',13,7);connected.addWidget(self.server_queue)
-        queue_layout.addWidget(label('Очередь вычислителя','section'))
+        queue_layout.addWidget(label(_ui('Очередь вычислителя'),'section'))
         self.queue_summary=label('','metricDetail',True);queue_layout.addWidget(self.queue_summary)
         self.queue_position=label('','metricValue',True);queue_layout.addWidget(self.queue_position)
-        queue_layout.addWidget(self.newbtn('Открыть очередь',self.show_jobs,'ghost'))
+        queue_layout.addWidget(self.newbtn(_ui('Открыть очередь'),self.show_jobs,'ghost'))
         self.server_queue.hide()
         self.task_card,tr=box('card',13,8);connected.addWidget(self.task_card)
-        self.task_header=self.newbtn('Текущее задание',lambda:self.task_body.setVisible(not self.task_body.isVisible()),'nav')
+        self.task_header=self.newbtn(_ui('Текущее задание'),lambda:self.task_body.setVisible(not self.task_body.isVisible()),'nav')
         tr.addWidget(self.task_header)
         self.task_body,tb=box('',0,5);tr.addWidget(self.task_body)
         self.task_title=label('','section',True);tb.addWidget(self.task_title)
         self.task_phase=label('','muted',True);tb.addWidget(self.task_phase)
         self.task_count=label('','metricDetail');tb.addWidget(self.task_count)
         self.task_meter=W.QProgressBar();self.task_meter.setTextVisible(False);tb.addWidget(self.task_meter)
-        tb.addWidget(self.newbtn('Открыть задачи',lambda:self.tabs.setCurrentWidget(self.tasks_tab),'ghost'))
+        tb.addWidget(self.newbtn(_ui('Открыть задачи'),lambda:self.tabs.setCurrentWidget(self.tasks_tab),'ghost'))
         self.task_card.hide()
         self.gpu_picker=W.QComboBox();self.gpu_picker.hide()
         self.gpu_picker.currentIndexChanged.connect(lambda *_:self.render_metrics(self.last_status or getattr(self,'_stale_status',{})))
         self.metric_labels={};self.metric_bars={};self.metric_details={}
         metrics_card,metrics=box('card',13,9);connected.addWidget(metrics_card)
-        metrics.addWidget(label('Нагрузка','section'));metrics.addWidget(self.gpu_picker)
+        metrics.addWidget(label(_ui('Нагрузка'),'section'));metrics.addWidget(self.gpu_picker)
         for key,title in [('cpu','CPU'),('ram','RAM'),('gpu','GPU'),('vram','VRAM')]:
             line=W.QHBoxLayout();line.setSpacing(6);line.addWidget(label(title,'metricName'))
             detail=label('—','metricDetail');line.addWidget(detail,1);self.metric_details[key]=detail
@@ -582,27 +583,27 @@ class QtWorkspace(ProjectPanels,Updates,OperatorDialogs,NativeDialogs,Controller
         summary,summary_layout=box('card',12,4)
         counts=W.QGridLayout();counts.setHorizontalSpacing(8);counts.setVerticalSpacing(4)
         self.speed=label('—','metricValue');self.prompt_speed=label('—','metricValue');self.jobs_value=label('—','metricValue')
-        for col,(caption,value) in enumerate((('Генерация',self.speed),('Промпт',self.prompt_speed),('Задания',self.jobs_value))):
+        for col,(caption,value) in enumerate(((_ui('Генерация'),self.speed),(_ui('Промпт'),self.prompt_speed),(_ui('Задания'),self.jobs_value))):
             title=label(caption,'muted')
-            if value is self.jobs_value:title.setToolTip('Задания на сервере')
+            if value is self.jobs_value:title.setToolTip(_ui('Задания на сервере'))
             counts.addWidget(title,0,col);counts.addWidget(value,1,col);counts.setColumnStretch(col,1)
         summary_layout.addLayout(counts);connected.addWidget(summary)
         ctx,context=box('card',13,7);connected.addWidget(ctx)
-        context.addWidget(label('Контекст','section'))
+        context.addWidget(label(_ui('Контекст'),'section'))
         self.context_usage=label('—','metricValue',True);context.addWidget(self.context_usage)
         self.context_meter=W.QProgressBar();self.context_meter.setTextVisible(False);self.context_meter.hide();context.addWidget(self.context_meter)
         self.context_tokens=label('','metricDetail',True);context.addWidget(self.context_tokens)
         self.context_cache=label('','metricDetail',True);context.addWidget(self.context_cache)
-        modelcard,mod=box('card',13,8);mod.addWidget(label('Модели','section'))
+        modelcard,mod=box('card',13,8);mod.addWidget(label(_ui('Модели'),'section'))
         mod.addWidget(bound_label(self.modelinfo,'muted',True))
         model_actions=W.QHBoxLayout()
-        model_actions.addWidget(self.newbtn('Каталог',self.model_catalog,'compact'))
-        model_actions.addWidget(self.newbtn('Резидентность',self.models_panel,'compact'))
+        model_actions.addWidget(self.newbtn(_ui('Каталог'),self.model_catalog,'compact'))
+        model_actions.addWidget(self.newbtn(_ui('Резидентность'),self.models_panel,'compact'))
         mod.addLayout(model_actions);connected.addWidget(modelcard)
-        for title,fn,icon in [('Все вычислители',self.all_servers,'server'),('История нагрузки',self.history_metrics,'activity'),('Задания',self.show_jobs,'list')]:
+        for title,fn,icon in [(_ui('Все вычислители'),self.all_servers,'server'),(_ui('История нагрузки'),self.history_metrics,'activity'),(_ui('Задания'),self.show_jobs,'list')]:
             connected.addWidget(self.newbtn(title,fn,'nav',icon))
         il.addStretch(1)
-        il.addWidget(self.menu_btn('Управление',[('Все вычислители',self.all_servers),('Задания сервера',self.show_jobs),('История нагрузки',self.history_metrics),('Возможности API',self.capabilities_panel),('Уведомления',self.notification_center)]))
+        il.addWidget(self.menu_btn(_ui('Управление'),[(_ui('Все вычислители'),self.all_servers),(_ui('Задания сервера'),self.show_jobs),(_ui('История нагрузки'),self.history_metrics),(_ui('Возможности API'),self.capabilities_panel),(_ui('Уведомления'),self.notification_center)]))
         self.conn.changed.connect(self.refresh_connection)
         self.refresh_connection(self.conn.get())
         self.splitter.setStretchFactor(0,0);self.splitter.setStretchFactor(1,1);self.splitter.setStretchFactor(2,0);self.splitter.setSizes([274,890,292])
@@ -648,9 +649,9 @@ class QtWorkspace(ProjectPanels,Updates,OperatorDialogs,NativeDialogs,Controller
             self.result_layout.invalidate()
 
     def message_options(self):
-        menu=self.menu(self.window,[('Продолжить задачу',lambda:self.send(True)),('Вложения',self.attachment_panel),
-            ('Параметры задачи',self.chat_settings),('Супервизор и разрешения',self.supervisor_menu),
-            ('Очередь сообщений',self.message_queue)])
+        menu=self.menu(self.window,[(_ui('Продолжить задачу'),lambda:self.send(True)),(_ui('Вложения'),self.attachment_panel),
+            (_ui('Параметры задачи'),self.chat_settings),(_ui('Супервизор и разрешения'),self.supervisor_menu),
+            (_ui('Очередь сообщений'),self.message_queue)])
         menu.actions()[0].setEnabled(self.resume_button.isEnabled())
         self.popup_menu(menu,self.more_message.mapToGlobal(self.more_message.rect().topRight()))
 
@@ -691,17 +692,17 @@ class QtWorkspace(ProjectPanels,Updates,OperatorDialogs,NativeDialogs,Controller
         self.connected_details.setVisible(online or stale)
         self.login_card.setVisible(not online)
         if not profile:
-            action='Подключить'
-            hint='Добавьте вычислитель для новых чатов и генерации.'
+            action=_ui('Подключить')
+            hint=_ui('Добавьте вычислитель для новых чатов и генерации.')
         elif not self.backend:
-            action='Войти'
-            hint=('Для входа нужен шестизначный код из приложения-аутентификатора.'
-                  if profile.get('mfa') else 'Проверьте параметры подключения и токен.')
+            action=_ui('Войти')
+            hint=(_ui('Для входа нужен шестизначный код из приложения-аутентификатора.')
+                  if profile.get('mfa') else _ui('Проверьте параметры подключения и токен.'))
         else:
             action=profile['label']
-            hint='Проверяем связь. Состояние обновится автоматически.'
-        if stale:action='Нет связи · '+action
-        self.header_connection.setText(f'Войти · {profile["label"]}' if profile and not self.backend else (action+'  ⌄' if online else action))
+            hint=_ui('Проверяем связь. Состояние обновится автоматически.')
+        if stale:action=_ui('Нет связи · ')+action
+        self.header_connection.setText((_ui('Войти · ') + f'{profile['label']}') if profile and not self.backend else (action+'  ⌄' if online else action))
         self.header_connection.setToolTip(status)
         self.header_connection.setAccessibleName(action+' · '+status)
         if self.header_connection.property('online')!=online or self.header_connection.property('tone')!=self.pal['success']:
@@ -721,14 +722,14 @@ class QtWorkspace(ProjectPanels,Updates,OperatorDialogs,NativeDialogs,Controller
     def toggle_inspector(self):
         if self.window.width()<1160:
             # Keep controls available on small windows instead of squashing the composer.
-            m=self.menu(self.window,[('Подключения',self.connect_dialog),('Авторизация',self.login_selected),('Все вычислители',self.all_servers),('Резидентность',self.models_panel),('Каталог моделей',self.model_catalog),('История нагрузки',self.history_metrics),('Задания',self.show_jobs),('Выбрать сервер',self.pick_server)]);m.exec(G.QCursor.pos());return
+            m=self.menu(self.window,[(_ui('Подключения'),self.connect_dialog),(_ui('Авторизация'),self.login_selected),(_ui('Все вычислители'),self.all_servers),(_ui('Резидентность'),self.models_panel),(_ui('Каталог моделей'),self.model_catalog),(_ui('История нагрузки'),self.history_metrics),(_ui('Задания'),self.show_jobs),(_ui('Выбрать сервер'),self.pick_server)]);m.exec(G.QCursor.pos());return
         self.set_inspector(not self._inspector_preferred)
     def pick_server(self):
-        labels=list(self.profile_ids);v,ok=W.QInputDialog.getItem(self.window,'Управляемый вычислитель','Сервер',labels,0,False)
+        labels=list(self.profile_ids);v,ok=W.QInputDialog.getItem(self.window,_ui('Управляемый вычислитель'),_ui('Сервер'),labels,0,False)
         if ok:self.compute_label.set(v);self.select_compute()
     def select_compute(self,e=None):
-        self._stale_status={};self.last_status={};self.last_poll=0;self.connection_label.setProperty('role','muted');self.connection_label.style().unpolish(self.connection_label);self.connection_label.style().polish(self.connection_label);self.modelinfo.set('Ожидает подключения');self.metrics.set('VRAM — | RAM —');self.render_metrics({});Controller.select_compute(self,e)
-        if not self.pid:self.conn.set('Нет подключения')
+        self._stale_status={};self.last_status={};self.last_poll=0;self.connection_label.setProperty('role','muted');self.connection_label.style().unpolish(self.connection_label);self.connection_label.style().polish(self.connection_label);self.modelinfo.set(_ui('Ожидает подключения'));self.metrics.set('VRAM — | RAM —');self.render_metrics({});Controller.select_compute(self,e)
+        if not self.pid:self.conn.set(_ui('Нет подключения'))
         self.refresh_connection(self.conn.get())
         self.refresh()
     def store_changed(self,cid):
@@ -775,11 +776,11 @@ class QtWorkspace(ProjectPanels,Updates,OperatorDialogs,NativeDialogs,Controller
                             self.last_status={}
                         if getattr(self,'_stale_status',None):
                             self.render_metrics(self._stale_status)
-                            self.modelinfo.set('Последний замер · нет связи')
+                            self.modelinfo.set(_ui('Последний замер · нет связи'))
                         else:
                             self.render_metrics({})
-                            self.modelinfo.set('Нет данных')
-                        self.conn.set('Нет связи · повтор через 8 с · '+user_error(e));self.connection_label.setProperty('role','danger');self.connection_label.style().unpolish(self.connection_label);self.connection_label.style().polish(self.connection_label)
+                            self.modelinfo.set(_ui('Нет данных'))
+                        self.conn.set(_ui('Нет связи · повтор через 8 с · ')+user_error(e));self.connection_label.setProperty('role','danger');self.connection_label.style().unpolish(self.connection_label);self.connection_label.style().polish(self.connection_label)
                 self.async_call(read_status,done,fail)
         except Exception as e:self.show_error(e)
         self.schedule(1000,self.poll)
@@ -792,27 +793,26 @@ class QtWorkspace(ProjectPanels,Updates,OperatorDialogs,NativeDialogs,Controller
         q=d.get('queue',{})
         self.server_queue.setVisible(bool(q))
         if q:
-            self.queue_summary.setText(('Ресурс занят' if q.get('gpu_busy') else 'Ресурс свободен')+
-                                       f" · в очереди {q.get('queued',0)} · в работе {q.get('active',0)}\n"
-                                       f"Активные устройства: {q.get('active_devices',0)}")
+            self.queue_summary.setText((_ui('Ресурс занят') if q.get('gpu_busy') else _ui('Ресурс свободен'))+
+                                       (_ui(' · в очереди ') + f'{q.get('queued', 0)}' + _ui(' · в работе ') + f'{q.get('active', 0)}' + _ui('\nАктивные устройства: ') + f'{q.get('active_devices', 0)}'))
             lifecycle=d.get('lifecycle') or {}
             if lifecycle.get('storage_fault') or False in (lifecycle.get('workers') or {}).values():
-                self.queue_summary.setText('Сбой очереди. Нужна проверка сервера.')
+                self.queue_summary.setText(_ui('Сбой очереди. Нужна проверка сервера.'))
             elif d.get('failed_at'):
-                self.queue_summary.setText('Замер не получен. Показаны последние доступные данные.')
+                self.queue_summary.setText(_ui('Замер не получен. Показаны последние доступные данные.'))
             elif q.get('queued') and 'oldest_wait_seconds' in q:
-                self.queue_summary.setText(self.queue_summary.text()+f" · ожидание до {q['oldest_wait_seconds']} с")
+                self.queue_summary.setText(self.queue_summary.text()+(_ui(' · ожидание до ') + f'{q['oldest_wait_seconds']}' + _ui(' с')))
             previous=getattr(self,'_queue_view',None)
             if previous and previous[0]==self.pid:
                 for item in q.get('own',[]):
                     if previous[1].get(item['id'])=='queued' and item['state']=='running':
-                        self.notify_desktop('Задание начало выполняться')
+                        self.notify_desktop(_ui('Задание начало выполняться'))
             self._queue_view=(self.pid,{item['id']:item['state'] for item in q.get('own',[])})
             waiting=min((x for x in q.get('own',[]) if x.get('position')),key=lambda x:x['position'],default=None)
             self.queue_position.setVisible(bool(waiting))
             if waiting:
                 pos=waiting['position']
-                self.queue_position.setText(f"Задание принято · место {pos}\nПеред вами: {pos-1} · ожидание {waiting['wait_seconds']} с")
+                self.queue_position.setText((_ui('Задание принято · место ') + f'{pos}' + _ui('\nПеред вами: ') + f'{pos - 1}' + _ui(' · ожидание ') + f'{waiting['wait_seconds']}' + _ui(' с')))
         gpu=d.get('gpu') or [];previous=self.gpu_picker.currentIndex();names=[str(x.get('name') or x.get('model') or f'GPU {i}') for i,x in enumerate(gpu)];block=C.QSignalBlocker(self.gpu_picker)
         if [self.gpu_picker.itemText(i) for i in range(self.gpu_picker.count())]!=names:
             self.gpu_picker.clear();self.gpu_picker.addItems(names);self.gpu_picker.setCurrentIndex(min(max(0,previous),len(names)-1))
@@ -821,26 +821,26 @@ class QtWorkspace(ProjectPanels,Updates,OperatorDialogs,NativeDialogs,Controller
             try:return 100*float(a)/float(b)
             except (TypeError,ValueError,ZeroDivisionError):return None
         def gb(a,b):
-            try:return f'{float(a)/1024:.1f} / {float(b)/1024:.1f} ГБ'
+            try:return (f'{float(a) / 1024:.1f}' + ' / ' + f'{float(b) / 1024:.1f}' + _ui(' ГБ'))
             except (TypeError,ValueError):return '—'
         cpu_count=cpu.get('logical',cpu.get('logical_cores',cpu.get('count')))
-        gpu_extra=' · '.join(str(g[key])+suffix for key,suffix in [('temperature',' °C'),('power_w',' Вт')] if g.get(key) is not None)
-        for k,v,txt in [('cpu',cpu.get('percent'),str(cpu_count)+' лог. ядер' if cpu_count is not None else 'Загрузка'),('gpu',g.get('utilization'),gpu_extra or 'Загрузка'),('ram',pct(r.get('used_mib'),r.get('total_mib')),gb(r.get('used_mib'),r.get('total_mib'))),('vram',pct(g.get('used_mib'),g.get('total_mib')),gb(g.get('used_mib'),g.get('total_mib')))]:
+        gpu_extra=' · '.join(str(g[key])+suffix for key,suffix in [('temperature',' °C'),('power_w',_ui(' Вт'))] if g.get(key) is not None)
+        for k,v,txt in [('cpu',cpu.get('percent'),str(cpu_count)+_ui(' лог. ядер') if cpu_count is not None else _ui('Загрузка')),('gpu',g.get('utilization'),gpu_extra or _ui('Загрузка')),('ram',pct(r.get('used_mib'),r.get('total_mib')),gb(r.get('used_mib'),r.get('total_mib'))),('vram',pct(g.get('used_mib'),g.get('total_mib')),gb(g.get('used_mib'),g.get('total_mib')))]:
             try:
                 v=float(v);self.metric_bars[k].setValue(int(max(0,min(100,v))));self.metric_labels[k].setText(f'{v:.0f}%')
             except (ValueError,TypeError):self.metric_bars[k].setValue(0);self.metric_labels[k].setText('—')
             self.metric_details[k].setText(txt or '—')
         rate=u.get('tokens_per_second',u.get('effective_tokens_per_second'))
-        try:self.speed.setText(f'{float(rate):.1f} ток/с')
+        try:self.speed.setText((f'{float(rate):.1f}' + _ui(' ток/с')))
         except (ValueError,TypeError):self.speed.setText('—')
         stamp=u.get('at',u.get('finished',u.get('timestamp')));parts=[str(u['model'])] if u.get('model') else []
         if isinstance(stamp,(int,float)) and stamp>0:parts.append(time.strftime('%d.%m %H:%M',time.localtime(stamp)))
-        self.speed.setToolTip(' · '.join(parts) or 'Последний замер · токенов/с')
+        self.speed.setToolTip(' · '.join(parts) or _ui('Последний замер · токенов/с'))
         measured=context_readout({},u)['prompt_rate']
-        self.prompt_speed.setText(f'{measured:.1f} ток/с' if measured is not None else '—')
+        self.prompt_speed.setText((f'{measured:.1f}' + _ui(' ток/с')) if measured is not None else '—')
         q=d.get('queue_counts') or {};running=q.get('running');queued=q.get('queued')
         self.jobs_value.setText(str(running) if running is not None else '—')
-        self.jobs_value.setToolTip('В очереди: '+str(queued if queued is not None else '—'))
+        self.jobs_value.setToolTip(_ui('В очереди: ')+str(queued if queued is not None else '—'))
         self.render_context(self.chats.get(self.cid),d)
     def render_context(self,chat,status=None):
         status=self.last_status if status is None else status
@@ -854,35 +854,34 @@ class QtWorkspace(ProjectPanels,Updates,OperatorDialogs,NativeDialogs,Controller
         if limit:
             left=f'{mark}{int(used):,}'.replace(',',' ') if used is not None else '—'
             self.context_usage.setText(f'{left} / {int(limit):,}'.replace(',',' ')+(f' · {percent}%' if percent is not None else ''))
-        else:self.context_usage.setText('Нет замеров для выбранного чата')
+        else:self.context_usage.setText(_ui('Нет замеров для выбранного чата'))
         self.context_meter.setVisible(percent is not None)
         self.context_meter.setValue(min(percent or 0,100))
         def display(n):return f'{int(n):,}'.replace(',',' ') if n is not None else '—'
         first=view['first']
         prompt_rate=view['prompt_rate']
-        rates=(f'{view["generation_rate"]:.1f} ток/с' if view['generation_rate'] is not None else '—')+' · '+(f'промпт {prompt_rate:.1f} ток/с' if prompt_rate is not None else 'промпт —')
-        self.context_tokens.setText(f'Вход {display(view["prompt"])} · выход {display(view["output"])}\n'
-                                    f'Генерация {rates}\nСжатия {display(view["compactions"])} · первый видимый токен '
-                                    +(f'{first:.2f} с' if first is not None else '—'))
+        rates=((f'{view['generation_rate']:.1f}' + _ui(' ток/с')) if view['generation_rate'] is not None else '—')+' · '+((_ui('промпт ') + f'{prompt_rate:.1f}' + _ui(' ток/с')) if prompt_rate is not None else _ui('промпт —'))
+        self.context_tokens.setText((_ui('Вход ') + f'{display(view['prompt'])}' + _ui(' · выход ') + f'{display(view['output'])}' + _ui('\nГенерация ') + f'{rates}' + _ui('\nСжатия ') + f'{display(view['compactions'])}' + _ui(' · первый видимый токен '))
+                                    +((f'{first:.2f}' + _ui(' с')) if first is not None else '—'))
         resident=next((row for row in receiver.get('resident',[]) if row.get('name')==receiver.get('model')),{})
         runtime=receiver.get('runtime_context') or resident.get('context_length') or view['runtime_limit']
         configured=receiver.get('context_limit') or profile.get('context')
         allocated=receiver.get('kv_cache_bytes',view['kv'])
-        cache=f'{allocated/2**20:,.0f} МиБ выделено'.replace(',',' ') if isinstance(allocated,(int,float)) and allocated>=0 else 'нет замера объёма'
+        cache=f'{allocated/2**20:,.0f} МиБ выделено'.replace(',',' ') if isinstance(allocated,(int,float)) and allocated>=0 else _ui('нет замера объёма')
         occupied=receiver.get('kv_used_bytes')
         if isinstance(occupied,(int,float)) and occupied>=0:
-            cache+=f' · занято {occupied/2**20:.0f} МиБ'
-        caption=('Окно движка '+display(runtime)) if runtime else ('Лимит профиля '+display(configured))
+            cache+=(_ui(' · занято ') + f'{occupied / 2 ** 20:.0f}' + _ui(' МиБ'))
+        caption=(_ui('Окно движка ')+display(runtime)) if runtime else (_ui('Лимит профиля ')+display(configured))
         reused=receiver.get('kv_reused_tokens_total')
         used_tokens,capacity=receiver.get('kv_used_tokens'),receiver.get('kv_capacity_tokens')
         if receiver.get('kv_state')=='unloaded':
-            cache='модель выгружена · 0 МиБ'
+            cache=_ui('модель выгружена · 0 МиБ')
         extra=''
         if type(used_tokens) is int and type(capacity) is int and capacity>0:
-            extra=f'\nЗанято сейчас: {display(used_tokens)} / {display(capacity)} ток. · {100*used_tokens/capacity:.1f}%'
+            extra=(_ui('\nЗанято сейчас: ') + f'{display(used_tokens)}' + ' / ' + f'{display(capacity)}' + _ui(' ток. · ') + f'{100 * used_tokens / capacity:.1f}' + '%')
         elif type(reused) is int:
-            extra='\nИз кэша с запуска: '+display(reused)+' ток.'
-        self.context_cache.setToolTip('Занятость в токенах берётся из живых слотов движка. Это не объём в байтах.')
+            extra=_ui('\nИз кэша с запуска: ')+display(reused)+_ui(' ток.')
+        self.context_cache.setToolTip(_ui('Занятость в токенах берётся из живых слотов движка. Это не объём в байтах.'))
         self.context_cache.setText(caption+'\nKV Cache: '+cache+extra)
     def set_filter(self,which):
         if which=='server':self.filter_server.set(not self.filter_server.get())
@@ -900,7 +899,7 @@ class QtWorkspace(ProjectPanels,Updates,OperatorDialogs,NativeDialogs,Controller
         spaces=[s for s in self.store.spaces() if (not s.get('hidden_navigation') or s['id'] in known_spaces) and (self.all_chats or s['id']==self.sid)
                 and (s['id'] in known_spaces or not narrowed and not s.get('assistant_only'))]
         if independent_rows and (self.all_chats or any(c['space']==self.sid for c in independent_rows)):
-            spaces.append({'id':'@independent','title':'Независимые чаты','independent_group':True})
+            spaces.append({'id':'@independent','title':_ui('Независимые чаты'),'independent_group':True})
         for c in rows:
             ident=c['id'];meta=c['ui'];state=c.get('status');compute=self.profiles.get(c.get('compute'),{}).get('label','—')
             display.append({'id':ident,'space':'@independent' if c.get('independent') else c['space'],'title':c['title'],'updated':c['updated'],
@@ -913,10 +912,10 @@ class QtWorkspace(ProjectPanels,Updates,OperatorDialogs,NativeDialogs,Controller
         self.listbox.update(display,spaces,self.cid,show_recent=self.all_chats and not narrowed,
                             expand_matches=bool(self.search.get().strip()),projects=projects)
         filters=[]
-        if self.archived.get():filters.append('Архив')
-        if self.filter_server.get():filters.append('Только выбранный сервер')
+        if self.archived.get():filters.append(_ui('Архив'))
+        if self.filter_server.get():filters.append(_ui('Только выбранный сервер'))
         if not self.all_chats and self.sid:filters.append(self.store.space(self.sid)['title'])
-        if narrowed and not rows:filters.append('Ничего не найдено')
+        if narrowed and not rows:filters.append(_ui('Ничего не найдено'))
         self.filter_caption.setText(' · '.join(filters));self.filter_caption.setVisible(bool(filters))
     def show_all_spaces(self):
         self.all_chats=True
@@ -939,30 +938,30 @@ class QtWorkspace(ProjectPanels,Updates,OperatorDialogs,NativeDialogs,Controller
                 try:self.set_chat_compute_model(ident)
                 except Exception as error:self.status.set(user_error(error))
             action.triggered.connect(lambda _,fn=choose_compute:fn())
-            models=menu.addMenu('Модели · '+profile['label'])
+            models=menu.addMenu(_ui('Модели · ')+profile['label'])
             models.setProperty('computeId',profile['id'])
             models.aboutToShow.connect(lambda m=models,p=dict(profile):self.load_compute_models(m,p))
         if not self.profiles:
-            action=menu.addAction('Добавить вычислитель…');action.triggered.connect(self.connect_dialog)
+            action=menu.addAction(_ui('Добавить вычислитель…'));action.triggered.connect(self.connect_dialog)
         self.popup_menu(menu,self.compute_button.mapToGlobal(self.compute_button.rect().bottomLeft()))
     def load_compute_models(self,menu,profile,force=False):
         ident=profile['id'];chat=self.store.chat(self.cid) if self.cid else None
         if menu.property('loaded') and not force:return
         menu.clear();menu.setProperty('loaded',False)
-        default=menu.addAction('Модель сервера по умолчанию')
+        default=menu.addAction(_ui('Модель сервера по умолчанию'))
         default.setCheckable(True);default.setChecked(not chat or chat.get('compute')!=ident or not chat.get('model'))
         default.triggered.connect(lambda: self.set_chat_compute_model(ident,''))
-        menu.addSeparator();waiting=menu.addAction('Получение списка моделей…');waiting.setEnabled(False)
+        menu.addSeparator();waiting=menu.addAction(_ui('Получение списка моделей…'));waiting.setEnabled(False)
         try:backend=self.backend_for(profile)
         except Exception as error:
-            menu.clear();menu.addAction('Вход требуется: '+profile['label']).setEnabled(False)
-            login=menu.addAction('Войти…');login.triggered.connect(lambda: self.login_profile(profile))
-            menu.addAction('Модель сервера по умолчанию').triggered.connect(lambda: self.set_chat_compute_model(ident,''))
+            menu.clear();menu.addAction(_ui('Вход требуется: ')+profile['label']).setEnabled(False)
+            login=menu.addAction(_ui('Войти…'));login.triggered.connect(lambda: self.login_profile(profile))
+            menu.addAction(_ui('Модель сервера по умолчанию')).triggered.connect(lambda: self.set_chat_compute_model(ident,''))
             return
         def loaded(data):
             if not isValid(menu):return
             menu.clear();menu.setProperty('loaded',True)
-            default=menu.addAction('Модель сервера по умолчанию');default.setCheckable(True)
+            default=menu.addAction(_ui('Модель сервера по умолчанию'));default.setCheckable(True)
             active=self.store.chat(self.cid) if self.cid else None
             default.setChecked(not active or active.get('compute')!=ident or not active.get('model') and not active.get('media_model'))
             default.triggered.connect(lambda:self.set_chat_compute_model(ident,''))
@@ -977,13 +976,13 @@ class QtWorkspace(ProjectPanels,Updates,OperatorDialogs,NativeDialogs,Controller
             configured=profile.get('model')
             if configured and configured not in seen:names.insert(0,str(configured));seen.add(str(configured))
             if names:
-                text_menu=menu.addMenu('Текстовые модели')
+                text_menu=menu.addMenu(_ui('Текстовые модели'))
                 for name in names:
                     item=text_menu.addAction(name);item.setCheckable(True)
                     item.setChecked(bool(active and active.get('compute')==ident and active.get('model')==name))
                     item.triggered.connect(lambda _,value=name:self.set_chat_compute_model(ident,value))
             selected=active.get('media_model') if active and active.get('compute')==ident else None
-            for kind,title in (('image','Генерация изображений'),('video','Генерация видео')):
+            for kind,title in (('image',_ui('Генерация изображений')),('video',_ui('Генерация видео'))):
                 rows=[row for row in media.values() if row.get('kind')==kind]
                 if not rows:continue
                 submenu=menu.addMenu(title)
@@ -992,28 +991,28 @@ class QtWorkspace(ProjectPanels,Updates,OperatorDialogs,NativeDialogs,Controller
                     item.setChecked(bool(selected and selected.get('id')==name))
                     item.triggered.connect(lambda _,value=dict(row):self.set_chat_media_model(ident,value))
             if not names and not media:
-                empty=menu.addAction('Список моделей пуст или не опубликован');empty.setEnabled(False)
-            refresh=menu.addAction('Обновить список');refresh.triggered.connect(lambda:self.load_compute_models(menu,profile,True))
+                empty=menu.addAction(_ui('Список моделей пуст или не опубликован'));empty.setEnabled(False)
+            refresh=menu.addAction(_ui('Обновить список'));refresh.triggered.connect(lambda:self.load_compute_models(menu,profile,True))
         def failed(error):
             if isValid(menu):
-                menu.clear();menu.addAction('Каталог моделей недоступен').setEnabled(False)
+                menu.clear();menu.addAction(_ui('Каталог моделей недоступен')).setEnabled(False)
                 detail=menu.addAction(str(error)[:160]);detail.setEnabled(False)
-                retry=menu.addAction('Повторить');retry.triggered.connect(lambda:self.load_compute_models(menu,profile,True))
+                retry=menu.addAction(_ui('Повторить'));retry.triggered.connect(lambda:self.load_compute_models(menu,profile,True))
         self.async_call(lambda:backend.api.call('/desktop/v1/models?details=1') if isinstance(backend,Managed) else backend.status(),loaded,failed,guard=False)
     def supervisor_menu(self):
         if not self.cid:
             self.set_supervisor_enabled(not bool(self.settings.get('supervisor_enabled',True)));return
         chat=self.store.chat(self.cid);menu=W.QMenu(self.supervisor_button)
         enabled=bool(chat.get('supervisor_enabled',self.store.global_supervisor_enabled()))
-        toggle=menu.addAction('Супервизор включён' if enabled else 'Супервизор выключен')
+        toggle=menu.addAction(_ui('Супервизор включён') if enabled else _ui('Супервизор выключен'))
         toggle.setCheckable(True);toggle.setChecked(enabled)
         toggle.triggered.connect(lambda checked:self.set_supervisor_enabled(checked))
-        permissions=menu.addMenu('Режим полномочий')
-        labels={'readonly':'Только чтение','workspace':'Доступ в рамках проекта','full':'Полный доступ'}
+        permissions=menu.addMenu(_ui('Режим полномочий'))
+        labels={'readonly':_ui('Только чтение'),'workspace':_ui('Доступ в рамках проекта'),'full':_ui('Полный доступ')}
         for ident,title in labels.items():
             item=permissions.addAction(title);item.setCheckable(True);item.setChecked(chat.get('permissions')==ident)
             item.triggered.connect(lambda _,mode=ident:self.set_chat_permissions(mode))
-        verification=menu.addMenu('Режим проверки ответа')
+        verification=menu.addMenu(_ui('Режим проверки ответа'))
         from .turn_core import VERIFICATION_MODES
         names={'fast':'Fast','balanced':'Balanced','verified':'Verified','deep':'Deep Verification'}
         for mode in VERIFICATION_MODES:
@@ -1029,7 +1028,7 @@ class QtWorkspace(ProjectPanels,Updates,OperatorDialogs,NativeDialogs,Controller
         self.cache_composer();self.cid=sel[0];c=self.store.chat(self.cid);self.sid=c['space'];self.settings['space_id']=self.sid;self.save_settings();meta=self.ux.get(self.cid);text,files=self.composer_cache.get(self.cid,(meta.get('draft',''),meta.get('files',[])));self.input.setPlainText(text);self.files=files[:];self.update_files();self.info.set(meta.get('title',c['title']));self.set_chat_layout(c['mode']);self.latest_history();self.draft.set(self.drafts.get(self.cid,''));self.input.setFocus()
         if c.get('compute') in self.profiles:
             self.pid=c['compute'];self.compute_label.set(next((name for name,ident in self.profile_ids.items() if ident==self.pid),self.profiles[self.pid]['label']))
-            try:self.backend=self.backend_for(self.profiles[self.pid]);self.conn.set(self.profiles[self.pid]['label']+' · выбран для чата')
+            try:self.backend=self.backend_for(self.profiles[self.pid]);self.conn.set(self.profiles[self.pid]['label']+_ui(' · выбран для чата'))
             except Exception as error:self.backend=None;self.conn.set(user_error(error))
             self.last_poll=0;self._stale_status={};self.last_status={}
         self.sync_remote_chat_settings(c)
@@ -1046,7 +1045,7 @@ class QtWorkspace(ProjectPanels,Updates,OperatorDialogs,NativeDialogs,Controller
         if row.get('kind')=='group' and not row.get('recent'):
             sid=row['group_id']
             if sid=='@independent':
-                self.popup_menu(self.menu(self.listbox.widget,[('Независимый чат',lambda:self.new_chat(independent=True))]),self.listbox.widget.mapToGlobal(pos))
+                self.popup_menu(self.menu(self.listbox.widget,[(_ui('Независимый чат'),lambda:self.new_chat(independent=True))]),self.listbox.widget.mapToGlobal(pos))
                 return
             if row.get('project_group'):
                 sid=row['space'];root=row['root']
@@ -1058,31 +1057,31 @@ class QtWorkspace(ProjectPanels,Updates,OperatorDialogs,NativeDialogs,Controller
                 def edit_project():
                     project=next((x for x in self.store.projects(sid) if x['root']==root),None)
                     self.project_dialog(sid,project)
-                self.popup_menu(self.menu(self.listbox.widget,[('Быстрый чат в проекте',create_for_project),
-                          ('Настроить новый чат в проекте…',configure_for_project),
-                          ('Память и индекс проекта',edit_project)]),self.listbox.widget.mapToGlobal(pos))
+                self.popup_menu(self.menu(self.listbox.widget,[(_ui('Быстрый чат в проекте'),create_for_project),
+                          (_ui('Настроить новый чат в проекте…'),configure_for_project),
+                          (_ui('Память и индекс проекта'),edit_project)]),self.listbox.widget.mapToGlobal(pos))
                 return
             entries=self.space_menu_entries(sid,row)
             self.popup_menu(self.menu(self.listbox.widget,entries),self.listbox.widget.mapToGlobal(pos))
             return
         if row.get('kind')!='chat':return
         self.listbox.widget.setCurrentIndex(idx)
-        self.popup_menu(self.menu(self.listbox.widget,[('Переименовать',lambda:self.chat_action('rename')),('Закрепить / открепить',lambda:self.chat_action('pin')),('Архив / вернуть',lambda:self.chat_action('archive')),('Экспорт Markdown',lambda:self.chat_action('export')),('Удалить локальную историю',lambda:self.chat_action('delete')),('Сменить вычислитель',self.rebind_chat),('О программе',self.about)]),self.listbox.widget.mapToGlobal(pos))
+        self.popup_menu(self.menu(self.listbox.widget,[(_ui('Переименовать'),lambda:self.chat_action('rename')),(_ui('Закрепить / открепить'),lambda:self.chat_action('pin')),(_ui('Архив / вернуть'),lambda:self.chat_action('archive')),(_ui('Экспорт Markdown'),lambda:self.chat_action('export')),(_ui('Удалить локальную историю'),lambda:self.chat_action('delete')),(_ui('Сменить вычислитель'),self.rebind_chat),(_ui('О программе'),self.about)]),self.listbox.widget.mapToGlobal(pos))
     def space_menu_entries(self,sid,row=None):
         row=row or {}
-        entries=[('Показать только это пространство',lambda:self.show_current_space(sid))]
+        entries=[(_ui('Показать только это пространство'),lambda:self.show_current_space(sid))]
         if not row.get('assistant'):
-            entries.extend([('Быстрый чат в пространстве',lambda:self.quick_chat_in_context(sid)),
-                            ('Новый проект',lambda:self.project_dialog(sid)),
-                            ('Параметры пространства',lambda:self.space_dialog(True,space_id=sid))])
+            entries.extend([(_ui('Быстрый чат в пространстве'),lambda:self.quick_chat_in_context(sid)),
+                            (_ui('Новый проект'),lambda:self.project_dialog(sid)),
+                            (_ui('Параметры пространства'),lambda:self.space_dialog(True,space_id=sid))])
             preset=PRESETS.get(sid)
             if preset and preset[-1] in ('quality','fast'):
-                entries.insert(1,('Создать по шаблону «'+preset[0]+'»',
+                entries.insert(1,(_ui('Создать по шаблону «')+preset[0]+'»',
                                   lambda:self.quick_chat_in_context(sid,mode=preset[-1])))
             if sid in ('rkt-infra','external environment-infra'):
-                entries.append(('Основное пространство удалить нельзя',None))
+                entries.append((_ui('Основное пространство удалить нельзя'),None))
             else:
-                entries.append((None,None));entries.append(('Удалить пространство',lambda:self.delete_space(sid)))
+                entries.append((None,None));entries.append((_ui('Удалить пространство'),lambda:self.delete_space(sid)))
         return entries
     def reset_view(self):
         self.scroll.invalidate_tail()
@@ -1098,12 +1097,12 @@ class QtWorkspace(ProjectPanels,Updates,OperatorDialogs,NativeDialogs,Controller
             outer=self.welcome_layout;outer.addStretch(1)
             panel=ReadingColumn();panel.setMaximumWidth(500)
             l=W.QVBoxLayout(panel);l.setContentsMargins(0,0,0,0);l.setSpacing(13)
-            title=label('Что хотите сделать?','welcomeTitle',True)
+            title=label(_ui('Что хотите сделать?'),'welcomeTitle',True)
             title.setAlignment(Qt.AlignmentFlag.AlignCenter);l.addWidget(title)
             choices=W.QHBoxLayout();choices.setSpacing(10);l.addLayout(choices)
-            cards=[('Новый чат',PRESETS[DEFAULT][0]+' · разработка',lambda:self.quick_chat(DEFAULT),'compose')] if DEFAULT in PRESETS else [('Создать пространство','Локальный проект',lambda:self.space_dialog(False),'compose')]
+            cards=[(_ui('Новый чат'),PRESETS[DEFAULT][0]+_ui(' · разработка'),lambda:self.quick_chat(DEFAULT),'compose')] if DEFAULT in PRESETS else [(_ui('Создать пространство'),_ui('Локальный проект'),lambda:self.space_dialog(False),'compose')]
             if MEDIA_PRESET:
-                cards.append((PRESETS[MEDIA_PRESET][0],'Изображения, видео и голос',lambda:self.quick_chat(MEDIA_PRESET),'image'))
+                cards.append((PRESETS[MEDIA_PRESET][0],_ui('Изображения, видео и голос'),lambda:self.quick_chat(MEDIA_PRESET),'image'))
             for name,description,fn,icon in cards:
                 tile,content=box('card',10,5)
                 action=self.newbtn(name,fn,'nav',icon);content.addWidget(action)
@@ -1123,10 +1122,10 @@ class QtWorkspace(ProjectPanels,Updates,OperatorDialogs,NativeDialogs,Controller
             self.scroll.set_tail_pinned(True)
             self.scroll.sync_tail()
     def message(self,text,who,at=0,seq=None):
-        self.remove_welcome();return self.scroll.records.append(kind=who,title='Вы' if who=='user' else 'RKT AI',text=str(text),at=at,seq=seq)
+        self.remove_welcome();return self.scroll.records.append(kind=who,title=_ui('Вы') if who=='user' else 'RKT AI',text=str(text),at=at,seq=seq)
     def card(self,seq,title,detail,tag='card',status=None,tool=None):
         self.remove_welcome()
-        r=self.scroll.records.append(kind='action',title=str(title),text=str(detail),seq=seq,tool=tool,status=status or ('Готово' if tag=='ok' else 'Ошибка' if tag=='error' else 'Выполняется'))
+        r=self.scroll.records.append(kind='action',title=str(title),text=str(detail),seq=seq,tool=tool,status=status or (_ui('Готово') if tag=='ok' else _ui('Ошибка') if tag=='error' else _ui('Выполняется')))
         return CardHandle(self.scroll.records,r)
     def attachment_links(self,seq,event):
         names=event.get('attachments',[]);folder=self.store.path.parent/'attachments'/self.cid
@@ -1149,9 +1148,9 @@ class QtWorkspace(ProjectPanels,Updates,OperatorDialogs,NativeDialogs,Controller
     def older_history(self):
         if not self.cid or not self._first_seq:return
         page=self.store.event_page(self.cid,self._first_seq)
-        if not page:return self.status.set('Начало истории')
+        if not page:return self.status.set(_ui('Начало истории'))
         self.scroll.set_tail_pinned(False)
-        self.reset_view();self.cursor=page[0][0]-1;self._history_end=page[-1][0];self.read_events();self.scroll.verticalScrollBar().setValue(0);self.status.set('Предыдущая страница. «Последние» возвращает к текущей работе.')
+        self.reset_view();self.cursor=page[0][0]-1;self._history_end=page[-1][0];self.read_events();self.scroll.verticalScrollBar().setValue(0);self.status.set(_ui('Предыдущая страница. «Последние» возвращает к текущей работе.'))
     def update_progress(self,chat,active):
         state=chat.get('status') if chat else None
         show=self._history_end is None and (active or state in ('queued','running','submitting','stop_requested'))
@@ -1161,15 +1160,15 @@ class QtWorkspace(ProjectPanels,Updates,OperatorDialogs,NativeDialogs,Controller
             if self._progress_row:
                 self.scroll.records.remove(self._progress_row);self._progress_row=None
             return
-        phase,started=self._phase or ('Готовлю запрос',None)
+        phase,started=self._phase or (_ui('Готовлю запрос'),None)
         if self.cid in self._stopping or state=='stop_requested':
-            phase,started='Останавливаю задание',None
+            phase,started=_ui('Останавливаю задание'),None
         elif self.approval_counts.get(self.cid):
-            phase,started='Ожидает подтверждения',None
+            phase,started=_ui('Ожидает подтверждения'),None
         elif state in ('queued','submitting'):
-            phase,started=('Задание в очереди' if state=='queued' else 'Отправляю запрос'),None
+            phase,started=(_ui('Задание в очереди') if state=='queued' else _ui('Отправляю запрос')),None
         elif self._live:
-            phase='Генерирую ответ'
+            phase=_ui('Генерирую ответ')
         # Without an event timestamp report only time observed in this phase.
         now=time.monotonic()
         key=(self.cid,phase)
@@ -1181,7 +1180,7 @@ class QtWorkspace(ProjectPanels,Updates,OperatorDialogs,NativeDialogs,Controller
         if chat.get('mode')!='assistant':
             self.task_title.setText(chat['title'])
             steps=(chat.get('task_progress') or chat.get('task_state') or {}).get('steps')
-            self.task_phase.setText(phase+(' · '+detail if detail else '')+(' · шаг '+str(steps+1) if steps is not None else ''))
+            self.task_phase.setText(phase+(' · '+detail if detail else '')+(_ui(' · шаг ')+str(steps+1) if steps is not None else ''))
             self.render_task_panel(chat)
         if self._progress_row:
             self.scroll.records.change(self._progress_row,title=phase,text=detail)
@@ -1211,7 +1210,7 @@ class QtWorkspace(ProjectPanels,Updates,OperatorDialogs,NativeDialogs,Controller
             if media and ((kind=='tool_result' and e.get('ok')) or
                           (kind=='supervisor' and e.get('action')=='pass') or
                           (kind=='permission_decision' and e.get('allowed'))):
-                if kind=='tool_result':self._phase=('Обрабатываю результат',e.get('at'))
+                if kind=='tool_result':self._phase=(_ui('Обрабатываю результат'),e.get('at'))
                 self.insert_event(seq,e)
                 continue
             if kind=='user':
@@ -1224,30 +1223,30 @@ class QtWorkspace(ProjectPanels,Updates,OperatorDialogs,NativeDialogs,Controller
             if kind!='text' and self.remote_text and kind in ('user','tool_start','terminal'):
                 self.draft.set('');self.message(self.remote_text,'assistant',e.get('at',0));self.remote_text=''
             if kind=='user':
-                self._phase=('Готовлю запрос',e.get('at'))
+                self._phase=(_ui('Готовлю запрос'),e.get('at'))
                 self.message(text,'user',e.get('at',0),seq);self.attachment_links(seq,e)
             elif kind=='answer':self.draft.set('');self._reply_row=self.message(text,'assistant',e.get('at',0),seq)
             elif kind=='text':self.remote_text=(self.remote_text+text)[-64000:];self.draft.set(self.remote_text[-16000:])
             elif kind=='tool_start':
                 name=e.get('name','')
-                self._phase=('Выполняется локальный PowerShell' if name=='run_powershell' else tool_label(name),e.get('at'))
+                self._phase=(_ui('Выполняется локальный PowerShell') if name=='run_powershell' else tool_label(name),e.get('at'))
                 self.draft.set('')
                 self._tool_cards.setdefault(name,[]).append(self.card(seq,tool_label(name),e.get('detail',''),tool=name))
             elif kind=='tool_result':
                 name=e.get('name','')
-                self._phase=('Обрабатываю результат',e.get('at'))
+                self._phase=(_ui('Обрабатываю результат'),e.get('at'))
                 pending=self._tool_cards.get(name,[])
                 if pending:
                     handle=pending.pop(0);handle.complete(text,bool(e.get('ok')))
                     if e.get('ok'):self.scroll.records.group_read(handle.row)
                 else:self.card(seq,tool_label(name),'',tool=name).complete(text,bool(e.get('ok')))
             elif kind=='supervisor':
-                labels={'correct':'изменил подход','verify':'запросил проверку','defer':'отметил блокер',
-                        'replace_answer':'исправил ответ','ask_user':'запросил уточнение',
-                        'restore':'восстановил контекст','alternative':'предложил альтернативу',
-                        'reorder':'изменил порядок действий','split':'предложил разбить задачу',
-                        'retry':'предложил исправленный повтор'}
-                title='Supervisor подготовил сводку' if e.get('brief_updated') and e.get('action')=='pass' else 'Supervisor '+labels.get(e.get('action'),'проверил результат')
+                labels={'correct':_ui('изменил подход'),'verify':_ui('запросил проверку'),'defer':_ui('отметил блокер'),
+                        'replace_answer':_ui('исправил ответ'),'ask_user':_ui('запросил уточнение'),
+                        'restore':_ui('восстановил контекст'),'alternative':_ui('предложил альтернативу'),
+                        'reorder':_ui('изменил порядок действий'),'split':_ui('предложил разбить задачу'),
+                        'retry':_ui('предложил исправленный повтор')}
+                title=_ui('Supervisor подготовил сводку') if e.get('brief_updated') and e.get('action')=='pass' else 'Supervisor '+labels.get(e.get('action'),_ui('проверил результат'))
                 handle=self.card(seq,title,supervisor_details(e),tag='ok')
                 key=(e.get('task'),e.get('action'),title)
                 self.scroll.records.change(handle.row,supervisor_key=key)
@@ -1256,53 +1255,53 @@ class QtWorkspace(ProjectPanels,Updates,OperatorDialogs,NativeDialogs,Controller
                 title,detail=supervisor_effect_details(e.get('effect') or {})
                 self.card(seq,title,detail,tag='ok')
             elif kind=='permission_decision':
-                sources={'operator':'оператор','supervisor':'Supervisor','policy':'политика',
-                         'prior_permission':'ранее предоставленное разрешение'}
-                verdict='разрешено' if e.get('allowed') else 'не разрешено'
+                sources={'operator':_ui('оператор'),'supervisor':'Supervisor','policy':_ui('политика'),
+                         'prior_permission':_ui('ранее предоставленное разрешение')}
+                verdict=_ui('разрешено') if e.get('allowed') else _ui('не разрешено')
                 detail='\n'.join(filter(None,(e.get('tool'),e.get('resource'),e.get('rule'),e.get('reason'))))
                 self.card(seq,'Permission Engine: '+verdict+' · '+sources.get(e.get('source'),'—'),detail,
                           tag='ok' if e.get('allowed') else 'warn')
             elif kind=='activity':
-                phases={'Waiting for GPU':'Ожидаю вычислитель','LLM inference started':'Запрос у модели · жду вывод',
-                        'Подготовка модели':'Подготовка модели','Продолжение с сохранённого состояния':'Возобновляю задачу',
-                        'Ищу в интернете':'Ищу в интернете','Читаю публичную страницу':'Читаю публичную страницу'}
+                phases={'Waiting for GPU':_ui('Ожидаю вычислитель'),'LLM inference started':_ui('Запрос у модели · жду вывод'),
+                        'Подготовка модели':_ui('Подготовка модели'),'Продолжение с сохранённого состояния':_ui('Возобновляю задачу'),
+                        'Ищу в интернете':_ui('Ищу в интернете'),'Читаю публичную страницу':_ui('Читаю публичную страницу')}
                 phase=phases.get(text)
                 if phase:self._phase=(phase,e.get('at'))
-                elif text.startswith('Step '):self._phase=('Готовлю следующий шаг',e.get('at'))
+                elif text.startswith('Step '):self._phase=(_ui('Готовлю следующий шаг'),e.get('at'))
                 elif not media and text.startswith(('Применены дополнительные','Previous inference superseded','Context compacted','Inference transport interrupted')):
-                    self.card(seq,'Состояние задачи',text)
+                    self.card(seq,_ui('Состояние задачи'),text)
             elif kind=='terminal':
                 self._phase=None
                 self.draft.set('')
                 terminal=e.get('status')
                 success=terminal in ('done','responded')
                 if success and getattr(self,'_reply_row',None) is not None:
-                    caption='Готово'
+                    caption=_ui('Готово')
                     start=getattr(self,'_turn_started',None)
                     end=e.get('at')
                     if isinstance(start,(int,float)) and isinstance(end,(int,float)) and 0<end-start<86400:
                         minutes,seconds=divmod(max(1,round(end-start)),60)
-                        caption+=' за '+(f'{minutes} мин ' if minutes else '')+f'{seconds} с'
+                        caption+=_ui(' за ')+((f'{minutes}' + _ui(' мин ')) if minutes else '')+(f'{seconds}' + _ui(' с'))
                     self.scroll.records.change(self._reply_row,completion=caption)
                     self._reply_row=None
                 if (not media and c['mode']!='assistant') or not success or text:
-                    self.card(seq,STATES.get(terminal,terminal or 'Задача'),text,'ok' if success else 'card',status=STATES.get(terminal,terminal or 'Завершено'))
+                    self.card(seq,STATES.get(terminal,terminal or _ui('Задача')),text,'ok' if success else 'card',status=STATES.get(terminal,terminal or _ui('Завершено')))
             elif kind=='artifact':
-                ident=str(seq);self.artifacts[ident]=e;self.append_table(self.arttree,ident,(e['name'],f"{e.get('size',0)/1024:.1f} КиБ"))
+                ident=str(seq);self.artifacts[ident]=e;self.append_table(self.arttree,ident,(e['name'],(f'{e.get('size', 0) / 1024:.1f}' + _ui(' КиБ'))))
                 self.file_card(e['name'],lambda i=ident:self.open_chat_artifact(i),e.get('path'),lambda i=ident:self.save_chat_artifact(i))
             if kind not in ('user','answer','text','draft'):self.insert_event(seq,e)
         ctx=c.get('context_status',{})
         obs=ctx.get('actual_prompt_tokens');est=ctx.get('estimated_prompt_tokens')
         profile=self.profiles.get(c.get('compute'),{}).get('label','—')
-        mode='Обычный чат' if c['mode']=='assistant' else 'Инженерный чат' if c['mode']=='professional' else MODES.get(c['mode'],c['mode'])
-        location=ENUM_LABELS.get(c.get('execution','client'),'Клиент')
+        mode=_ui('Обычный чат') if c['mode']=='assistant' else _ui('Инженерный чат') if c['mode']=='professional' else MODES.get(c['mode'],c['mode'])
+        location=ENUM_LABELS.get(c.get('execution','client'),_ui('Клиент'))
         self.chat_meta.set(' · '.join((mode,profile,location)))
         self.render_context(c)
         context_used=obs if obs is not None else '≈'+str(est) if est is not None else '—'
-        project='Без доступа к проекту' if c['mode']=='assistant' else c.get('server_project') or c.get('project','')
-        self.state.set(f'{project} · {self.status_text(c)} · Контекст {context_used} / {ctx.get("limit") or c["context"]}')
+        project=_ui('Без доступа к проекту') if c['mode']=='assistant' else c.get('server_project') or c.get('project','')
+        self.state.set((f'{project}' + ' · ' + f'{self.status_text(c)}' + _ui(' · Контекст ') + f'{context_used}' + ' / ' + f'{ctx.get('limit') or c['context']}'))
         queued=len(self.ux.queued(self.cid))
-        self.queue_notice.set(f'В очереди: {queued}' if queued else '')
+        self.queue_notice.set((_ui('В очереди: ') + f'{queued}') if queued else '')
         if self.tabs.currentWidget()==self.tasks_tab:self.render_task_panel(c)
         if self.cursor!=prior:
             target=self._history_end
@@ -1323,7 +1322,7 @@ class QtWorkspace(ProjectPanels,Updates,OperatorDialogs,NativeDialogs,Controller
         if value==self._last_rendered:return
         self._last_rendered=value
         if self._live:self.scroll.records.change(self._live,text=value)
-        else:self.remove_welcome();self._live=self.scroll.records.append(kind='stream',title='Выполняется',text=value)
+        else:self.remove_welcome();self._live=self.scroll.records.append(kind='stream',title=_ui('Выполняется'),text=value)
     def toggle_checklist(self,armed):
         if self.cid and any(row.get('checklist') for row in self.ux.queued(self.cid)):
             self.ux.update(self.cid,checklist_armed=armed)
@@ -1342,52 +1341,52 @@ class QtWorkspace(ProjectPanels,Updates,OperatorDialogs,NativeDialogs,Controller
             self.queue_mode.set(armed)
             waiting=(queued[0]['state']=='attention' or bool(queued[0].get('notice'))
                      or c['status'] not in ('idle','done','responded') and not active)
-            self.queue_notice.set(f'Чек-лист: {len(checklist)}'+(' · на паузе' if waiting or not armed else ''))
+            self.queue_notice.set((_ui('Чек-лист: ') + f'{len(checklist)}')+(_ui(' · на паузе') if waiting or not armed else ''))
         else:
-            self.queue_notice.set(f'В очереди: {len(queued)}' if queued else '')
+            self.queue_notice.set((_ui('В очереди: ') + f'{len(queued)}') if queued else '')
         self.queue_check.setVisible(active or bool(checklist) or self.queue_mode.get())
         profile=self.profiles.get(c.get('compute') or self.pid,{}) if c else self.profiles.get(self.pid or self.settings.get('compute_id'),{})
         space=self.store.space(c['space']) if c else (self.store.space(self.sid) if self.sid else {})
         selected_media=c.get('media_model') if c else None
-        model_name=(selected_media.get('id') if isinstance(selected_media,dict) else None) or (c.get('model') if c else None) or (self.last_status.get('llm') or {}).get('model') or profile.get('model') or 'Модель сервера'
+        model_name=(selected_media.get('id') if isinstance(selected_media,dict) else None) or (c.get('model') if c else None) or (self.last_status.get('llm') or {}).get('model') or profile.get('model') or _ui('Модель сервера')
         crumb=str(space.get('title') or '') if space else ''
         self.breadcrumb.setText(self.breadcrumb.fontMetrics().elidedText(crumb,Qt.TextElideMode.ElideRight,180)+'    /' if crumb else '')
         self.breadcrumb.setToolTip(crumb)
-        compute_name=profile.get('label') or 'Вычислитель'
+        compute_name=profile.get('label') or _ui('Вычислитель')
         if isinstance(selected_media,dict):
-            kind_label='модель изображений' if selected_media.get('kind')=='image' else 'модель видео'
-            media_name=selected_media.get('label') or selected_media.get('name') or selected_media.get('id') or 'выбрана'
+            kind_label=_ui('модель изображений') if selected_media.get('kind')=='image' else _ui('модель видео')
+            media_name=selected_media.get('label') or selected_media.get('name') or selected_media.get('id') or _ui('выбрана')
             choice=str(media_name)
             compute_detail=f'{kind_label}: {media_name}'
         else:
-            choice=compute_name+' · медиа не выбрано'
-            compute_detail='Модель изображений/видео: не выбрана. Для генерации откройте «Модели · '+compute_name+'» и выберите image pipeline.'
-        text_model=(c.get('model') if c else None) or profile.get('model') or 'модель сервера по умолчанию'
+            choice=compute_name+_ui(' · медиа не выбрано')
+            compute_detail=_ui('Модель изображений/видео: не выбрана. Для генерации откройте «Модели · ')+compute_name+_ui('» и выберите image pipeline.')
+        text_model=(c.get('model') if c else None) or profile.get('model') or _ui('модель сервера по умолчанию')
         tight=self.compose_column.width()<710
         self.supervisor_button.setMaximumWidth(54 if tight else 330)
         self.supervisor_button.setIconSize(C.QSize(20,20))
         self.compute_button.setMaximumWidth(144 if tight else 300)
         self.compute_button.setText(self.compute_button.fontMetrics().elidedText(str(choice),Qt.TextElideMode.ElideRight,82 if tight else 232)+' ▾')
-        description='Вычислитель: '+compute_name+'\nТекстовая модель: '+str(text_model)+'\n'+compute_detail
+        description=_ui('Вычислитель: ')+compute_name+_ui('\nТекстовая модель: ')+str(text_model)+'\n'+compute_detail
         self.compute_button.setToolTip(description)
         self.compute_button.setAccessibleName(description.replace('\n','. '))
         enabled=bool(c.get('supervisor_enabled',self.store.global_supervisor_enabled())) if c else bool(self.settings.get('supervisor_enabled',True))
-        self.supervisor_button.setText('Супервизор '+('включён' if enabled else 'выключен') if not tight else '')
-        self.supervisor_button.setAccessibleName('Супервизор '+('включён' if enabled else 'выключен'))
-        permission_names={'readonly':'Только чтение','workspace':'Доступ в рамках проекта','full':'Полный доступ'}
-        self.permission_caption.setText(permission_names.get(c.get('permissions'),'Доступ в рамках проекта') if c else '')
+        self.supervisor_button.setText(_ui('Супервизор ')+(_ui('включён') if enabled else _ui('выключен')) if not tight else '')
+        self.supervisor_button.setAccessibleName(_ui('Супервизор ')+(_ui('включён') if enabled else _ui('выключен')))
+        permission_names={'readonly':_ui('Только чтение'),'workspace':_ui('Доступ в рамках проекта'),'full':_ui('Полный доступ')}
+        self.permission_caption.setText(permission_names.get(c.get('permissions'),_ui('Доступ в рамках проекта')) if c else '')
         self.permission_caption.setVisible(bool(c) and (active or bool(self.files) or bool(checklist)))
         self.aux_bar.setVisible(bool(c) and (active or bool(queued) or bool(self.files) or c.get('mode')=='assistant' or self.queue_mode.get()))
         self.supervisor_button.setToolTip(self.supervisor_button.accessibleName()+' · '+self.permission_caption.text())
         self.chat_meta.set(' · '.join(v for v in (space.get('title'),profile.get('label'),str(model_name),
                                                   (MODES.get(c.get('mode'),c.get('mode')) if c else None),
-                                                  (ENUM_LABELS.get(c.get('execution','client'),'Клиент') if c else None)) if v))
-        if c and rejected_chat_context(c) and not active:caption='Исправить контекст'
-        elif active:caption='В очередь' if self.queue_mode.get() else 'Уточнить'
-        elif profile.get('mfa') and not self.sessions.get(profile['id']):caption='Войти и отправить'
-        elif c and c.get('status')=='disconnected':caption='Переподключиться'
-        else:caption='Отправить'
-        self.send_button.setText(caption);self.stop_button.setVisible(stop);self.more_message.setToolTip('Продолжить задачу, вложения и настройки' if resume else 'Вложения и настройки');self.input.setEnabled(bool(c));self.attach_btn.setEnabled(bool(c));self.queue_check.setEnabled(bool(c));self.compute_button.setEnabled(bool(self.profiles));self.supervisor_button.setEnabled(bool(c) or bool(self.profiles));self.busy_bar.setVisible(bool(self._ui_busy and not active))
+                                                  (ENUM_LABELS.get(c.get('execution','client'),_ui('Клиент')) if c else None)) if v))
+        if c and rejected_chat_context(c) and not active:caption=_ui('Исправить контекст')
+        elif active:caption=_ui('В очередь') if self.queue_mode.get() else _ui('Уточнить')
+        elif profile.get('mfa') and not self.sessions.get(profile['id']):caption=_ui('Войти и отправить')
+        elif c and c.get('status')=='disconnected':caption=_ui('Переподключиться')
+        else:caption=_ui('Отправить')
+        self.send_button.setText(caption);self.stop_button.setVisible(stop);self.more_message.setToolTip(_ui('Продолжить задачу, вложения и настройки') if resume else _ui('Вложения и настройки'));self.input.setEnabled(bool(c));self.attach_btn.setEnabled(bool(c));self.queue_check.setEnabled(bool(c));self.compute_button.setEnabled(bool(self.profiles));self.supervisor_button.setEnabled(bool(c) or bool(self.profiles));self.busy_bar.setVisible(bool(self._ui_busy and not active))
     def update_controls(self):
         if self._closed:return
         try:self.update_controls_once()
@@ -1400,17 +1399,17 @@ class QtWorkspace(ProjectPanels,Updates,OperatorDialogs,NativeDialogs,Controller
     def show_error(self,error,parent=None,modal=False):
         msg=clean(str(error),4000).strip()
         self.last_error=msg
-        self.status.set('Ошибка · '+user_error(error))
-        self.inbox.add('Ошибка',msg or error_summary(msg),self.cid)
-        if modal and not self._closed:error_dialog(parent or self.window,'RKT AI · Ошибка',msg)
+        self.status.set(_ui('Ошибка · ')+user_error(error))
+        self.inbox.add(_ui('Ошибка'),msg or error_summary(msg),self.cid)
+        if modal and not self._closed:error_dialog(parent or self.window,_ui('RKT AI · Ошибка'),msg)
 
     def preview_local(self,p):
         try:return qt_preview.show(self.window,p)
         except Exception as e:self.show_error(e,modal=True)
     def approval_dialog(self,title,detail,callback,stop=None):
         # Non-modal per chat so concurrent jobs can keep progressing.
-        self.inbox.add('Подтверждение',title,None)
-        dlg,l=make_dialog(self.window,'Подтверждение операции',(780,540));l.addWidget(label(title,'heading',True));l.addWidget(label('Проверьте команду и место исполнения.','muted'));v=W.QPlainTextEdit();v.setReadOnly(True);v.setPlainText(str(detail));l.addWidget(v,1);row=dlg.action_row();no=decorate_button(W.QPushButton('Отклонить'));yes=decorate_button(W.QPushButton('Разрешить один раз'));row.addWidget(no);row.addWidget(yes);deadline=time.monotonic()+300;answered=[False]
+        self.inbox.add(_ui('Подтверждение'),title,None)
+        dlg,l=make_dialog(self.window,_ui('Подтверждение операции'),(780,540));l.addWidget(label(title,'heading',True));l.addWidget(label(_ui('Проверьте команду и место исполнения.'),'muted'));v=W.QPlainTextEdit();v.setReadOnly(True);v.setPlainText(str(detail));l.addWidget(v,1);row=dlg.action_row();no=decorate_button(W.QPushButton(_ui('Отклонить')));yes=decorate_button(W.QPushButton(_ui('Разрешить один раз')));row.addWidget(no);row.addWidget(yes);deadline=time.monotonic()+300;answered=[False]
         def done(allowed):
             if answered[0]:return
             answered[0]=True
@@ -1422,35 +1421,35 @@ class QtWorkspace(ProjectPanels,Updates,OperatorDialogs,NativeDialogs,Controller
     def update_connection_chrome(self,*_):pass
     def update_metrics_chrome(self,*_):pass
     def show_current_tasks(self):
-        w,l=make_dialog(self.window,'Текущие задания',(650,480))
+        w,l=make_dialog(self.window,_ui('Текущие задания'),(650,480))
         view=W.QListWidget();l.addWidget(view,1)
         for chat in self.store.chat_summaries():
             if self.runs.active(chat['id']) or chat['status'] in ('queued','running','paused','interrupted'):
                 view.addItem(chat['title']+' · '+STATES.get(chat['status'],chat['status']))
-        if not view.count():l.addWidget(label('Нет активных или приостановленных заданий','muted'))
-        w.action_row().addWidget(self.newbtn('Очередь вычислителя',self.show_jobs,'ghost'));w.show()
+        if not view.count():l.addWidget(label(_ui('Нет активных или приостановленных заданий'),'muted'))
+        w.action_row().addWidget(self.newbtn(_ui('Очередь вычислителя'),self.show_jobs,'ghost'));w.show()
 
     def about(self):
-        w,l=make_dialog(self.window,'О программе',(440,380))
+        w,l=make_dialog(self.window,_ui('О программе'),(440,380))
         l.addWidget(label('RKT AI Workspace','heading'))
         l.addWidget(label(__version__+' · '+PRODUCT,'muted'))
-        l.addWidget(label('Разработано Пономарев Павел','section'))
+        l.addWidget(label(_ui('Разработано Пономарев Павел'),'section'))
         site=W.QLabel('<a href="https://rktsocial.com/">https://rktsocial.com/</a>')
         site.setOpenExternalLinks(True);l.addWidget(site)
-        l.addWidget(label('© 2026 RKT. Все права защищены.','muted'))
-        l.addWidget(label('Канал обновлений: '+CHANNEL,'metricDetail'))
-        l.addWidget(label('Вычислитель: '+self.profiles.get(self.pid,{}).get('label','—'),'metricDetail'))
-        if CORPORATE:l.addWidget(label('Лицензия: не проверена в тестовой сборке','metricDetail'))
-        w.action_row().addWidget(self.newbtn('Закрыть',w.close,'ghost'));w.show()
+        l.addWidget(label(_ui('© 2026 RKT. Все права защищены.'),'muted'))
+        l.addWidget(label(_ui('Канал обновлений: ')+CHANNEL,'metricDetail'))
+        l.addWidget(label(_ui('Вычислитель: ')+self.profiles.get(self.pid,{}).get('label','—'),'metricDetail'))
+        if CORPORATE:l.addWidget(label(_ui('Лицензия: не проверена в тестовой сборке'),'metricDetail'))
+        w.action_row().addWidget(self.newbtn(_ui('Закрыть'),w.close,'ghost'));w.show()
 
     def shutdown(self):
         if self._closed:return True
         if self.active:
             if not self._closing:
-                if not self.confirm('Закрыть','Остановить локальные задания на безопасной границе и сохранить контрольные точки?'):return False
+                if not self.confirm(_ui('Закрыть'),_ui('Остановить локальные задания на безопасной границе и сохранить контрольные точки?')):return False
                 self._closing=True
                 self.cache_composer();self.runs.stop_all(maintenance=True)
-                self.status.set('Сохраняю контрольные точки перед выходом…')
+                self.status.set(_ui('Сохраняю контрольные точки перед выходом…'))
                 self.schedule(250,self.finish_close)
             return False
         self.cache_composer();self.runs.stop_all();self._closed=True;self.store.unsubscribe(self._store_listener);
@@ -1477,13 +1476,13 @@ def main():
     # Qt translations, where installed, are applied to standard file dialogs and buttons.
     translator=C.QTranslator(app)
     try:
-        if translator.load('qtbase_ru',C.QLibraryInfo.path(C.QLibraryInfo.LibraryPath.TranslationsPath)):app.installTranslator(translator)
+        if not english() and translator.load('qtbase_ru',C.QLibraryInfo.path(C.QLibraryInfo.LibraryPath.TranslationsPath)):app.installTranslator(translator)
     except Exception:pass
     from .settings import client_lock
     if not client_lock():return 1
     try:workspace=QtWorkspace(app)
     except Exception as e:
-        W.QMessageBox.critical(None,'RKT AI · Запуск',clean(e,4000));return 1
+        W.QMessageBox.critical(None,_ui('RKT AI · Запуск'),clean(e,4000));return 1
     server=LocalApiServer(workspace,name)
     from .expert_bridge import start_bridge
     start_bridge(workspace)

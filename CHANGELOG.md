@@ -1,5 +1,11 @@
 # Changelog
 
+## 3.6.24 public revision 4
+
+- Select English, Russian or system language in the Windows Client and Server. Restart to apply.
+- Localize Agent CLI help and interactive prompts. Preserve conversation content and model responses.
+- Add English screenshots for the workspace, control center and model catalog.
+
 ## 3.6.24 public revision 3
 
 - Build separate Client, Server and Agent online installers from tracked public files.

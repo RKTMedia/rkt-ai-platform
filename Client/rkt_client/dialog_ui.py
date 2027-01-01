@@ -1,44 +1,45 @@
 """Workspace dialog composition. No transport, persistence or permission logic."""
+from rkt_qt.language import text as _ui
 from PySide6 import QtCore as C, QtGui as G, QtWidgets as W
 from . import qt_theme as T
 
 DESCRIPTIONS = {
-    'Новый Assistant': ('РАЗГОВОРЫ', 'Создайте разговор на выбранном вычислителе.'),
-    'Внешний вид': ('НАСТРОЙКИ', 'Тема, цветовой акцент и масштаб текста применяются сразу.'),
-    'Модель чата': ('МОДЕЛИ', 'Выбор модели для текущего разговора без изменения конфигурации сервера.'),
-    'Параметры чата': ('РАЗГОВОРЫ', 'Контекст, параметры исполнения и инструкции.'),
-    'Голосовой ввод': ('МУЛЬТИМЕДИА', 'Запись и распознавание речи.'),
-    'Озвучить ответ': ('МУЛЬТИМЕДИА', 'Подготовьте текст для синтеза речи.'),
-    'Уведомления': ('ЦЕНТР СОБЫТИЙ', 'Сообщения о заданиях, подтверждениях и ошибках.'),
-    'Задания вычислителей': ('ВЫЧИСЛИТЕЛИ', 'Состояние и управление заданиями выбранных серверов.'),
-    'Git Diff': ('ИНЖЕНЕРНЫЕ ИНСТРУМЕНТЫ', 'Изменения файлов и действия Git.'),
-    'Git Worktrees': ('ИНЖЕНЕРНЫЕ ИНСТРУМЕНТЫ', 'Управление рабочими деревьями проекта.'),
-    'Новый локальный чат': ('ПРОСТРАНСТВА', 'Проект, вычислитель и параметры инженерной задачи.'),
-    'Пространство': ('', 'Локальный проект, контур и доступные вычислители.'),
-    'Вычислители и токены': ('ПОДКЛЮЧЕНИЯ', 'Настройте подключение к RKT AI Server или OpenAI API.'),
-    'Модели': ('ВЫЧИСЛИТЕЛИ', 'Каталог, фактическое размещение и закрепление моделей.'),
-    'Резидентность': ('ВЫЧИСЛИТЕЛИ', 'Профиль использования памяти и предварительной загрузки.'),
-    'Возможности сервера': ('ВЫЧИСЛИТЕЛИ', 'Возможности текущего API.'),
-    'Вложения сообщения': ('РАЗГОВОРЫ', 'Файлы текущего черновика.'),
-    'Очередь сообщений': ('РАЗГОВОРЫ', 'Управление следующими запросами.'),
-    'Мониторинг всех вычислителей': ('МОНИТОРИНГ', 'Текущая доступность, ресурсы и нагрузка серверов.'),
-    'Учётные данные': ('ИНФРАСТРУКТУРА', 'Именованные ссылки на учётные данные.'),
-    'Подключения к инфраструктуре': ('ИНФРАСТРУКТУРА', 'Реестр SSH, WinRM и HTTPS целей.'),
-    'Подключение': ('ИНФРАСТРУКТУРА', 'Параметры подключения к узлу.'),
-    'Ссылка учётных данных': ('ИНФРАСТРУКТУРА', 'Именованная ссылка на локальный файл, без чтения его содержимого.'),
-    'Локальные сценарии': ('АВТОМАТИЗАЦИЯ', 'Зарегистрированные PowerShell сценарии и параметры.'),
-    'Знания': ('ПРОСТРАНСТВА', 'Документация, поиск, факты и решения.'),
-    'Факт с источником': ('ЗНАНИЯ', 'Добавьте или измените факт с привязкой к документу.'),
-    'История нагрузки': ('МОНИТОРИНГ', 'Реальные замеры производительности во времени.'),
-    'Мультимедиа': ('СТУДИЯ', 'Генерация, обработка и результаты медиа-заданий.'),
-    'Обновление клиента': ('НАСТРОЙКИ', 'Версии, источник обновлений и установка пакета.'),
-    'Полная история чата': ('РАЗГОВОРЫ', 'Сообщения, действия и события разговора.'),
-    'Предпросмотр': ('ФАЙЛЫ', 'Просмотр локального файла.'),
-    'Профессиональные инструменты': ('АВТОМАТИЗАЦИЯ', 'Реестр инструментов и расписаний проекта.'),
-    'Подтверждение операции': ('ПОЛНОМОЧИЯ', 'Подтверждение конкретного действия.'),
-    'Настройки': ('', 'Оформление, подключения, данные и управление проектами.'),
+    'Новый Assistant': (_ui('РАЗГОВОРЫ'), _ui('Создайте разговор на выбранном вычислителе.')),
+    'Внешний вид': (_ui('НАСТРОЙКИ'), _ui('Тема, цветовой акцент и масштаб текста применяются сразу.')),
+    'Модель чата': (_ui('МОДЕЛИ'), _ui('Выбор модели для текущего разговора без изменения конфигурации сервера.')),
+    'Параметры чата': (_ui('РАЗГОВОРЫ'), _ui('Контекст, параметры исполнения и инструкции.')),
+    'Голосовой ввод': (_ui('МУЛЬТИМЕДИА'), _ui('Запись и распознавание речи.')),
+    'Озвучить ответ': (_ui('МУЛЬТИМЕДИА'), _ui('Подготовьте текст для синтеза речи.')),
+    'Уведомления': (_ui('ЦЕНТР СОБЫТИЙ'), _ui('Сообщения о заданиях, подтверждениях и ошибках.')),
+    'Задания вычислителей': (_ui('ВЫЧИСЛИТЕЛИ'), _ui('Состояние и управление заданиями выбранных серверов.')),
+    'Git Diff': (_ui('ИНЖЕНЕРНЫЕ ИНСТРУМЕНТЫ'), _ui('Изменения файлов и действия Git.')),
+    'Git Worktrees': (_ui('ИНЖЕНЕРНЫЕ ИНСТРУМЕНТЫ'), _ui('Управление рабочими деревьями проекта.')),
+    'Новый локальный чат': (_ui('ПРОСТРАНСТВА'), _ui('Проект, вычислитель и параметры инженерной задачи.')),
+    'Пространство': ('', _ui('Локальный проект, контур и доступные вычислители.')),
+    'Вычислители и токены': (_ui('ПОДКЛЮЧЕНИЯ'), _ui('Настройте подключение к RKT AI Server или OpenAI API.')),
+    'Модели': (_ui('ВЫЧИСЛИТЕЛИ'), _ui('Каталог, фактическое размещение и закрепление моделей.')),
+    'Резидентность': (_ui('ВЫЧИСЛИТЕЛИ'), _ui('Профиль использования памяти и предварительной загрузки.')),
+    'Возможности сервера': (_ui('ВЫЧИСЛИТЕЛИ'), _ui('Возможности текущего API.')),
+    'Вложения сообщения': (_ui('РАЗГОВОРЫ'), _ui('Файлы текущего черновика.')),
+    'Очередь сообщений': (_ui('РАЗГОВОРЫ'), _ui('Управление следующими запросами.')),
+    'Мониторинг всех вычислителей': (_ui('МОНИТОРИНГ'), _ui('Текущая доступность, ресурсы и нагрузка серверов.')),
+    'Учётные данные': (_ui('ИНФРАСТРУКТУРА'), _ui('Именованные ссылки на учётные данные.')),
+    'Подключения к инфраструктуре': (_ui('ИНФРАСТРУКТУРА'), _ui('Реестр SSH, WinRM и HTTPS целей.')),
+    'Подключение': (_ui('ИНФРАСТРУКТУРА'), _ui('Параметры подключения к узлу.')),
+    'Ссылка учётных данных': (_ui('ИНФРАСТРУКТУРА'), _ui('Именованная ссылка на локальный файл, без чтения его содержимого.')),
+    'Локальные сценарии': (_ui('АВТОМАТИЗАЦИЯ'), _ui('Зарегистрированные PowerShell сценарии и параметры.')),
+    'Знания': (_ui('ПРОСТРАНСТВА'), _ui('Документация, поиск, факты и решения.')),
+    'Факт с источником': (_ui('ЗНАНИЯ'), _ui('Добавьте или измените факт с привязкой к документу.')),
+    'История нагрузки': (_ui('МОНИТОРИНГ'), _ui('Реальные замеры производительности во времени.')),
+    'Мультимедиа': (_ui('СТУДИЯ'), _ui('Генерация, обработка и результаты медиа-заданий.')),
+    'Обновление клиента': (_ui('НАСТРОЙКИ'), _ui('Версии, источник обновлений и установка пакета.')),
+    'Полная история чата': (_ui('РАЗГОВОРЫ'), _ui('Сообщения, действия и события разговора.')),
+    'Предпросмотр': (_ui('ФАЙЛЫ'), _ui('Просмотр локального файла.')),
+    'Профессиональные инструменты': (_ui('АВТОМАТИЗАЦИЯ'), _ui('Реестр инструментов и расписаний проекта.')),
+    'Подтверждение операции': (_ui('ПОЛНОМОЧИЯ'), _ui('Подтверждение конкретного действия.')),
+    'Настройки': ('', _ui('Оформление, подключения, данные и управление проектами.')),
 }
-FORM_PAGES = {'Новый Assistant','Внешний вид','Параметры чата','Новый локальный чат','Пространство','Вычислители и токены','Резидентность','Подключение','Ссылка учётных данных','Локальные сценарии','Факт с источником','Обновление клиента'}
+FORM_PAGES = {_ui('Новый Assistant'),_ui('Внешний вид'),_ui('Параметры чата'),_ui('Новый локальный чат'),_ui('Пространство'),_ui('Вычислители и токены'),_ui('Резидентность'),_ui('Подключение'),_ui('Ссылка учётных данных'),_ui('Локальные сценарии'),_ui('Факт с источником'),_ui('Обновление клиента')}
 
 
 def label(value, role='', wrap=True):
@@ -54,7 +55,7 @@ def card(layout, title='', description=''):
     layout.addWidget(w);return l
 
 
-def form_section(layout,title='Параметры',description=''):
+def form_section(layout,title=_ui('Параметры'),description=''):
     l=card(layout,title,description);f=W.QFormLayout();f.setHorizontalSpacing(20);f.setVerticalSpacing(10);f.setLabelAlignment(C.Qt.AlignmentFlag.AlignLeft|C.Qt.AlignmentFlag.AlignVCenter);f.setFieldGrowthPolicy(W.QFormLayout.FieldGrowthPolicy.AllNonFixedFieldsGrow);f.setRowWrapPolicy(W.QFormLayout.RowWrapPolicy.WrapLongRows);l.addLayout(f);return f
 
 def scroll_page(body):
@@ -165,7 +166,7 @@ def action_row(layout):
     row=W.QHBoxLayout();layout.addLayout(row);return row
 
 
-def table_search(layout,view,model,placeholder='Поиск по таблице…'):
+def table_search(layout,view,model,placeholder=_ui('Поиск по таблице…')):
     """Hide nonmatching rows without proxying stable RecordTable identifiers."""
     row=W.QHBoxLayout();q=W.QLineEdit();q.setAccessibleName(placeholder.rstrip("…"));q.setPlaceholderText(placeholder);q.setClearButtonEnabled(True);row.addWidget(q,1);count=label('','muted');row.addWidget(count);layout.addLayout(row)
     def apply(*_):
@@ -173,7 +174,7 @@ def table_search(layout,view,model,placeholder='Поиск по таблице�
         for i,(_,cells) in enumerate(model.rows):
             match=all(term in ' '.join(map(str,cells)).casefold() for term in terms);view.setRowHidden(i,not match);visible+=int(match)
         if view.currentIndex().isValid() and view.isRowHidden(view.currentIndex().row()):view.clearSelection();view.setCurrentIndex(C.QModelIndex())
-        count.setText('Нет записей' if not model.rows else 'Ничего не найдено' if not visible else f'{visible} / {len(model.rows)}')
+        count.setText(_ui('Нет записей') if not model.rows else _ui('Ничего не найдено') if not visible else f'{visible} / {len(model.rows)}')
     q.textChanged.connect(apply)
     for signal in (model.rowsInserted,model.rowsRemoved,model.rowsMoved,model.dataChanged,model.modelReset):signal.connect(apply)
     apply();return q,count
@@ -181,7 +182,7 @@ def table_search(layout,view,model,placeholder='Поиск по таблице�
 
 class StatusDelegate(W.QStyledItemDelegate):
     COLORS={'Да':'success','Подключён':'success','Доступно':'success','Готово':'success','done':'success','running':'accent','queued':'warn','paused':'warn','interrupted':'warn','failed':'danger','cancelled':'muted','Нет связи':'danger','Вход нужен':'warn','Нет':'muted','Неизвестно':'muted','Заблокировано':'warn'}
-    DISPLAY={'done':'Готово','running':'Выполняется','queued':'В очереди','paused':'Пауза','interrupted':'Прервано','failed':'Ошибка','cancelled':'Отменено'}
+    DISPLAY={'done':_ui('Готово'),'running':_ui('Выполняется'),'queued':_ui('В очереди'),'paused':_ui('Пауза'),'interrupted':_ui('Прервано'),'failed':_ui('Ошибка'),'cancelled':_ui('Отменено')}
     def paint(self,painter,option,index):
         value=str(index.data() or '');key=self.COLORS.get(value)
         if not key:return super().paint(painter,option,index)
@@ -198,7 +199,7 @@ class JobWatch(C.QObject):
     def __init__(self,owner,window,api,message,done,buttons):
         super().__init__(window);self.owner=owner;self.window=window;self.api=api;self.message=message;self.done=done;self.buttons=buttons;self.ident=None;self.pending=False;self.failures=0;self.timer=C.QTimer(self);self.timer.setInterval(2500);self.timer.timeout.connect(self.poll)
     def start(self,job):
-        self.ident=job['id'];self.failures=0;self.message.setText('Операция в очереди · '+self.ident)
+        self.ident=job['id'];self.failures=0;self.message.setText(_ui('Операция в очереди · ')+self.ident)
         for b in self.buttons:b.setEnabled(False)
         self.timer.start();self.poll()
     def poll(self):
@@ -209,10 +210,10 @@ class JobWatch(C.QObject):
         def loaded(j):
             if not isValid(self.window):return
             self.pending=False
-            if not j:return fail('Задание не найдено в доступном списке')
+            if not j:return fail(_ui('Задание не найдено в доступном списке'))
             self.failures=0
-            state=j.get('state');names={'queued':'В очереди','running':'Выполняется','done':'Выполнено','failed':'Ошибка','cancelled':'Отменено','interrupted':'Прервано','paused':'Пауза'}
-            value=names.get(state,state or 'Неизвестно')+' · '+str(j.get('error') or j.get('progress') or '')
+            state=j.get('state');names={'queued':_ui('В очереди'),'running':_ui('Выполняется'),'done':_ui('Выполнено'),'failed':_ui('Ошибка'),'cancelled':_ui('Отменено'),'interrupted':_ui('Прервано'),'paused':_ui('Пауза')}
+            value=names.get(state,state or _ui('Неизвестно'))+' · '+str(j.get('error') or j.get('progress') or '')
             self.message.setText(value)
             if state in TERMINAL:
                 self.timer.stop();self.ident=None
@@ -221,9 +222,9 @@ class JobWatch(C.QObject):
         def fail(e):
             if not isValid(self.window):return
             self.pending=False;self.failures+=1
-            self.message.setText('Статус недоступен, повторяем запрос · '+str(e))
+            self.message.setText(_ui('Статус недоступен, повторяем запрос · ')+str(e))
             if self.failures>=3:
                 self.timer.stop();self.ident=None
                 for b in self.buttons:b.setEnabled(True)
-                self.message.setText('Операция принята; автоматическое отслеживание недоступно · '+str(e)+' · проверьте задания сервера')
+                self.message.setText(_ui('Операция принята; автоматическое отслеживание недоступно · ')+str(e)+_ui(' · проверьте задания сервера'))
         self.owner.async_call(lambda:find_job(self.api,ident),loaded,fail,guard=False)

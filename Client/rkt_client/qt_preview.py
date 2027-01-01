@@ -1,4 +1,5 @@
 """Native Qt document and media previews. Local files only; no document code execution."""
+from rkt_qt.language import text as _ui
 from pathlib import Path
 import shutil, os
 from PySide6 import QtCore as C, QtGui as G, QtWidgets as W
@@ -12,7 +13,7 @@ def reveal_parent(path):
 
 
 def configure_seek(slider,player):
-    slider.setAccessibleName('Позиция воспроизведения')
+    slider.setAccessibleName(_ui('Позиция воспроизведения'))
     slider.setSingleStep(1000)
     slider.setPageStep(10000)
     slider.setRange(0,0)
@@ -33,7 +34,7 @@ def configure_seek(slider,player):
 
 def show(parent,path,cleanup=False):
     p=Path(path).resolve();kind=preview_kind(p.suffix)
-    dialog,layout=make_dialog(parent,'Предпросмотр · '+p.name,(980,740))
+    dialog,layout=make_dialog(parent,_ui('Предпросмотр · ')+p.name,(980,740))
     if not cleanup:
         title=W.QLabel(str(p));title.setTextFormat(C.Qt.TextFormat.PlainText);title.setProperty('role','muted');title.setWordWrap(True)
         title.setTextInteractionFlags(C.Qt.TextInteractionFlag.TextSelectableByMouse);layout.addWidget(title)
@@ -49,7 +50,7 @@ def show(parent,path,cleanup=False):
             view=W.QScrollArea();view.setWidgetResizable(True);label=W.QLabel();label.setAlignment(C.Qt.AlignmentFlag.AlignCenter);view.setWidget(label);bar=W.QHBoxLayout();layout.addLayout(bar);layout.addWidget(view,1)
             if kind=='image':
                 reader=G.QImageReader(str(p));s=reader.size()
-                if not s.isValid() or s.width()*s.height()>40_000_000:raise ValueError('Некорректное или слишком большое изображение')
+                if not s.isValid() or s.width()*s.height()>40_000_000:raise ValueError(_ui('Некорректное или слишком большое изображение'))
                 reader.setAutoTransform(True);im=reader.read()
                 if im.isNull():raise ValueError(reader.errorString())
                 pix=G.QPixmap.fromImage(im);label.setPixmap(pix.scaled(1600,1300,C.Qt.AspectRatioMode.KeepAspectRatio,C.Qt.TransformationMode.SmoothTransformation))
@@ -59,10 +60,10 @@ def show(parent,path,cleanup=False):
                     import fitz
                 except ImportError as exc:
                     raise RuntimeError('PDF preview is optional; install requirements-pdf.txt') from exc
-                if p.stat().st_size>64*1024**2:raise ValueError('PDF слишком большой для предпросмотра')
+                if p.stat().st_size>64*1024**2:raise ValueError(_ui('PDF слишком большой для предпросмотра'))
                 doc=fitz.open(p);close_functions.append(doc.close)
-                if not doc.page_count:raise ValueError('PDF не содержит страниц')
-                page=[0];prev=W.QPushButton('Назад');nxt=W.QPushButton('Далее');counter=W.QLabel();bar.addWidget(prev);bar.addWidget(counter);bar.addWidget(nxt);bar.addStretch(1)
+                if not doc.page_count:raise ValueError(_ui('PDF не содержит страниц'))
+                page=[0];prev=W.QPushButton(_ui('Назад'));nxt=W.QPushButton(_ui('Далее'));counter=W.QLabel();bar.addWidget(prev);bar.addWidget(counter);bar.addWidget(nxt);bar.addStretch(1)
                 def draw(delta=0):
                     page[0]=min(max(0,page[0]+delta),doc.page_count-1);pg=doc[page[0]];scale=min(1.7,1400/max(1,pg.rect.width),1600/max(1,pg.rect.height));px=pg.get_pixmap(matrix=fitz.Matrix(scale,scale),alpha=False);im=G.QImage(px.samples,px.width,px.height,px.stride,G.QImage.Format.Format_RGB888).copy();label.setPixmap(G.QPixmap.fromImage(im));counter.setText(f'{page[0]+1} / {doc.page_count}');prev.setEnabled(page[0]>0);nxt.setEnabled(page[0]+1<doc.page_count)
                 prev.clicked.connect(lambda:draw(-1));nxt.clicked.connect(lambda:draw(1));draw()
@@ -75,15 +76,15 @@ def show(parent,path,cleanup=False):
             video.setVisible(p.suffix.lower() not in ('.wav','.mp3','.ogg','.flac','.m4a'))
             row=W.QHBoxLayout()
             layout.addLayout(row)
-            play,pause,stop=[W.QPushButton(t) for t in ('Воспроизвести','Пауза','Стоп')]
+            play,pause,stop=[W.QPushButton(t) for t in (_ui('Воспроизвести'),_ui('Пауза'),_ui('Стоп'))]
             position=W.QSlider(C.Qt.Orientation.Horizontal)
             volume=W.QSlider(C.Qt.Orientation.Horizontal)
             configure_seek(position,player)
-            volume.setAccessibleName('Громкость')
+            volume.setAccessibleName(_ui('Громкость'))
             volume.setRange(0,100)
             volume.setValue(60)
             volume.setMaximumWidth(110)
-            volume_label=W.QLabel('Громкость')
+            volume_label=W.QLabel(_ui('Громкость'))
             volume_label.setBuddy(volume)
             for w in (play,pause,stop,position,volume_label,volume):row.addWidget(w)
             state=W.QLabel()
@@ -99,9 +100,9 @@ def show(parent,path,cleanup=False):
             close_functions.append(lambda:(player.stop(),player.setSource(C.QUrl())))
         else:
             view=W.QPlainTextEdit();view.setReadOnly(True);view.setPlainText(document_text(p));view.setFont(G.QFont('Consolas',10));layout.addWidget(view,1)
-        buttons=action_row(layout);save=decorate_button(W.QPushButton('Сохранить копию'));close=decorate_button(W.QPushButton('Закрыть'))
+        buttons=action_row(layout);save=decorate_button(W.QPushButton(_ui('Сохранить копию')));close=decorate_button(W.QPushButton(_ui('Закрыть')))
         if not cleanup:
-            folder=decorate_button(W.QPushButton('Открыть папку'));copy=decorate_button(W.QPushButton('Копировать путь'))
+            folder=decorate_button(W.QPushButton(_ui('Открыть папку')));copy=decorate_button(W.QPushButton(_ui('Копировать путь')))
             folder.clicked.connect(lambda:reveal_parent(p));copy.clicked.connect(lambda:W.QApplication.clipboard().setText(str(p)))
             buttons.addWidget(folder);buttons.addWidget(copy)
         buttons.addWidget(save);buttons.addWidget(close)
@@ -118,7 +119,7 @@ def show(parent,path,cleanup=False):
 
 def save_copy(dialog,p):
     from .artifacts import save_suggestion
-    dest=W.QFileDialog.getSaveFileName(dialog,'Сохранить',save_suggestion(p.name))[0]
+    dest=W.QFileDialog.getSaveFileName(dialog,_ui('Сохранить'),save_suggestion(p.name))[0]
     if dest:
         try:shutil.copy2(p,dest)
-        except OSError as e:W.QMessageBox.critical(dialog,'Ошибка',str(e))
+        except OSError as e:W.QMessageBox.critical(dialog,_ui('Ошибка'),str(e))

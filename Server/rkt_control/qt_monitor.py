@@ -1,6 +1,7 @@
 """Read-only operator diagnostics. Uses existing status/telemetry contracts.
 No process control, no secret/config exports, no direct GPU operations.
 """
+from rkt_qt.language import text as _ui
 from collections import defaultdict
 from pathlib import Path
 import math
@@ -51,17 +52,17 @@ def generation_stats(samples):
             left=fmt(a,unit,digits) if a is not None else '—'
             right=fmt(b,unit,digits) if b is not None else '—'
             parts.append(label+' '+left+'→'+right)
-        pair('CPU','cpu_percent','%',1);pair('RAM','ram_used_mib',' МиБ')
+        pair('CPU','cpu_percent','%',1);pair('RAM','ram_used_mib',_ui(' МиБ'))
         start_gpu=(start.get('gpu') or [{}])[0];end_gpu=(end.get('gpu') or [{}])[0]
         gpu=number(start_gpu.get('utilization_percent'));gpu_end=number(end_gpu.get('utilization_percent'))
         vram=number(start_gpu.get('used_mib'));vram_end=number(end_gpu.get('used_mib'))
         if any(value is not None for value in (gpu,gpu_end,vram,vram_end)):
             parts.append('GPU '+(fmt(gpu,'%',1) if gpu is not None else '—')+'→'+(fmt(gpu_end,'%',1) if gpu_end is not None else '—')+
-                         ' / VRAM '+(fmt(vram,' МиБ') if vram is not None else '—')+'→'+(fmt(vram_end,' МиБ') if vram_end is not None else '—'))
+                         ' / VRAM '+(fmt(vram,_ui(' МиБ')) if vram is not None else '—')+'→'+(fmt(vram_end,_ui(' МиБ')) if vram_end is not None else '—'))
         kv=number(end.get('kv_cache_bytes'))
-        if kv is not None:parts.append('KV '+fmt(kv/2**20,' МиБ'))
+        if kv is not None:parts.append('KV '+fmt(kv/2**20,_ui(' МиБ')))
         sessions=number(row.get('active_sessions'))
-        if sessions is not None:parts.append('сессий '+fmt(sessions))
+        if sessions is not None:parts.append(_ui('сессий ')+fmt(sessions))
         return ' · '.join(parts) if parts else '—'
     out=[]
     for model, rows in sorted(buckets.items()):
@@ -70,17 +71,17 @@ def generation_stats(samples):
         reasoning=[number(r.get('reasoning_tokens')) for r in rows];reasoning=[x for x in reasoning if x is not None]
         cached=[number(r.get('cached_prompt_tokens')) for r in rows];cached=[x for x in cached if x is not None]
         failed=sum(r.get('outcome') in ('error','cancelled') for r in rows)
-        out.append((model,[model,len(rows),fmt(avg(rows,'queue_seconds'),' с',2),fmt(avg(rows,'load_seconds'),' с',2),fmt(avg(rows,'prompt_seconds'),' с',2),fmt(sum(prompt_speed)/len(prompt_speed) if prompt_speed else None,'',1),fmt(avg(rows,'first_token_seconds'),' с',2),fmt(avg(rows,'generation_seconds'),' с',2),fmt(sum(speed)/len(speed) if speed else None,'',1),fmt(sum(reasoning) if reasoning else None,'',0),fmt(sum(cached) if cached else None,'',0),resources(rows[-1]),failed]))
+        out.append((model,[model,len(rows),fmt(avg(rows,'queue_seconds'),_ui(' с'),2),fmt(avg(rows,'load_seconds'),_ui(' с'),2),fmt(avg(rows,'prompt_seconds'),_ui(' с'),2),fmt(sum(prompt_speed)/len(prompt_speed) if prompt_speed else None,'',1),fmt(avg(rows,'first_token_seconds'),_ui(' с'),2),fmt(avg(rows,'generation_seconds'),_ui(' с'),2),fmt(sum(speed)/len(speed) if speed else None,'',1),fmt(sum(reasoning) if reasoning else None,'',0),fmt(sum(cached) if cached else None,'',0),resources(rows[-1]),failed]))
     return out
 
 
 def service_rows(status):
     llm=status.get('llm') or {}; comfy=status.get('comfy') or {}; lifecycle=status.get('lifecycle') or {}; service=status.get('service') or {}
-    def health(v):return 'Доступен' if v.get('ok') is True else 'Недоступен' if v.get('ok') is False else 'Нет данных'
-    return [('api',['API','Доступен' if lifecycle else 'Нет данных',f"PID {service.get('pid','—')} · v{service.get('version','—')}"]),
+    def health(v):return _ui('Доступен') if v.get('ok') is True else _ui('Недоступен') if v.get('ok') is False else _ui('Нет данных')
+    return [('api',['API',_ui('Доступен') if lifecycle else _ui('Нет данных'),f"PID {service.get('pid','—')} · v{service.get('version','—')}"]),
             ('llm',['LLM · '+str(llm.get('kind') or '—'),health(llm),str(llm.get('error') or llm.get('model') or '—')]),
-            ('comfy',['ComfyUI','Отключён' if status.get('media_enabled') is False else health(comfy),str(comfy.get('error') or f"В работе: {comfy.get('running','—')} · ожидание: {comfy.get('pending','—')}")]),
-            ('restore',['Резидентность','Ошибка' if status.get('restore_error') else 'Нет ошибки в последнем замере',str(status.get('restore_error') or '—')])]
+            ('comfy',['ComfyUI',_ui('Отключён') if status.get('media_enabled') is False else health(comfy),str(comfy.get('error') or (_ui('В работе: ') + f'{comfy.get('running', '—')}' + _ui(' · ожидание: ') + f'{comfy.get('pending', '—')}'))]),
+            ('restore',[_ui('Резидентность'),_ui('Ошибка') if status.get('restore_error') else _ui('Нет ошибки в последнем замере'),str(status.get('restore_error') or '—')])]
 
 
 def process_kind(name, argv):
@@ -111,7 +112,7 @@ class ProcessSampler:
                     ident=(info['pid'],info['create_time']); previous=self.previous.get(ident)
                     proc=previous or p; cpu=proc.cpu_percent(interval=None); live[ident]=proc
                     ram=info['memory_info']; rss=ram.rss/2**20 if ram else None
-                    result.append((str(ident),[kind,str(info['pid']),info['name'] or '—',fmt(cpu if previous else None,'%',1),fmt(rss,' МиБ'),date(info.get('create_time'))]))
+                    result.append((str(ident),[kind,str(info['pid']),info['name'] or '—',fmt(cpu if previous else None,'%',1),fmt(rss,_ui(' МиБ')),date(info.get('create_time'))]))
                 except (psutil.NoSuchProcess,psutil.AccessDenied,psutil.ZombieProcess): continue
             self.previous=live
             return sorted(result,key=lambda r:(r[1][0],int(r[1][1])))
@@ -121,9 +122,9 @@ def date(ts): return time.strftime('%d.%m.%Y %H:%M:%S', time.localtime(ts)) if t
 
 
 def tail_log(root, name, maximum=256*1024):
-    if name not in ('service.out.log','service.err.log'): raise ValueError('Неизвестный журнал')
+    if name not in ('service.out.log','service.err.log'): raise ValueError(_ui('Неизвестный журнал'))
     root=Path(root); p=root/'runtime'/name
-    if not p.is_file():return 'Журнал пока отсутствует: '+name
+    if not p.is_file():return _ui('Журнал пока отсутствует: ')+name
     with p.open('rb') as f:
         f.seek(0,os.SEEK_END); size=f.tell(); f.seek(max(0,size-maximum)); raw=f.read(maximum)
     # Windows PowerShell may redirect as UTF-16LE; handle BOM and common NUL pattern.
@@ -133,5 +134,5 @@ def tail_log(root, name, maximum=256*1024):
         try:text=raw.decode('utf-8-sig')
         except UnicodeDecodeError:text=raw.decode('utf-8',errors='replace')
     text=text.replace('\r\n','\n').replace('\r','\n')
-    if size>maximum: text='[Показан конец журнала; полная версия в файле]\n'+text.partition('\n')[2]
-    return text or 'Журнал пуст'
+    if size>maximum: text=_ui('[Показан конец журнала; полная версия в файле]\n')+text.partition('\n')[2]
+    return text or _ui('Журнал пуст')

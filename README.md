@@ -18,11 +18,23 @@ In a headless workflow, Codex can coordinate work through the CLI and Server API
 
 ## Desktop tour
 
+Client and Server use Russian on Russian-language systems and English elsewhere. Choose **Language / Язык → English** or **Русский**, then fully exit and reopen both applications. Set `RKT_UI_LANGUAGE=en` or `ru` to override the preference for a process, including Agent CLI help. This setting does not translate chats, model output or backend logs. Some diagnostic messages remain in Russian.
+
+![English Client workspace](docs/client-en.png)
+
+| Server overview | Model management |
+|---|---|
+| [![English Server](docs/server-en.png)](docs/server-en.png) | [![English model catalog](docs/models-en.png)](docs/models-en.png) |
+
+<details><summary>Connected deployment · Russian interface</summary>
+
 The Client shows a connected compute host alongside the chat workspace. The Server tracks GPU memory, component health and queued jobs. Host names and chat titles are hidden.
 
 ![Client welcome screen and workspace navigation](docs/client.png)
 
 ![Server overview with live resource usage and queue status](docs/server.png)
+
+</details>
 
 <details><summary>Model management · before connecting a backend</summary>
 
@@ -103,6 +115,10 @@ More detail: [Operations](docs/OPERATIONS.md), [Client](Client/README.md), [Serv
 ## Optional PDF support and dependency licenses
 
 PDF extraction and preview are optional. Install `Client/requirements-pdf.txt` or `Server/requirements-pdf.txt` only if you need those features. PyMuPDF is distributed under AGPL-3.0 or a separate Artifex commercial license; see [third-party notices](THIRD_PARTY_NOTICES.md). The MIT license in this repository covers RKTMedia-authored code and does not replace third-party license terms.
+
+## About the maintainer
+
+I publish [technical articles](https://rktsocial.com/blog) and [online tools](https://rktsocial.com/tools) in Russian. For custom development, integrations or help maintaining an existing project, [contact me through RKTSocial](https://rktsocial.com/). Please use GitHub Issues for public bugs and feature requests.
 
 ## Security
 

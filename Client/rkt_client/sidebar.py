@@ -1,5 +1,6 @@
 """Compact space and recent chat navigation for the workspace."""
 
+from rkt_qt.language import text as _ui
 from PySide6 import QtCore as C, QtGui as G, QtWidgets as W
 
 from . import qt_theme
@@ -190,7 +191,7 @@ class ChatList:
             grouped.setdefault(row['space'],[]).append(row)
         specs = [(s['id'],s['title'],s.get('assistant_only',False),grouped[s['id']]) for s in spaces]
         if show_recent and rows:
-            specs.append((self.RECENT,'Недавние',False,sorted(rows,key=lambda row:row['updated'],reverse=True)))
+            specs.append((self.RECENT,_ui('Недавние'),False,sorted(rows,key=lambda row:row['updated'],reverse=True)))
 
         selection = C.QSignalBlocker(self.widget.selectionModel())
         signals = C.QSignalBlocker(self.widget)
@@ -220,7 +221,7 @@ class ChatList:
             if preset:
                 title+=' · '+preset[1]
             if quick:
-                self.quick_button(group,'Создать чат в пространстве «'+title+'»',
+                self.quick_button(group,_ui('Создать чат в пространстве «')+title+'»',
                                   lambda sid=gid:self.owner.quick_chat_in_context(sid))
             data={'kind':'group','group_id':gid,'title':title,'assistant':assistant,'recent':gid==self.RECENT,
                   'quick':quick,'count':sum(row['unread'] for row in chats) if gid!=self.RECENT else 0}
@@ -267,7 +268,7 @@ class ChatList:
               'title':project['title'],'quick':True,'count':sum(row['unread'] for row in chats)}
         if item.data(ROLE)!=data:
             item.setText(data['title']);item.setData(data,ROLE)
-        self.quick_button(item,'Создать чат в проекте «'+project['title']+'»',
+        self.quick_button(item,_ui('Создать чат в проекте «')+project['title']+'»',
                           lambda space_id=sid,root=project['root']:
                           self.owner.quick_chat_in_context(space_id,root))
         self.update_group(key,item,chats,cid)
@@ -280,7 +281,7 @@ class ChatList:
             visible=[*visible,next(row for row in chats[limit:] if row['id']==cid)]
         children=[(row['id'],dict(row,kind='chat',group_id=gid)) for row in visible]
         if len(visible)<len(chats):
-            children.append((self.MORE,{'kind':'more','group_id':gid,'title':'Показать ещё'}))
+            children.append((self.MORE,{'kind':'more','group_id':gid,'title':_ui('Показать ещё')}))
         wanted={key for key,_ in children}
         for key in [key for key in self.items if key[0]==gid and key[1] not in wanted]:
             group.removeRow(self.items.pop(key).row())
