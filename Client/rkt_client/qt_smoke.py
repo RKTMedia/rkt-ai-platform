@@ -221,8 +221,8 @@ def main():
                 assert (chat['compute'],chat['model'])==('shared','dynamic-model-'+theme.lower())
             ui.theme.set('Dark')
             ui.profiles['external environment-webui']=dict(p,id='external environment-webui',label='external environment AI',kind='openai',domain='external environment')
-            external environment=ui.store.create_space('ЕРЦ',project,'external environment',['external environment-webui','one'])
-            ui.sid=external environment['id'];ui.new_chat('quality');pump()
+            external_environment=ui.store.create_space('ЕРЦ',project,'external environment',['external environment-webui','one'])
+            ui.sid=external_environment['id'];ui.new_chat('quality');pump()
             dlg=next(w for w in ui.window.findChildren(WorkspaceDialog) if w.isVisible() and w.windowTitle()=='Новый чат')
             assert not any(box.findData('one')>=0 or box.findData('external environment-webui')>=0 for box in dlg.findChildren(W.QComboBox))
             consent=dlg.findChild(W.QCheckBox,'mediaPurpose')
@@ -231,9 +231,9 @@ def main():
             consent.setChecked(True);pump();assert create.isEnabled()
             QtTest.QTest.mouseClick(create,C.Qt.MouseButton.LeftButton);pump()
             chat=ui.store.chat(ui.cid)
-            assert chat['space']==external environment['id'] and chat.get('compute') is None and chat['mode']=='quality' and chat['personal']
+            assert chat['space']==external_environment['id'] and chat.get('compute') is None and chat['mode']=='quality' and chat['personal']
             from . import presets
-            ui.profiles.update(example.invalid=dict(p,id='example.invalid'), **{'external environment-managed':dict(p,id='external environment-managed',domain='external environment',context=98304,media_enabled=False)})
+            ui.profiles.update(**{'example.invalid':dict(p,id='example.invalid'), 'external environment-managed':dict(p,id='external environment-managed',domain='external environment',context=98304,media_enabled=False)})
             with patch.dict(presets.ROOTS,{'RKT':str(project),'external environment':str(project)}):
                 presets.install_spaces(ui.store,ui.profiles);ui.refresh();pump()
                 assert {item['id'] for item in ui.store.spaces() if item['id'] in ('rkt-infra','external environment-infra')}=={'rkt-infra','external environment-infra'}

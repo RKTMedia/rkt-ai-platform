@@ -15,7 +15,7 @@ class InfraTests(unittest.TestCase):
         (self.proj/'code.py').write_text('payment=1');secret=self.docs/'.secrets';secret.mkdir();(secret/'s.json').write_text('"vault-hidden-value"');build=self.root/'build';build.mkdir();(build/'log.txt').write_text('build-hidden-value')
         f=self.k.refresh();self.assertEqual(f['updated'],2);self.assertEqual(self.k.refresh()['updated'],0);self.assertIn('info/web.md:1',self.k.search('ПЛАТЕЖИ'));self.assertNotIn('vault-hidden-value',self.k.search('vault-hidden-value'));self.assertEqual(self.k.search('build-hidden-value'),'No matches')
         a.write_text('payment new source');self.k.refresh();self.assertIn('info/web.md:1',self.k.search('payment'));self.assertEqual(self.k.search('Платежи'),'No matches');a.unlink();self.k.refresh();self.assertNotIn('info/web.md',self.k.search('payment'))
-        external environment=self.base/'external environment';external environment.mkdir();(external environment/'x.txt').write_text('external environment-only');self.assertEqual(self.k.search('external environment-only'),'No matches')
+        external_environment=self.base/'external environment';external_environment.mkdir();(external_environment/'x.txt').write_text('external environment-only');self.assertEqual(self.k.search('external environment-only'),'No matches')
     def test_index_fallback_and_links(self):
         p=self.docs/'guide.md';p.write_text('reference\nline two');outside=self.base/'outside.md';outside.write_text('outside-secret');
         try:(self.docs/'linked.md').symlink_to(outside)
