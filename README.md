@@ -12,7 +12,7 @@ A self-hosted AI workspace for Windows: desktop chat, independent model endpoint
 
 ## How we use Codex
 
-The maintainer developed this platform with Codex throughout the project. For a release, Codex can inspect changes, run component tests, diagnose failed Windows builds and check installer hashes. A concrete example is the [bundled Agent fix](https://github.com/RKTMedia/rkt-ai-platform/commit/68e4153): installing Server in place attempted to copy files onto themselves.
+The maintainer developed this platform with Codex throughout the project. For a release, Codex can inspect changes, run component tests, diagnose failed Windows builds and check installer hashes. A concrete example is the [bundled Agent fix](https://github.com/RKTMedia/rkt-ai-platform/commit/6e7f7cd94bc6aaf1fcb9ffc23b49177e28838020): installing Server in place attempted to copy files onto themselves.
 
 In a headless workflow, Codex can coordinate work through the CLI and Server API, an Agent can execute tasks with a configured LLM, and an optional independent Supervisor can review the evidence. [Interfaces, examples and limits](docs/CODEX.md).
 
