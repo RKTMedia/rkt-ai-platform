@@ -36,7 +36,7 @@ for part, prefix in [('Client','Client/'),('Server','Server/'),('Agent','Server/
             rel = path[len(prefix):]
             if not allowed(rel.removeprefix('Agent/') if part=='Server' else rel): continue
             data = read(path)
-            if re.search(rb'(?i)-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----|github_pat_|glpat-|gh[pousr]_[a-z0-9]{25}|rktmaster|rktmedia\.(net|ru)|[a-z]:[\\/]+(?:users|tools)[\\/]+|[\w.%+-]+@[\w.-]+\.[a-z]{2,}',data):
+            if re.search(rb'(?i)-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----|github_pat_|glpat-[a-z0-9_-]+|gh[pousr]_[a-z0-9]{25}|rktmaster|rktmedia\.(net|ru)|[a-z]:[\\/]+(?:users|tools)[\\/]+|[\w.%+-]+@[\w.-]+\.[a-z]{2,}',data):
                 raise ValueError('Private marker in '+path)
             z.writestr(rel,data)
         for doc in ('LICENSE','THIRD_PARTY_NOTICES.md'): z.writestr(doc,read(doc))
