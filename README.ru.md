@@ -1,6 +1,16 @@
 # RKT AI Platform
 
+[![Сборка и тесты Windows](https://github.com/RKTMedia/rkt-ai-platform/actions/workflows/windows.yml/badge.svg)](https://github.com/RKTMedia/rkt-ai-platform/actions/workflows/windows.yml)
+
+**[Скачать установщики Windows](https://github.com/RKTMedia/rkt-ai-platform/releases/latest)** · [Установка](docs/WINDOWS.md) · [English](README.md)
+
 [Релизы](https://github.com/RKTMedia/rkt-ai-platform/releases) · [История](CHANGELOG.md) · [Git](https://github.com/RKTMedia/rkt-ai-platform/commits/main/) · [Участие](CONTRIBUTING.md) · [Issues](https://github.com/RKTMedia/rkt-ai-platform/issues/new/choose)
+
+## Как мы используем Codex
+
+Разработчик использовал Codex на всех этапах создания платформы. При выпуске версии Codex анализирует изменения, запускает тесты, разбирает ошибки Windows-сборки и проверяет контрольные суммы. Пример: [исправление установки встроенного Agent](https://github.com/RKTMedia/rkt-ai-platform/commit/68e4153), при которой Server пытался копировать файлы поверх самих себя.
+
+В режиме без графического интерфейса Codex может координировать задания через CLI и API Server, Agent выполняет их с подключённой LLM, а отдельная модель Supervisor при необходимости проверяет результат. [Интерфейсы, примеры и ограничения](docs/CODEX.md).
 
 ## Интерфейс
 

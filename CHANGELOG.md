@@ -1,5 +1,12 @@
 # Changelog
 
+## 3.6.24 public revision 3
+
+- Build separate Client, Server and Agent online installers from tracked public files.
+- Compile Python sources, run component tests and check installed imports on Windows.
+- Restore the Server control script authorization scheme and support in-place Agent integration.
+- Document Windows installation and the optional Codex orchestration workflow.
+
 ## 3.6.24 public revision 2
 
 Restore the authentication module and Python identifiers omitted or changed by the publication filter. The welcome screen now handles an empty preset list. Component versions are unchanged.
